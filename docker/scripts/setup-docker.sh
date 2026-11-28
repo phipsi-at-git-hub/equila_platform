@@ -25,9 +25,9 @@ write_file() {
 write_file composer.json <<'EOF'
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "stablemanager/application",
+    "name": "equila/application",
     "type": "project",
-    "description": "StableManager - Modular stable and horse management platform",
+    "description": "Equila - The Equestrian Hub",
     "license": "proprietary",
     "require": {
         "php": "^8.5",
@@ -84,7 +84,7 @@ EOF
 
 write_file package.json <<'EOF'
 {
-    "name": "stablemanager",
+    "name": "equila",
     "private": true,
     "type": "module",
     "scripts": {
@@ -213,12 +213,12 @@ mkdir -p \
 write_file resources/js/app/Core/UI/Vuetify.ts <<'EOF'
 import { createVuetify } from "vuetify";
 
-export function createStableManagerVuetify() {
+export function createEquilaVuetify() {
     return createVuetify({
         theme: {
-            defaultTheme: 'stableManagerLight',
+            defaultTheme: 'equilaLight',
             themes: {
-                stableManagerLight: {
+                equilaLight: {
                     dark: false,
                 }
             }
@@ -235,13 +235,13 @@ write_file resources/js/app/app.ts <<'EOF'
 import { createApp, h, type DefineComponent } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';
 
-import { createStableManagerVuetify } from './Core/UI/Vuetify';
+import { createEquilaVuetify } from './Core/UI/Vuetify';
 
 import 'vuetify/styles';
 import '@mdi/font/css/materialdesignicons.css';
 import '../../css/app.css';
 
-const vuetify = createStableManagerVuetify();
+const vuetify = createEquilaVuetify();
 
 const pages = import.meta.glob<{ default: DefineComponent }>(
     './Modules/**/*.vue',
@@ -629,7 +629,7 @@ COPY --from=composer-dependencies \
     /opt/dependencies/vendor /var/www/html/vendor
 
 COPY --from=composer-dependencies \
-    /opt/dependencies/composer.lock /opt/stablemanager/composer.lock
+    /opt/dependencies/composer.lock /opt/equila/composer.lock
 
 # Never carry Laravel package discovery caches from
 # another dependency installation into this image.
@@ -728,7 +728,7 @@ EOF
 # ==================================================
 
 write_file compose.yaml <<'EOF'
-name: stablemanager
+name: equila
 
 services:
 
@@ -744,7 +744,7 @@ services:
   # ------------------------------------------------
 
   bootstrap:
-    image: stablemanager-app:development
+    image: equila-app:development
     build:
       context: .
       dockerfile: Dockerfile
@@ -757,7 +757,7 @@ services:
             echo "Initializing Laravel project..."
 
             cp -an /opt/laravel/. /workspace/
-            cp -f /opt/stablemanager/composer.lock /workspace/composer.lock
+            cp -f /opt/equila/composer.lock /workspace/composer.lock
 
             # Remove obsolete Laravel scaffold frontend files
             rm -f /workspace/vite.config.js
@@ -784,7 +784,7 @@ services:
   # ------------------------------------------------
 
   app:
-    image: stablemanager-app:development
+    image: equila-app:development
     build:
       context: .
       dockerfile: Dockerfile
@@ -887,9 +887,9 @@ services:
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DB_DATABASE:-stablemanager}
-      POSTGRES_USER: ${DB_USERNAME:-stablemanager}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-stablemanager_dev_only}
+      POSTGRES_DB: ${DB_DATABASE:-equila}
+      POSTGRES_USER: ${DB_USERNAME:-equila}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-equila_dev_only}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -927,7 +927,7 @@ services:
   # ------------------------------------------------
 
   queue:
-    image: stablemanager-app:development
+    image: equila-app:development
     restart: unless-stopped
     working_dir: /var/www/html
     volumes:
@@ -960,7 +960,7 @@ services:
   # ------------------------------------------------
 
   scheduler:
-    image: stablemanager-app:development
+    image: equila-app:development
     restart: unless-stopped
     working_dir: /var/www/html
     volumes:
@@ -1003,11 +1003,11 @@ services:
 
   pgadmin:
     image: dpage/pgadmin4:9.19
-    container_name: stablemanager-pgadmin
+    container_name: equila-pgadmin
     restart: unless-stopped
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@stablemanager.com}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-stablemanager-dev}
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@equila.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-equila-dev}
     ports:
       - "127.0.0.1:${PGADMIN_LISTEN_PORT:-5050}:80"
     networks:
@@ -1036,12 +1036,12 @@ EOF
 # ==================================================
 
 write_file compose.production.yaml <<'EOF'
-name: stablemanager
+name: equila
 
 services:
 
   app:
-    image: stablemanager-app:production
+    image: equila-app:production
     build:
       context: .
       dockerfile: Dockerfile
@@ -1077,7 +1077,7 @@ services:
       - backend
 
   web:
-    image: stablemanager-web:production
+    image: equila-web:production
     build:
       context: .
       dockerfile: Dockerfile
@@ -1129,7 +1129,7 @@ services:
       - backend
 
   queue:
-    image: stablemanager-app:production
+    image: equila-app:production
     restart: unless-stopped
     env_file:
       - .env.production.yaml
@@ -1155,7 +1155,7 @@ services:
       - backend
 
   scheduler:
-    image: stablemanager-app:production
+    image: equila-app:production
     restart: unless-stopped
     env_file:
       - .env.production.yaml

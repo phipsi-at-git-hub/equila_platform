@@ -3,11 +3,11 @@ import { Head } from '@inertiajs/vue3';
 </script>
 
 <template>
-    <Head title="Dashboard | StableManager" />
+    <Head title="Dashboard | Equila" />
 
     <main class="dashboard">
         <header>
-            <h1>StableManager</h1>
+            <h1>Equila</h1>
             <p>Die Entwicklungsumgebung läuft.</p>
         </header>
 
@@ -22,7 +22,7 @@ import { Head } from '@inertiajs/vue3';
         </section>
 
         <footer>
-            StableManager – Development Environment
+            Equila – Development Environment
         </footer>
     </main>
 </template>

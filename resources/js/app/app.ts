@@ -1,7 +1,7 @@
 import { createApp, h, type DefineComponent } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';
 
-import { createStableManagerVuetify } from './Core/UI/Vuetify';
+import { createEquilaVuetify } from './Core/UI/Vuetify';
 
 import {
     createAppI18n,
@@ -35,7 +35,7 @@ createInertiaApp({
         const localization = props.initialPage.props.localization as LocalizationPayload;
 
         const i18n = createAppI18n(localization);
-        const vuetify = createStableManagerVuetify(localization.locale);
+        const vuetify = createEquilaVuetify(localization.locale);
 
         createApp({
             render: () => h(App, props),

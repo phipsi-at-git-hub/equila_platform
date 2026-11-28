@@ -36,7 +36,7 @@ function getInitialTheme(): AppThemeName {
         : 'meadow-light';
 }
 
-export function createStableManagerVuetify(locale: AppLocale) {
+export function createEquilaVuetify(locale: AppLocale) {
     const defaultTheme = getInitialTheme();
 
     return createVuetify({

@@ -1,4 +1,4 @@
-name: stablemanager
+name: equila
 
 services:
 
@@ -14,7 +14,7 @@ services:
   # ------------------------------------------------
 
   bootstrap:
-    image: stablemanager-app:development
+    image: equila-app:development
     build:
       context: .
       dockerfile: Dockerfile
@@ -27,7 +27,7 @@ services:
             echo "Initializing Laravel project..."
 
             cp -an /opt/laravel/. /workspace/
-            cp -f /opt/stablemanager/composer.lock /workspace/composer.lock
+            cp -f /opt/equila/composer.lock /workspace/composer.lock
 
             # Remove obsolete Laravel scaffold frontend files
             rm -f /workspace/vite.config.js
@@ -54,7 +54,7 @@ services:
   # ------------------------------------------------
 
   app:
-    image: stablemanager-app:development
+    image: equila-app:development
     build:
       context: .
       dockerfile: Dockerfile
@@ -157,9 +157,9 @@ services:
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DB_DATABASE:-stablemanager}
-      POSTGRES_USER: ${DB_USERNAME:-stablemanager}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-stablemanager_dev_only}
+      POSTGRES_DB: ${DB_DATABASE:-equila}
+      POSTGRES_USER: ${DB_USERNAME:-equila}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-equila_dev_only}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -197,7 +197,7 @@ services:
   # ------------------------------------------------
 
   queue:
-    image: stablemanager-app:development
+    image: equila-app:development
     restart: unless-stopped
     working_dir: /var/www/html
     volumes:
@@ -230,7 +230,7 @@ services:
   # ------------------------------------------------
 
   scheduler:
-    image: stablemanager-app:development
+    image: equila-app:development
     restart: unless-stopped
     working_dir: /var/www/html
     volumes:
@@ -272,7 +272,7 @@ services:
   # ------------------------------------------------
 
   tablex:
-    image: stablemanager-tablex:latest
+    image: equila-tablex:latest
     build:
       context: https://github.com/tablexdev/tablex.git#master
       dockerfile: Dockerfile
@@ -293,11 +293,11 @@ services:
 
 #  pgadmin:
 #    image: dpage/pgadmin4:9.19
-#    container_name: stablemanager-pgadmin
+#    container_name: equila-pgadmin
 #    restart: unless-stopped
 #    environment:
-#      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@stablemanager.com}
-#      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-stablemanager-dev}
+#      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@equila.com}
+#      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-equila-dev}
 #    ports:
 #      - "127.0.0.1:${PGADMIN_LISTEN_PORT:-5050}:80"
 #    networks:

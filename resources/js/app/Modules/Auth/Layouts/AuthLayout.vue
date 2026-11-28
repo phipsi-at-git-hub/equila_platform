@@ -14,7 +14,7 @@ import AppLocaleSelector from '@Core/Components/AppLocaleSelector.vue';
                     <span class="sm-brand__mark">
                         <v-icon icon="mdi-horse-variant" />
                     </span>
-                    <span class="sm-brand__name">StableManager</span>
+                    <span class="sm-brand__name">Equila</span>
                 </a>
 
                 <div class="sm-auth-visual__message">
@@ -42,7 +42,7 @@ import AppLocaleSelector from '@Core/Components/AppLocaleSelector.vue';
                 </div>
 
                 <div class="sm-auth-visual__footer">
-                    <span>StableManager</span>
+                    <span>Equila</span>
                     <span>Für die Pferde-Community</span>
                 </div>
             </section>
@@ -59,14 +59,14 @@ import AppLocaleSelector from '@Core/Components/AppLocaleSelector.vue';
                         <span class="sm-brand__mark">
                             <v-icon icon="mdi-horse-variant" />
                         </span>
-                        <span class="sm-brand__name">StableManager</span>
+                        <span class="sm-brand__name">Equila</span>
                     </div>
 
                     <slot />
                 </div>
 
                 <footer class="sm-auth-content__footer">
-                    <span>© {{ new Date().getFullYear() }} StableManager</span>
+                    <span>© {{ new Date().getFullYear() }} Equila</span>
                     <span>Dein Bereich. Deine Gemeinschaft.</span>
                 </footer>
             </main>

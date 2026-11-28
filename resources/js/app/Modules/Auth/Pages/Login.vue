@@ -19,7 +19,7 @@ function submit() {
 </script>
 
 <template>
-    <Head title="Anmelden | StableManager" />
+    <Head title="Anmelden | Equila" />
 
     <AuthLayout>
         <section class="sm-login">

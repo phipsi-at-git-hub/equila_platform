@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "stablemanager/application",
+    "name": "equila/application",
     "type": "project",
-    "description": "StableManager - Modular stable and horse management platform",
+    "description": "Equila - The Equestrian Hub",
     "license": "proprietary",
     "require": {
         "php": "^8.5",

@@ -18,7 +18,7 @@ const navigationOpen = ref(false);
 
 <template>
     <v-app class="sm-app">
-        <Head :title="`${props.title} | StableManager`" />
+        <Head :title="`${props.title} | Equila`" />
 
         <div class="sm-application">
             <AppTopbar

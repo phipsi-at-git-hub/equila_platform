@@ -145,7 +145,7 @@ COPY --from=composer-dependencies \
     /opt/dependencies/vendor /var/www/html/vendor
 
 COPY --from=composer-dependencies \
-    /opt/dependencies/composer.lock /opt/stablemanager/composer.lock
+    /opt/dependencies/composer.lock /opt/equila/composer.lock
 
 # Never carry Laravel package discovery caches from
 # another dependency installation into this image.
