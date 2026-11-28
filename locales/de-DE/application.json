@@ -1,6 +1,7 @@
 {
     "application": {
-        "name": "Stable Manager", 
+        "name": "Equila", 
+        "slogan": "The Equestrian Hub", 
         "general": {
             "btn": {
                 "save": "Speichern",
@@ -13,7 +14,7 @@
                 "goodAfternoon": "Guten Tag",
                 "goodEvening": "Guten Abend",
                 "goodNight": "Gute Nacht",
-                "welcome": "Willkommen beim Stable Manager", 
+                "welcome": "Willkommen zurück im Stall, ", 
                 "description": "Deine zentrale Plattform für das Miteinander rund um Pferde.",
                 "dev": "Entwicklungsumgebung",
                 "your_overview": "Dein Überblick", 

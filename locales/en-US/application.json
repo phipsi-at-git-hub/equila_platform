@@ -1,6 +1,7 @@
 {
     "application": {
-        "name": "Stable Manager", 
+        "name": "Equila", 
+        "slogan": "The Equestrian Hub", 
         "general": {
             "btn": {
                 "save": "Save",
@@ -13,7 +14,7 @@
                 "goodAfternoon": "Good Afternoon",
                 "goodEvening": "Good Evening",
                 "goodNight": "Good Night",
-                "welcome": "Welcome to Stable Manager", 
+                "welcome": "Welcome back to the hub, ", 
                 "description": "Your central platform for horse community", 
                 "dev": "Development Environment",
                 "your_overview": "Your overview", 
