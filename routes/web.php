@@ -63,13 +63,22 @@ Route::post('/locale', [
 Route::get('/test', function () { return Inertia::render('Dev/Pages/Test'); })->name('test'); 
 
 /**
- * Fallback route
+ * Fallback routes
  */
-/*
 Route::fallback(function () {
+    // All environments -> Redirect too all requests to the login page
+    if (!auth()->check()) {
+        return redirect()->route('login');
+    }
+
+    // Dev -> Handle all routes as they requested
+    if (app()->environment('local', 'development')) {
+        abort(404);
+    }
+
+    // Prod -> Redirect logged in user to the dashboard
     return redirect()->route('dashboard');
-})->middleware('auth'); 
-*/
+});
 
 /*
 Route::get('/', function () { return Inertia::render('Platform/Pages/Dashboard'); })->name('platform.dashboard');
