@@ -108,7 +108,7 @@ const greeting = computed(() => {
                 <div class="sm-panel">
                     <div class="sm-panel__heading">
                         <div>
-                            <h2>{{ t('dashboard.module.news.title') }}</h2>
+                            <h2>{{ t('dashboard.module.upcoming.title') }}</h2>
                             <p>{{ t('dashboard.module.news.description') }}</p>
                         </div>
                         <v-icon icon="mdi-bell-outline" size="24" />

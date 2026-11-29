@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -6,7 +5,14 @@ import { usePage } from '@inertiajs/vue3';
 
 type ContextType = 'personal' | 'club' | 'stable';
 
+interface NavigationItem {
+    title: string;
+    icon: string;
+    href: string;
+}
+
 const { t } = useI18n();
+
 const props = defineProps<{
     context: ContextType;
 }>();
@@ -15,41 +21,110 @@ const page = usePage();
 
 const currentPath = computed(() => page.url.split('?')[0]);
 
-const personalItems = [
-    { title: 'Übersicht', icon: 'mdi-view-dashboard-outline', href: '/dashboard' },
-    { title: 'Mein Profil', icon: 'mdi-account-outline', href: '/profile' },
-    { title: 'Community', icon: 'mdi-account-group-outline', href: '/community' },
-];
+const personalItems = computed<NavigationItem[]>(() => [
+    {
+        title: t('navigation.section.personal.category.overview.title'),
+        icon: 'mdi-view-dashboard-outline',
+        href: '/dashboard',
+    },
+    {
+        title: t('navigation.section.personal.category.profile.title'),
+        icon: 'mdi-account-outline',
+        href: '/profile',
+    },
+    {
+        title: t('navigation.section.personal.category.community.title'),
+        icon: 'mdi-account-group-outline',
+        href: '/community',
+    },
+]);
 
-const clubItems = [
-    { title: 'Vereinsübersicht', icon: 'mdi-view-dashboard-outline', href: '/club' },
-    { title: 'Personen', icon: 'mdi-account-multiple-outline', href: '/club/people' },
-    { title: 'Aktivitäten', icon: 'mdi-calendar-star', href: '/club/activities' },
-    { title: 'Informationen', icon: 'mdi-information-outline', href: '/club/information' },
-];
+const clubItems = computed<NavigationItem[]>(() => [
+    {
+        title: t('navigation.section.club.category.overview.title'),
+        icon: 'mdi-view-dashboard-outline',
+        href: '/club',
+    },
+    {
+        title: t('navigation.section.club.category.people.title'),
+        icon: 'mdi-account-multiple-outline',
+        href: '/club/people',
+    },
+    {
+        title: t('navigation.section.club.category.activities.title'),
+        icon: 'mdi-calendar-star',
+        href: '/club/activities',
+    },
+    {
+        title: t('navigation.section.club.category.information.title'),
+        icon: 'mdi-information-outline',
+        href: '/club/information',
+    },
+]);
 
-const stableItems = [
-    { title: 'Stallübersicht', icon: 'mdi-view-dashboard-outline', href: '/stable' },
-    { title: 'Personen', icon: 'mdi-account-multiple-outline', href: '/stable/people' },
-    { title: 'Pferde', icon: 'mdi-horse-variant', href: '/stable/horses' },
-    { title: 'Reitbetrieb', icon: 'mdi-calendar-clock-outline', href: '/stable/riding' },
-    { title: 'Anlagen', icon: 'mdi-map-marker-outline', href: '/stable/facilities' },
-    { title: 'Aufgaben', icon: 'mdi-clipboard-check-outline', href: '/stable/tasks' },
-    { title: 'Termine', icon: 'mdi-calendar-month-outline', href: '/stable/appointments' },
-];
+const stableItems = computed<NavigationItem[]>(() => [
+    {
+        title: t('navigation.section.stable.category.overview.title'),
+        icon: 'mdi-view-dashboard-outline',
+        href: '/stable',
+    },
+    {
+        title: t('navigation.section.stable.category.people.title'),
+        icon: 'mdi-account-multiple-outline',
+        href: '/stable/people',
+    },
+    {
+        title: t('navigation.section.stable.category.horses.title'),
+        icon: 'mdi-horse-variant',
+        href: '/stable/horses',
+    },
+    {
+        title: t('navigation.section.stable.category.riding.title'),
+        icon: 'mdi-calendar-clock-outline',
+        href: '/stable/riding',
+    },
+    {
+        title: t('navigation.section.stable.category.facilities.title'),
+        icon: 'mdi-map-marker-outline',
+        href: '/stable/facilities',
+    },
+    {
+        title: t('navigation.section.stable.category.tasks.title'),
+        icon: 'mdi-clipboard-check-outline',
+        href: '/stable/tasks',
+    },
+    {
+        title: t('navigation.section.stable.category.appointments.title'),
+        icon: 'mdi-calendar-month-outline',
+        href: '/stable/appointments',
+    },
+]);
 
-const items = computed(() => {
-    if (props.context === 'club') return clubItems;
-    if (props.context === 'stable') return stableItems;
+const items = computed<NavigationItem[]>(() => {
+    switch (props.context) {
+        case 'club':
+            return clubItems.value;
 
-    return personalItems;
+        case 'stable':
+            return stableItems.value;
+
+        default:
+            return personalItems.value;
+    }
 });
 
-const sectionTitle = computed(() => ({
-    personal: 'PERSÖNLICH',
-    club: 'VEREIN',
-    stable: 'STALL',
-}[props.context]));
+const sectionTitle = computed(() => {
+    switch (props.context) {
+        case 'club':
+            return t('navigation.section.club.title').toUpperCase();
+
+        case 'stable':
+            return t('navigation.section.stable.title').toUpperCase();
+
+        default:
+            return t('navigation.section.personal.title').toUpperCase();
+    }
+});
 
 function isActive(path: string): boolean {
     return currentPath.value === path;

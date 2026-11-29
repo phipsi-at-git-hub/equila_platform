@@ -46,6 +46,65 @@
                 "open_navigation_menu": "Navigation öffnen", 
                 "choose_work_context": "Arbeitskontext wechseln"
             }
+        },
+        "section": {
+            "personal": {
+                "title": "Persönlich",
+                "category": {
+                    "overview": {
+                        "title": "Übersicht"
+                    }, 
+                    "profile": {
+                        "title": "Mein Profil"
+                    },
+                    "community": {
+                        "title": "Community"
+                    }
+                }
+            },
+            "club": {
+                "title": "Verein",
+                "category": {
+                    "overview": {
+                        "title": "Vereinsübersicht"
+                    },
+                    "people": {
+                        "title": "Personen"
+                    },
+                    "activities": {
+                        "title": "Aktivitäten"
+                    },
+                    "information": {
+                        "title": "Informationen"
+                    }
+                }
+            },
+            "stable": {
+                "title": "Stall",
+                "category": {
+                    "overview": {
+                        "title": "Stallübersicht"
+                    },
+                    "people": {
+                        "title": "Personen"
+                    },
+                    "horses": {
+                        "title": "Pferde"
+                    },
+                    "riding": {
+                        "title": "Reitbetrieb"
+                    },
+                    "facilities": {
+                        "title": "Anlagen"
+                    },
+                    "tasks": {
+                        "title": "Aufgaben"
+                    },
+                    "appointments": {
+                        "title": "Termine"
+                    }
+                }
+            }
         }
     }
 }

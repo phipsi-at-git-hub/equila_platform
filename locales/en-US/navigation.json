@@ -46,6 +46,65 @@
                 "open_navigation_menu": "Open navigation menu", 
                 "choose_work_context": "Choose working context"
             }
+        },
+        "section": {
+            "personal": {
+                "title": "Personal",
+                "category": {
+                    "overview": {
+                        "title": "Overview"
+                    }, 
+                    "profile": {
+                        "title": "My Profile"
+                    },
+                    "community": {
+                        "title": "Community"
+                    }
+                }
+            },
+            "club": {
+                "title": "Club",
+                "category": {
+                    "overview": {
+                        "title": "Club overview"
+                    },
+                    "people": {
+                        "title": "People"
+                    },
+                    "activities": {
+                        "title": "Activities"
+                    },
+                    "information": {
+                        "title": "Information"
+                    }
+                }
+            },
+            "stable": {
+                "title": "Stable",
+                "category": {
+                    "overview": {
+                        "title": "Stable overview"
+                    },
+                    "people": {
+                        "title": "People"
+                    },
+                    "horses": {
+                        "title": "Horses"
+                    },
+                    "riding": {
+                        "title": "Equestrian operations"
+                    },
+                    "facilities": {
+                        "title": "Facilities"
+                    },
+                    "tasks": {
+                        "title": "Tasks"
+                    },
+                    "appointments": {
+                        "title": "Appointments"
+                    }
+                }
+            }
         }
     }
 }
