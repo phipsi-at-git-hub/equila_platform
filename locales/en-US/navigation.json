@@ -3,15 +3,16 @@
         "general": {
             "label": {
                 "start": "Start", 
-                "community": "Community", 
                 "work_context": "Workings context", 
                 "profile": "Profile",
                 "my_profile": "My Profile",
                 "settings": "Settings",
                 "logout": "Logout",
 
+                "community": "Community", 
                 "stable": "Stable",
                 "stables": "Stables", 
+                "club": "Club",
                 "stable_overview": "Stable overview", 
                 "people": "People", 
                 "horses": "Horses", 
@@ -21,6 +22,18 @@
                 "tasks": "Tasks", 
                 "appointments": "Appointments"
             }, 
+            "description": {
+                "community": "Exchange, new, and joint activities.", 
+                "stable": "People, horses, and information related to the stable", 
+                "club": "Club life, members, and organizational matters.", 
+                "appointments": "Keep track of upcoming appointments and activities"
+            },
+            "eyebrow": {
+                "community": "Community", 
+                "stable": "Your context", 
+                "club": "Organization", 
+                "appointments": "Planning"
+            },
             "tooltip": {
                 "home": "Back to home",
                 "start": "To dashboard", 

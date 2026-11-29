@@ -1,0 +1,20 @@
+{
+    "dashboard": {
+        "module": {
+            "upcoming": {
+                "title": "Demnächst", 
+                "description": "Hier erscheinen deine nächsten Termine.",
+                "label": {
+                    "empty": "Aktuell sind keine Termine hinterlegt."
+                }
+            }, 
+            "news": {
+                "title": "Aktuelles", 
+                "description": "Neuigkeiten aus deinen Bereichen.", 
+                "label": {
+                    "empty": "Es gibt noch keine neuen Mitteilungen."
+                }
+            }
+        }
+    }
+}

@@ -1,18 +1,35 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppLayout from '@Core/Layouts/AppLayout.vue';
 import NavigationCard from '@Core/Components/NavigationCard.vue';
 
 const { t } = useI18n();
 
+interface DashboardProps {
+    person: {
+        first_name: string;
+        last_name: string;
+    } | null; 
+}
+
+const props = defineProps<DashboardProps>(); 
+const page = usePage();
+
+const greetingName = computed(() => {
+    return props.person?.first_name
+        || page.props.auth?.user?.username
+        || '';
+});
+
 const greeting = computed(() => {
     const hour = new Date().getHours();
 
-    if (hour < 6) return t('application.general.label.goodNight') //'Gute Nacht';
-    if (hour < 11) return t('application.general.label.goodMorning') //'Guten Morgen';
-    if (hour < 18) return t('application.general.label.goodAfternoon') //'Guten Tag';
-    return t('application.general.label.goodEvening') //'Guten Abend';
+    if (hour < 6) return t('application.general.label.goodNight') 
+    if (hour < 11) return t('application.general.label.goodMorning') 
+    if (hour < 18) return t('application.general.label.goodAfternoon') 
+    return t('application.general.label.goodEvening') 
 });
 </script>
 
@@ -24,7 +41,7 @@ const greeting = computed(() => {
                     <div class="sm-page-heading__eyebrow">{{ t('application.general.label.your_overview').toUpperCase() }}</div>
                     <h1>{{ greeting }}!</h1>
                     <p>
-                        {{ t('application.general.label.welcome') }}
+                        {{ t('application.general.label.welcome') }} {{ greetingName }}!
                     </p>
                 </div>
 
@@ -45,30 +62,30 @@ const greeting = computed(() => {
                     <NavigationCard
                         href="/community"
                         icon="mdi-account-group-outline"
-                        title="Community"
-                        description="Austausch, Neuigkeiten und gemeinsame Aktivitäten."
-                        eyebrow="GEMEINSCHAFT"
+                        :title="t('navigation.general.label.community')"
+                        :description="t('navigation.general.description.community')"
+                        :eyebrow="t('navigation.general.eyebrow.community').toUpperCase()"
                     />
                     <NavigationCard
                         href="/stable"
                         icon="mdi-horse-variant"
-                        title="Stall"
-                        description="Personen, Pferde und Informationen rund um den Stall."
-                        eyebrow="DEIN KONTEXT"
+                        :title="t('navigation.general.label.stable')"
+                        :description="t('navigation.general.description.stable')"
+                        :eyebrow="t('navigation.general.eyebrow.stable').toUpperCase()"
                     />
                     <NavigationCard
                         href="/club"
                         icon="mdi-domain"
-                        title="Verein"
-                        description="Vereinsleben, Mitglieder und organisatorische Themen."
-                        eyebrow="ORGANISATION"
+                        :title="t('navigation.general.label.club')"
+                        :description="t('navigation.general.description.club')"
+                        :eyebrow="t('navigation.general.eyebrow.club').toUpperCase()"
                     />
                     <NavigationCard
                         href="/appointments"
                         icon="mdi-calendar-month-outline"
-                        title="Termine"
-                        description="Behalte anstehende Termine und Aktivitäten im Blick."
-                        eyebrow="PLANUNG"
+                        :title="t('navigation.general.label.appointments')"
+                        :description="t('navigation.general.description.appointments')"
+                        :eyebrow="t('navigation.general.eyebrow.appointments').toUpperCase()"
                     />
                 </div>
             </section>
@@ -77,28 +94,28 @@ const greeting = computed(() => {
                 <div class="sm-panel">
                     <div class="sm-panel__heading">
                         <div>
-                            <h2>Demnächst</h2>
-                            <p>Hier erscheinen deine nächsten Termine.</p>
+                            <h2>{{ t('dashboard.module.upcoming.title') }}</h2>
+                            <p>{{ t('dashboard.module.upcoming.description') }}</p>
                         </div>
                         <v-icon icon="mdi-calendar-clock-outline" size="24" />
                     </div>
                     <div class="sm-empty-state">
                         <v-icon icon="mdi-calendar-blank-outline" size="30" />
-                        <span>Aktuell sind keine Termine hinterlegt.</span>
+                        <span>{{ t('dashboard.module.upcoming.label.empty') }}</span>
                     </div>
                 </div>
 
                 <div class="sm-panel">
                     <div class="sm-panel__heading">
                         <div>
-                            <h2>Aktuelles</h2>
-                            <p>Neuigkeiten aus deinen Bereichen.</p>
+                            <h2>{{ t('dashboard.module.news.title') }}</h2>
+                            <p>{{ t('dashboard.module.news.description') }}</p>
                         </div>
                         <v-icon icon="mdi-bell-outline" size="24" />
                     </div>
                     <div class="sm-empty-state">
                         <v-icon icon="mdi-message-text-outline" size="30" />
-                        <span>Es gibt noch keine neuen Mitteilungen.</span>
+                        <span>{{ t('dashboard.module.news.label.empty') }}</span>
                     </div>
                 </div>
             </section>

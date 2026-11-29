@@ -23,6 +23,14 @@ final class HandleInertiaRequests extends Middleware
                 'fallbackLocale' => $localization->fallbackLocale(),
                 'messages' => $localization->allLocales(),
             ],
+            'auth' => [
+                'user' => fn () => $request->user()
+                    ? [
+                        'id' => $request->user()->id, 
+                        'username' => $request->user()->username,
+                    ]
+                    : null,
+            ],
         ]);
     }
 }

@@ -3,15 +3,16 @@
         "general": {
             "label": {
                 "start": "Start", 
-                "community": "Community", 
                 "work_context": "Arbeitskontext", 
                 "profile": "Profil",
                 "my_profile": "Mein Profil",
                 "settings": "Einstellungen",
                 "logout": "Abmelden",
 
+                "community": "Community", 
                 "stable": "Stall",
                 "stables": "Ställe", 
+                "club": "Verein", 
                 "stable_overview": "Stallübersicht", 
                 "people": "Personen", 
                 "horses": "Pferde", 
@@ -21,6 +22,18 @@
                 "tasks": "Aufgaben", 
                 "appointments": "Termine"
             }, 
+            "description": {
+                "community": "Austausch, Neuigkeiten und gemeinsame Aktivitäten.", 
+                "stable": "Personen, Pferde und Informationen rund um den Stall.", 
+                "club": "Vereinsleben, Mitglieder und organisatorische Themen.", 
+                "appointments": "Behalte anstehende Termine und Aktivitäten im Blick."
+            },
+            "eyebrow": {
+                "community": "Gemeinschaft", 
+                "stable": "Dein Kontext", 
+                "club": "Organisation", 
+                "appointments": "Planung"
+            },
             "tooltip": {
                 "home": "Zurück zur Startseite",
                 "start": "Zum Dashboard", 

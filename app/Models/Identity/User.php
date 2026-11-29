@@ -198,7 +198,7 @@ class User extends Authenticatable
             || $this->roles()
                 ->where('name', Role::ADMIN)
                 ->wherePivot('club_id', $clubId)
-                ->wherePivotNull('stable_id,')
+                ->wherePivotNull('stable_id')
                 ->exists(); 
     }
 
@@ -216,7 +216,7 @@ class User extends Authenticatable
             || $this->roles()
                 ->where('name', Role::ADMIN)
                 ->wherePivot('stable_id', $stableId)
-                ->wherePivotNull('club_id,')
+                ->wherePivotNull('club_id')
                 ->exists(); 
     }
 

@@ -1,0 +1,20 @@
+{
+    "dashboard": {
+        "module": {
+            "upcoming": {
+                "title": "Upcoming", 
+                "description": "Your upcoming appointments will appear here.",
+                "label": {
+                    "empty": "There are currently no scheduled events."
+                }
+            }, 
+            "news": {
+                "title": "News", 
+                "description": "News from your areas of interest.", 
+                "label": {
+                    "empty": "There are no new notifications yet."
+                }
+            }
+        }
+    }
+}
