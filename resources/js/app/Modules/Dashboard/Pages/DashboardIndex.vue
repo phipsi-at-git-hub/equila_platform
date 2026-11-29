@@ -1,36 +1,21 @@
+
 <script setup lang="ts">
-import { computed } from 'vue';
+import { useDashboard, type DashboardPerson } from '../Composables/useDashboard';
+
 import { useI18n } from 'vue-i18n';
-import { useAuth } from '@Shared/Auth/Composables/useAuth'; 
+
 import AppLayout from '@Core/Layouts/AppLayout.vue';
 import NavigationCard from '@Core/Navigation/Components/NavigationCard.vue';
 
 const { t } = useI18n();
-const { user } = useAuth(); 
 
-interface DashboardProps {
-    person: {
-        first_name: string;
-        last_name: string;
-    } | null; 
-}
+const props = defineProps<{
+    person: DashboardPerson | null;
+}>();
 
-const props = defineProps<DashboardProps>(); 
-
-const greetingName = computed(() => {
-    return props.person?.first_name
-        || user.props.auth?.user?.username
-        || '';
-});
-
-const greeting = computed(() => {
-    const hour = new Date().getHours();
-
-    if (hour < 6) return t('application.general.label.goodNight') 
-    if (hour < 11) return t('application.general.label.goodMorning') 
-    if (hour < 18) return t('application.general.label.goodAfternoon') 
-    return t('application.general.label.goodEvening') 
-});
+const { greeting, greetingName } = useDashboard(
+    () => props.person,
+);
 </script>
 
 <template>
