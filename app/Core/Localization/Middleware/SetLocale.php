@@ -27,17 +27,21 @@ final class SetLocale
          * User-specific locale selection can be added here later.
          * Until then, the configured application default is authoritative.
          */
-        //$locale = (string) config('localization.default_locale', 'en-US');
         $availableLocales = (array) config('localization.available_locales', ['en-US'],);
-        $fallbackLocale = (array) config('localization.default_locale', 'en-US',);
-        $locale = (string) $request->session()->get('locale', config('localization.default_locale', $fallbackLocale)); 
+        $defaultLocal = (string) config('localization.default_locale', config('app.locale', 'en-US'),);
+        $fallbackLocale = (string) config('localization.fallback_locale', config('app.fallback_locale', $defaultLocal),);
+        $locale = (string) $request->session()->get('locale', $defaultLocal,); 
 
-        if (! in_array($locale, $availableLocales, true)) {
-            //$locale = (string) config('localization.fallback_locale', 'en-US');
+        if (!in_array($locale, $availableLocales, true)) {
             $locale = $fallbackLocale; 
         }
 
+        if (!in_array($locale, $availableLocales, true)) {
+            $locale = $fallbackLocale;
+        }
+
         app()->setLocale($locale);
+        app()->setFallbackLocale($fallbackLocale); 
 
         return $next($request);
     }

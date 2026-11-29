@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import { useAuth } from '@Shared/Auth/Composables/useAuth'; 
 import AppLayout from '@Core/Layouts/AppLayout.vue';
-import NavigationCard from '@Core/Components/NavigationCard.vue';
+import NavigationCard from '@Core/Navigation/Components/NavigationCard.vue';
 
 const { t } = useI18n();
+const { user } = useAuth(); 
 
 interface DashboardProps {
     person: {
@@ -15,11 +16,10 @@ interface DashboardProps {
 }
 
 const props = defineProps<DashboardProps>(); 
-const page = usePage();
 
 const greetingName = computed(() => {
     return props.person?.first_name
-        || page.props.auth?.user?.username
+        || user.props.auth?.user?.username
         || '';
 });
 

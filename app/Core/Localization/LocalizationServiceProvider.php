@@ -7,8 +7,16 @@ namespace App\Core\Localization;
 
 use Illuminate\Support\ServiceProvider;
 
+/**
+ * LocalizationServiceProvider
+ */
 final class LocalizationServiceProvider extends ServiceProvider
 {
+    /**
+     * register
+     *
+     * @return void
+     */
     public function register(): void
     {
         /*

@@ -6,21 +6,33 @@ declare(strict_types=1);
 namespace App\Core\Localization;
 
 use FilesystemIterator;
-use JsonException; 
+use JsonException;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
 
+/**
+ * Localization
+ */
 final class Localization
 {
     private array $translations;
     private array $fallbackTranslations;
 
+    /**
+     * __construct
+     *
+     * @param string $locale
+     * @param string $fallbackLocale
+     * @param string $translationsPath
+     * @param array $availableLocales
+     * @return void
+     */
     public function __construct(
         private readonly string $locale,
         private readonly string $fallbackLocale,
         private readonly string $translationsPath,
-        private readonly array $availableLocales, 
+        private readonly array $availableLocales,
     ) {
         $this->translations = $this->loadLocale($locale);
 
@@ -29,11 +41,43 @@ final class Localization
             : $this->loadLocale($fallbackLocale);
     }
 
+    /**
+     * locale
+     *
+     * @return string
+     */
     public function locale(): string
     {
         return $this->locale;
     }
 
+    /**
+     * fallbackLocale
+     *
+     * @return string
+     */
+    public function fallbackLocale(): string
+    {
+        return $this->fallbackLocale;
+    }
+
+    /**
+     * availableLocales
+     *
+     * @return array
+     */
+    public function availableLocales(): array
+    {
+        return $this->availableLocales;
+    }
+
+    /**
+     * get
+     *
+     * @param string $key
+     * @param array $replace
+     * @return string
+     */
     public function get(string $key, array $replace = []): string
     {
         $value = $this->find($this->translations, $key)
@@ -54,37 +98,48 @@ final class Localization
         return $value;
     }
 
+    /**
+     * all
+     *
+     * @return array
+     */
     public function all(): array
     {
         return $this->translations;
     }
 
-    public function fallbackLocale(): string 
-    {
-        return $this->fallbackLocale; 
-    }
-
+    /**
+     * allLocales
+     *
+     * @return array
+     */
     public function allLocales(): array
     {
-        $locales = []; 
+        $locales = [];
 
         foreach ($this->availableLocales as $locale) {
             if ($locale === $this->locale) {
-                $locales[$locale] = $this->translations; 
-                continue; 
+                $locales[$locale] = $this->translations;
+                continue;
             }
 
             if ($locale === $this->fallbackLocale) {
-                $locales[$locale] = $this->fallbackTranslations; 
-                continue; 
+                $locales[$locale] = $this->fallbackTranslations;
+                continue;
             }
 
-            $locales[$locale] = $this->loadLocale($locale); 
+            $locales[$locale] = $this->loadLocale($locale);
         }
 
-        return $locales; 
+        return $locales;
     }
 
+    /**
+     * loadLocale
+     *
+     * @param string $locale
+     * @return array
+     */
     private function loadLocale(string $locale): array
     {
         $directory = rtrim($this->translationsPath, DIRECTORY_SEPARATOR)
@@ -106,7 +161,10 @@ final class Localization
         $files = [];
 
         foreach ($iterator as $file) {
-            if ($file->isFile() && strtolower($file->getExtension()) === 'json') {
+            if (
+                $file->isFile()
+                && strtolower($file->getExtension()) === 'json'
+            ) {
                 $files[] = $file->getPathname();
             }
         }
@@ -125,7 +183,7 @@ final class Localization
             }
 
             if (trim($contents) === '') {
-                continue; 
+                continue;
             }
 
             try {
@@ -136,15 +194,12 @@ final class Localization
                     JSON_THROW_ON_ERROR,
                 );
             } catch (JsonException $exception) {
-                // ToDo: Use Logger or ErrorHandler
+                throw new RuntimeException(
+                    "Invalid localization JSON in {$file}: "
+                    . $exception->getMessage(),
+                    previous: $exception,
+                );
             }
-
-            $decoded = json_decode(
-                $contents,
-                true,
-                512,
-                JSON_THROW_ON_ERROR,
-            );
 
             if (! is_array($decoded)) {
                 throw new RuntimeException(
@@ -162,6 +217,14 @@ final class Localization
         return $catalogue;
     }
 
+    /**
+     * mergeWithoutDuplicates
+     *
+     * @param array $target
+     * @param array $incoming
+     * @param string $file
+     * @return array
+     */
     private function mergeWithoutDuplicates(
         array $target,
         array $incoming,
@@ -191,12 +254,22 @@ final class Localization
         return $target;
     }
 
+    /**
+     * find
+     *
+     * @param array $translations
+     * @param string $key
+     * @return mixed
+     */
     private function find(array $translations, string $key): mixed
     {
         $value = $translations;
 
         foreach (explode('.', $key) as $segment) {
-            if (! is_array($value) || ! array_key_exists($segment, $value)) {
+            if (
+                ! is_array($value)
+                || ! array_key_exists($segment, $value)
+            ) {
                 return null;
             }
 

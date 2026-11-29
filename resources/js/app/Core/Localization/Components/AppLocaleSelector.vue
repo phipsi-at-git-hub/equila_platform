@@ -4,7 +4,7 @@ import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { useLocale } from 'vuetify';
 
-import type { AppLocale } from '@Core/Localization';
+import type { AppLocale } from '@Core/Localization/Composables';
 
 const { locale: i18nLocale } = useI18n({
     useScope: 'global',

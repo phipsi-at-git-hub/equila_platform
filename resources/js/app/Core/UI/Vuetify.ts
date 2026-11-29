@@ -1,7 +1,7 @@
 import { createVuetify } from 'vuetify';
 
 import { getVuetifyLocale } from '@Core/Localization';
-import type { AppLocale } from '@Core/Localization';
+import type { LocalizationPayload } from '@Core/Localization';
 
 export type AppThemeName =
     | 'meadow-light'
@@ -36,7 +36,7 @@ function getInitialTheme(): AppThemeName {
         : 'meadow-light';
 }
 
-export function createEquilaVuetify(locale: AppLocale) {
+export function createEquilaVuetify(localization: LocalizationPayload) {
     const defaultTheme = getInitialTheme();
 
     return createVuetify({
@@ -50,8 +50,11 @@ export function createEquilaVuetify(locale: AppLocale) {
             ),
         },
 
-        locale: getVuetifyLocale(locale),
-
+        locale: getVuetifyLocale(
+            localization.locale, 
+            localization.fallbackLocale, 
+            localization.availableLocales, 
+        ),
         defaults: {
             VCard: {
                 rounded: 'lg',

@@ -8,6 +8,8 @@ import {
     type LocalizationPayload,
 } from './Core/Localization';
 
+import type { SharedPageProps } from '@Shared/Inertia/Types/shared-page.types';
+
 import 'vuetify/styles';
 import '@mdi/font/css/materialdesignicons.css';
 import '../../css/app.css';
@@ -35,7 +37,7 @@ createInertiaApp({
         const localization = props.initialPage.props.localization as LocalizationPayload;
 
         const i18n = createAppI18n(localization);
-        const vuetify = createEquilaVuetify(localization.locale);
+        const vuetify = createEquilaVuetify(localization);
 
         createApp({
             render: () => h(App, props),

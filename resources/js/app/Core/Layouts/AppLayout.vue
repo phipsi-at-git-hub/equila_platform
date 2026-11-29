@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
-import AppTopbar from '@Core/Navigation/AppTopbar.vue';
-import AppSidebar from '@Core/Navigation/AppSidebar.vue';
+import AppTopbar from '@Core/Navigation/Components/AppTopbar.vue';
+import AppSidebar from '@Core/Navigation/Components/AppSidebar.vue';
 
 type ContextType = 'personal' | 'club' | 'stable';
 

@@ -2,7 +2,7 @@
 import { mergeProps } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { useAppTheme } from '@Core/Theme';
+import { useAppTheme } from '@Core/Theme/Composables';
 
 const { currentTheme, themes, applyTheme } = useAppTheme();
 const { t } = useI18n();

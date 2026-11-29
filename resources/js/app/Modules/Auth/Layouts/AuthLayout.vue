@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import AppThemeSelector from '@Core/Components/AppThemeSelector.vue';
-import AppLocaleSelector from '@Core/Components/AppLocaleSelector.vue';
+import AppThemeSelector from '@Core/Theme/Components/AppThemeSelector.vue';
+import AppLocaleSelector from '@Core/Localization/Components/AppLocaleSelector.vue';
 </script>
 
 <template>

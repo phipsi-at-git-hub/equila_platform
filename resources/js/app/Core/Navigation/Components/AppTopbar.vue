@@ -4,8 +4,8 @@ import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 
 import AppContextSelector from './AppContextSelector.vue';
-import AppThemeSelector from '@Core/Components/AppThemeSelector.vue';
-import AppLocaleSelector from '@Core/Components/AppLocaleSelector.vue';
+import AppThemeSelector from '@Core/Theme/Components/AppThemeSelector.vue';
+import AppLocaleSelector from '@Core/Localization/Components/AppLocaleSelector.vue';
 
 const { t } = useI18n();
 

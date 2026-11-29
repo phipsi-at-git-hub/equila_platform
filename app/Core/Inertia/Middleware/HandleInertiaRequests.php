@@ -1,9 +1,9 @@
 <?php
-// src/Core/Localization/Middleware/HandleInertiaRequests.php
+// src/Core/Inertia/Middleware/HandleInertiaRequests.php
 
 declare(strict_types=1);
 
-namespace App\Core\Localization\Middleware;
+namespace App\Core\Inertia\Middleware;
 
 use App\Core\Localization\Localization;
 use Illuminate\Http\Request;
@@ -21,6 +21,7 @@ final class HandleInertiaRequests extends Middleware
             'localization' => [
                 'locale' => $localization->locale(),
                 'fallbackLocale' => $localization->fallbackLocale(),
+                'availableLocales' => $localization->availableLocales(), 
                 'messages' => $localization->allLocales(),
             ],
             'auth' => [

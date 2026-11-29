@@ -1,6 +1,6 @@
 <?php
 
-use App\Core\Localization\Middleware\HandleInertiaRequests; 
+use App\Core\Inertia\Middleware\HandleInertiaRequests; 
 use App\Core\Localization\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
