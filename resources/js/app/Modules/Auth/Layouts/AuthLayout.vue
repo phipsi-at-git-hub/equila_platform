@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import AppThemeSelector from '@Core/Theme/Components/AppThemeSelector.vue';
 import AppLocaleSelector from '@Core/Localization/Components/AppLocaleSelector.vue';
+
+const { t } = useI18n();
 </script>
 
 <template>
@@ -18,32 +21,31 @@ import AppLocaleSelector from '@Core/Localization/Components/AppLocaleSelector.v
                 </a>
 
                 <div class="sm-auth-visual__message">
-                    <div class="sm-auth-visual__eyebrow">GEMEINSAM VERBUNDEN</div>
-                    <h1>Alles rund um Pferde und Menschen. An einem Ort.</h1>
+                    <div class="sm-auth-visual__eyebrow">{{ t('application.general.label.slogan_short').toUpperCase() }}</div>
+                    <h1>{{ t('application.general.label.slogan_long') }}</h1>
                     <p>
-                        Organisiere deinen Alltag, bleib mit deiner Gemeinschaft
-                        verbunden und behalte im Blick, was wirklich wichtig ist.
+                        {{ t('application.general.label.slogan_descriptive') }}
                     </p>
 
                     <div class="sm-auth-visual__benefits">
                         <div>
                             <v-icon icon="mdi-horse-variant" />
-                            <span>Menschen und Pferde zusammenbringen</span>
+                            <span>{{ t('application.general.label.slogan_people') }}</span>
                         </div>
                         <div>
                             <v-icon icon="mdi-account-group-outline" />
-                            <span>Gemeinschaft einfach organisieren</span>
+                            <span>{{ t('application.general.label.slogan_community') }}</span>
                         </div>
                         <div>
                             <v-icon icon="mdi-calendar-check-outline" />
-                            <span>Gemeinsame Aktivitäten im Blick behalten</span>
+                            <span>{{ t('application.general.label.slogan_activities') }}</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="sm-auth-visual__footer">
-                    <span>Equila</span>
-                    <span>Für die Pferde-Community</span>
+                    <span>{{ t('application.name') }}</span>
+                    <span>{{ t('application.general.label.slogan_for_us') }}</span>
                 </div>
             </section>
 
@@ -66,8 +68,8 @@ import AppLocaleSelector from '@Core/Localization/Components/AppLocaleSelector.v
                 </div>
 
                 <footer class="sm-auth-content__footer">
-                    <span>© {{ new Date().getFullYear() }} Equila</span>
-                    <span>Dein Bereich. Deine Gemeinschaft.</span>
+                    <span>© {{ new Date().getFullYear() }} {{ t('application.name') }}</span>
+                    <span>{{ t('application.general.label.slogan_your_community') }}</span>
                 </footer>
             </main>
         </div>

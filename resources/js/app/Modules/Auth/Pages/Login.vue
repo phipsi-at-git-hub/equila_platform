@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Head, useForm } from '@inertiajs/vue3';
 import AuthLayout from '@Modules/Auth/Layouts/AuthLayout.vue';
 
+const { t } = useI18n();
 const passwordVisible = ref(false);
 
 const form = useForm({
@@ -23,19 +25,19 @@ function submit() {
 
     <AuthLayout>
         <section class="sm-login">
-            <div class="sm-login__eyebrow">SCHÖN, DASS DU DA BIST</div>
-            <h2>Willkommen zurück.</h2>
+            <div class="sm-login__eyebrow">{{ t('auth.general.label.happy_to_have_you').toUpperCase() }}</div>
+            <h2>{{ t('auth.general.label.welcome_back') }}</h2>
             <p class="sm-login__description">
-                Melde dich an und öffne deinen persönlichen Bereich.
+                {{ t('auth.general.label.log_in_and_open') }}
             </p>
 
             <v-form class="sm-login__form" @submit.prevent="submit">
                 <div class="sm-login__field">
-                    <label for="login">Benutzername oder E-Mail-Adresse</label>
+                    <label for="login">{{ t('auth.general.label.username_email') }}</label>
                     <v-text-field
                         id="login"
                         v-model="form.login"
-                        placeholder="Deine Zugangsdaten"
+                        :placeholder="t('auth.general.label.your_credentials')"
                         prepend-inner-icon="mdi-account-outline"
                         autocomplete="username"
                         :error-messages="form.errors.login"
@@ -45,11 +47,11 @@ function submit() {
                 </div>
 
                 <div class="sm-login__field">
-                    <label for="password">Passwort</label>
+                    <label for="password">{{ t('auth.general.label.password') }}</label>
                     <v-text-field
                         id="password"
                         v-model="form.password"
-                        placeholder="Dein Passwort"
+                        :placeholder="t('auth.general.label.your_password')"
                         prepend-inner-icon="mdi-lock-outline"
                         :append-inner-icon="passwordVisible ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
                         :type="passwordVisible ? 'text' : 'password'"
@@ -63,7 +65,7 @@ function submit() {
 
                 <v-checkbox
                     v-model="form.remember"
-                    label="Angemeldet bleiben"
+                    :label="t('auth.general.label.stay_logged_in')"
                     density="compact"
                     hide-details
                     :disabled="form.processing"
@@ -78,7 +80,7 @@ function submit() {
                     :loading="form.processing"
                     :disabled="!form.login || !form.password"
                 >
-                    Anmelden
+                    {{ t('auth.general.label.login') }}
                     <v-icon icon="mdi-arrow-right" end />
                 </v-btn>
 
@@ -94,7 +96,7 @@ function submit() {
 
             <div class="sm-login__security">
                 <v-icon icon="mdi-shield-check-outline" />
-                <span>Deine Daten werden geschützt verarbeitet.</span>
+                <span>{{ t('auth.general.label.your_data_are_secure') }}</span>
             </div>
         </section>
     </AuthLayout>
