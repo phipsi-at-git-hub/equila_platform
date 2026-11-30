@@ -17,7 +17,7 @@ const { t } = useI18n();
                     <span class="sm-brand__mark">
                         <v-icon icon="mdi-horse-variant" />
                     </span>
-                    <span class="sm-brand__name">Equila</span>
+                    <span class="sm-brand__name">{{ t('application.name') }}</span>
                 </a>
 
                 <div class="sm-auth-visual__message">

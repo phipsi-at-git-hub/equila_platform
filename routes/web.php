@@ -45,7 +45,7 @@ Route::middleware('auth')->group(function () {
         });
     */
     // Start
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    //Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     // Community
     Route::get('/community', function () {
@@ -96,7 +96,7 @@ Route::fallback(function () {
     }
 
     // Prod -> Redirect logged in user to the dashboard
-    return redirect()->route('dashboard');
+    return redirect()->route('personal.dashboard');
 });
 
 /*
