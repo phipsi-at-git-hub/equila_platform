@@ -34,28 +34,38 @@ Route::middleware('auth')->group(function () {
     ])->name('logout'); 
 
     /**
-     * Dashboard
+     * Dashboards
      */
     /*
-    Route::prefix('dashboard')
-        ->name('dashboard')
-        ->group(function () {
-            Route::get('/', function () {
-                return Inertia::render('Dashboard/Pages/DashboardIndex');
-            })->name('');
-        }); 
-    */
     Route::prefix('dashboard')
         ->name('dashboard')
         ->group(function () {
             Route::get('/', DashboardController::class)
                 ->name(''); 
         });
-    /*
-    Route::get('/dashboard', function () {
-        return Inertia::render('Dashboard/Pages/DashboardIndex'); 
-    })->name('dashboard'); 
     */
+    // Start
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    // Community
+    Route::get('/community', function () {
+        return Inertia::render('Community/Pages/CommunityDashboard');
+    })->name('community.dashboard');
+
+    // Personal
+    Route::get('/personal', function () {
+        return Inertia::render('Personal/Pages/PersonalDashboard');
+    })->name('personal.dashboard');
+
+    // Stable
+    Route::get('/stable', function () {
+        return Inertia::render('Stable/Pages/StableDashboard');
+    })->name('stable.dashboard');
+
+    // Club
+    Route::get('/club', function () {
+        return Inertia::render('Club/Pages/ClubDashboard');
+    })->name('club.dashboard');
 }); 
 
 /**

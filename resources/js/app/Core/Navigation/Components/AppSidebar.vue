@@ -1,3 +1,4 @@
+
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -19,13 +20,48 @@ const props = defineProps<{
 
 const page = usePage();
 
-const currentPath = computed(() => page.url.split('?')[0]);
+const currentPath = computed(() => {
+    const path = page.url.split('?')[0];
+
+    return path.replace(/\/+$/, '') || '/';
+});
+
+/**
+ * Resolve the active context from the current route.
+ *
+ * On global pages, fall back to the context provided
+ * by the parent component.
+ */
+const activeContext = computed<ContextType>(() => {
+    if (
+        currentPath.value === '/personal' ||
+        currentPath.value.startsWith('/personal/')
+    ) {
+        return 'personal';
+    }
+
+    if (
+        currentPath.value === '/club' ||
+        currentPath.value.startsWith('/club/')
+    ) {
+        return 'club';
+    }
+
+    if (
+        currentPath.value === '/stable' ||
+        currentPath.value.startsWith('/stable/')
+    ) {
+        return 'stable';
+    }
+
+    return props.context;
+});
 
 const personalItems = computed<NavigationItem[]>(() => [
     {
         title: t('navigation.section.personal.category.overview.title'),
         icon: 'mdi-view-dashboard-outline',
-        href: '/dashboard',
+        href: '/personal',
     },
     {
         title: t('navigation.section.personal.category.profile.title'),
@@ -101,7 +137,7 @@ const stableItems = computed<NavigationItem[]>(() => [
 ]);
 
 const items = computed<NavigationItem[]>(() => {
-    switch (props.context) {
+    switch (activeContext.value) {
         case 'club':
             return clubItems.value;
 
@@ -114,7 +150,7 @@ const items = computed<NavigationItem[]>(() => {
 });
 
 const sectionTitle = computed(() => {
-    switch (props.context) {
+    switch (activeContext.value) {
         case 'club':
             return t('navigation.section.club.title').toUpperCase();
 
