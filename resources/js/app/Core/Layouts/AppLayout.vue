@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
+
 import AppTopbar from '@Core/Navigation/Components/AppTopbar.vue';
 import AppSidebar from '@Core/Navigation/Components/AppSidebar.vue';
-
-type ContextType = 'personal' | 'club' | 'stable';
 
 const props = withDefaults(defineProps<{
     title?: string;
@@ -12,7 +11,6 @@ const props = withDefaults(defineProps<{
     title: 'Übersicht',
 });
 
-const context = ref<ContextType>('stable');
 const navigationOpen = ref(false);
 </script>
 
@@ -22,16 +20,11 @@ const navigationOpen = ref(false);
 
         <div class="sm-application">
             <AppTopbar
-                :context="context"
-                @update:context="context = $event"
                 @toggle-navigation="navigationOpen = !navigationOpen"
             />
 
             <div class="sm-shell">
-                <AppSidebar
-                    class="sm-shell__sidebar"
-                    :context="context"
-                />
+                <AppSidebar class="sm-shell__sidebar" />
 
                 <main class="sm-shell__main">
                     <slot />
@@ -45,7 +38,7 @@ const navigationOpen = ref(false);
                 width="280"
                 class="sm-mobile-drawer"
             >
-                <AppSidebar :context="context" />
+                <AppSidebar />
             </v-navigation-drawer>
         </div>
     </v-app>

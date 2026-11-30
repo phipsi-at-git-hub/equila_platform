@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Dashboard\DashboardController;
+use App\Http\Controllers\Personal\DashboardController;
 use App\Http\Controllers\Localization\LocaleController;
 use Illuminate\Support\Facades\Route; 
 use Inertia\Inertia; 
@@ -47,15 +47,19 @@ Route::middleware('auth')->group(function () {
     // Start
     //Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
+    // Personal
+    /*
+    Route::get('/personal', function () {
+        return Inertia::render('Personal/Pages/PersonalDashboard');
+    })->name('personal.dashboard');
+    */
+    Route::get('/personal', DashboardController::class)
+        ->name('personal.dashboard');
+
     // Community
     Route::get('/community', function () {
         return Inertia::render('Community/Pages/CommunityDashboard');
     })->name('community.dashboard');
-
-    // Personal
-    Route::get('/personal', function () {
-        return Inertia::render('Personal/Pages/PersonalDashboard');
-    })->name('personal.dashboard');
 
     // Stable
     Route::get('/stable', function () {

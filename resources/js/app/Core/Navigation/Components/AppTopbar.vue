@@ -1,32 +1,25 @@
 <script setup lang="ts">
 import { computed, mergeProps } from 'vue';
-import { router, usePage } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 
-import AppContextSelector from './AppContextSelector.vue';
+import { useNavigationScope } from '@Core/Navigation/Composables/useNavigationScope';
+
+import AppStableSelector from './AppStableSelector.vue';
+import AppClubSelector from './AppClubSelector.vue';
 import AppThemeSelector from '@Core/Theme/Components/AppThemeSelector.vue';
 import AppLocaleSelector from '@Core/Localization/Components/AppLocaleSelector.vue';
 
 const { t } = useI18n();
 
-type ContextType = 'personal' | 'club' | 'stable';
-
-defineProps<{
-    context: ContextType;
-}>();
+const { scope } = useNavigationScope();
 
 const emit = defineEmits<{
-    'update:context': [value: ContextType];
     'toggle-navigation': [];
 }>();
 
-const page = usePage();
-
-const currentPath = computed(() => page.url.split('?')[0]);
-
-function isActive(path: string): boolean {
-    return currentPath.value === path;
-}
+const isPersonalActive = computed(() => scope.value === 'personal');
+const isCommunityActive = computed(() => scope.value === 'community');
 
 function logout(): void {
     router.post('/logout');
@@ -36,7 +29,10 @@ function logout(): void {
 <template>
     <header class="app-header">
         <div class="app-header__left">
-            <v-tooltip :text="t('navigation.general.tooltip.open_navigation_menu')" location="bottom">
+            <v-tooltip
+                :text="t('navigation.general.tooltip.open_navigation_menu')"
+                location="bottom"
+            >
                 <template #activator="{ props }">
                     <v-btn
                         v-bind="props"
@@ -49,7 +45,7 @@ function logout(): void {
                 </template>
             </v-tooltip>
 
-            <a href="/dashboard" class="app-brand" aria-label="Zur Übersicht">
+            <a href="/personal" class="app-brand" aria-label="Zur persönlichen Übersicht">
                 <span class="app-brand__mark">
                     <v-icon icon="mdi-horse-variant" />
                 </span>
@@ -57,29 +53,37 @@ function logout(): void {
                 <span class="app-brand__name">{{ t('application.name') }}</span>
             </a>
 
-            <nav class="app-header__global-nav" aria-label="Globale Navigation">
-                <v-tooltip :text="t('navigation.general.tooltip.start')" location="bottom">
+            <nav class="app-header__global-nav" aria-label="Hauptnavigation">
+                <v-tooltip
+                    :text="t('navigation.general.tooltip.personal')"
+                    location="bottom"
+                >
                     <template #activator="{ props }">
                         <a
                             v-bind="props"
-                            href="/dashboard"
+                            href="/personal"
                             class="navigation-item app-header__link"
-                            :class="{ 'navigation-item--active': isActive('/dashboard') }"
+                            :class="{ 'navigation-item--active': isPersonalActive }"
                         >
-                            {{ t('navigation.general.label.start') }}
+                            <v-icon icon="mdi-account-outline" size="20" />
+                            <span>{{ t('navigation.general.label.personal') }}</span>
                         </a>
                     </template>
                 </v-tooltip>
 
-                <v-tooltip :text="t('navigation.general.tooltip.community')" location="bottom">
+                <v-tooltip
+                    :text="t('navigation.general.tooltip.community')"
+                    location="bottom"
+                >
                     <template #activator="{ props }">
                         <a
                             v-bind="props"
                             href="/community"
                             class="navigation-item app-header__link"
-                            :class="{ 'navigation-item--active': isActive('/community') }"
+                            :class="{ 'navigation-item--active': isCommunityActive }"
                         >
-                            {{ t('navigation.general.label.community') }}
+                            <v-icon icon="mdi-account-group-outline" size="20" />
+                            <span>{{ t('navigation.general.label.community') }}</span>
                         </a>
                     </template>
                 </v-tooltip>
@@ -87,12 +91,14 @@ function logout(): void {
         </div>
 
         <div class="app-header__right">
-            <AppContextSelector
-                :model-value="context"
-                @update:model-value="emit('update:context', $event)"
-            />
+            <AppStableSelector />
 
-            <v-tooltip :text="t('navigation.general.tooltip.notifications')" location="bottom">
+            <AppClubSelector />
+
+            <v-tooltip
+                :text="t('navigation.general.tooltip.notifications')"
+                location="bottom"
+            >
                 <template #activator="{ props }">
                     <v-btn
                         v-bind="props"
@@ -110,7 +116,10 @@ function logout(): void {
 
             <v-menu location="bottom end">
                 <template #activator="{ props: menuProps }">
-                    <v-tooltip :text="t('navigation.general.tooltip.open_user_menu')" location="bottom">
+                    <v-tooltip
+                        :text="t('navigation.general.tooltip.open_user_menu')"
+                        location="bottom"
+                    >
                         <template #activator="{ props: tooltipProps }">
                             <v-btn
                                 v-bind="mergeProps(menuProps, tooltipProps)"

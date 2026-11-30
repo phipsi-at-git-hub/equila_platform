@@ -9,10 +9,15 @@
                 "settings": "Settings",
                 "logout": "Logout",
 
+                "personal": "Personal",
                 "community": "Community", 
                 "stable": "Stable",
                 "stables": "Stables", 
+                "no_stables": "No stables available",
+                "my_stables": "My Stables",
                 "club": "Club",
+                "clubs": "My Clubs",
+                "no_clubs": "No clubs available",
                 "stable_overview": "Stable overview", 
                 "people": "People", 
                 "horses": "Horses", 
@@ -44,7 +49,10 @@
                 "locale_switch": "Choose language",
                 "open_user_menu": "Open user menu", 
                 "open_navigation_menu": "Open navigation menu", 
-                "choose_work_context": "Choose working context"
+                "choose_work_context": "Choose working context",
+                "personal": "Open personal area",
+                "choose_stable": "Choose stable",
+                "choose_club": "Choose club"
             }
         },
         "section": {
@@ -59,6 +67,26 @@
                     },
                     "community": {
                         "title": "Community"
+                    }
+                }
+            },
+            "community": {
+                "title": "Community",
+                "category": {
+                    "overview": {
+                        "title": "Overview"
+                    },
+                    "feed": {
+                        "title": "Feed"
+                    },
+                    "groups": {
+                        "title": "Groups"
+                    },
+                    "people": {
+                        "title": "People"
+                    },
+                    "events": {
+                        "title": "Events"
                     }
                 }
             },

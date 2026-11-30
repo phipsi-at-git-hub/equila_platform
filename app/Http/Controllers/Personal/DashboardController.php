@@ -1,7 +1,7 @@
 <?php
-// app/Http/Controller/Dashboard/DashboardController.php
+// app/Http/Controller/Personal/DashboardController.php
 
-namespace App\Http\Controllers\Dashboard;
+namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -34,7 +34,7 @@ final class DashboardController extends Controller
                 : null,
         ]);
         */
-        return Inertia::render('Dashboard/Pages/StartDashboard', [
+        return Inertia::render('Personal/Pages/PersonalDashboard', [
             'person' => $user->person 
                 ? [
                     'first_name' => $user->person->first_name, 

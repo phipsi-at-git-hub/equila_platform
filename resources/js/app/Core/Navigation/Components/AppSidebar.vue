@@ -1,10 +1,8 @@
-
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { usePage } from '@inertiajs/vue3';
 
-type ContextType = 'personal' | 'club' | 'stable';
+import { useNavigationScope } from '@Core/Navigation/Composables/useNavigationScope';
 
 interface NavigationItem {
     title: string;
@@ -14,48 +12,7 @@ interface NavigationItem {
 
 const { t } = useI18n();
 
-const props = defineProps<{
-    context: ContextType;
-}>();
-
-const page = usePage();
-
-const currentPath = computed(() => {
-    const path = page.url.split('?')[0];
-
-    return path.replace(/\/+$/, '') || '/';
-});
-
-/**
- * Resolve the active context from the current route.
- *
- * On global pages, fall back to the context provided
- * by the parent component.
- */
-const activeContext = computed<ContextType>(() => {
-    if (
-        currentPath.value === '/personal' ||
-        currentPath.value.startsWith('/personal/')
-    ) {
-        return 'personal';
-    }
-
-    if (
-        currentPath.value === '/club' ||
-        currentPath.value.startsWith('/club/')
-    ) {
-        return 'club';
-    }
-
-    if (
-        currentPath.value === '/stable' ||
-        currentPath.value.startsWith('/stable/')
-    ) {
-        return 'stable';
-    }
-
-    return props.context;
-});
+const { currentPath, scope } = useNavigationScope();
 
 const personalItems = computed<NavigationItem[]>(() => [
     {
@@ -68,10 +25,33 @@ const personalItems = computed<NavigationItem[]>(() => [
         icon: 'mdi-account-outline',
         href: '/profile',
     },
+]);
+
+const communityItems = computed<NavigationItem[]>(() => [
     {
-        title: t('navigation.section.personal.category.community.title'),
-        icon: 'mdi-account-group-outline',
+        title: t('navigation.section.community.category.overview.title'),
+        icon: 'mdi-view-dashboard-outline',
         href: '/community',
+    },
+    {
+        title: t('navigation.section.community.category.feed.title'),
+        icon: 'mdi-newspaper-variant-outline',
+        href: '/community/feed',
+    },
+    {
+        title: t('navigation.section.community.category.groups.title'),
+        icon: 'mdi-account-group-outline',
+        href: '/community/groups',
+    },
+    {
+        title: t('navigation.section.community.category.people.title'),
+        icon: 'mdi-account-multiple-outline',
+        href: '/community/people',
+    },
+    {
+        title: t('navigation.section.community.category.events.title'),
+        icon: 'mdi-calendar-star',
+        href: '/community/events',
     },
 ]);
 
@@ -137,7 +117,10 @@ const stableItems = computed<NavigationItem[]>(() => [
 ]);
 
 const items = computed<NavigationItem[]>(() => {
-    switch (activeContext.value) {
+    switch (scope.value) {
+        case 'community':
+            return communityItems.value;
+
         case 'club':
             return clubItems.value;
 
@@ -150,7 +133,10 @@ const items = computed<NavigationItem[]>(() => {
 });
 
 const sectionTitle = computed(() => {
-    switch (activeContext.value) {
+    switch (scope.value) {
+        case 'community':
+            return t('navigation.section.community.title').toUpperCase();
+
         case 'club':
             return t('navigation.section.club.title').toUpperCase();
 
