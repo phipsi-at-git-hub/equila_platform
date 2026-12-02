@@ -1,6 +1,5 @@
-
 <script setup lang="ts">
-import { computed, mergeProps } from 'vue';
+import { computed, mergeProps, onMounted, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 
@@ -10,21 +9,11 @@ const page = usePage();
 interface ClubOption {
     id: string;
     name: string;
-    subtitle: string;
+    subtitle: string | null;
     href: string;
 }
 
-// Example data
-const clubs: ClubOption[] = [
-    {
-        id: 'sonnental',
-        name: 'Reitverein Sonnental',
-        subtitle: 'Beispiel-Verein',
-        href: '/club',
-    },
-];
-
-const isActive = computed(() => selectedClub.value !== undefined);
+const clubs = ref<ClubOption[]>([]);
 
 const currentPath = computed(() => {
     const path = page.url.split('?')[0];
@@ -33,10 +22,30 @@ const currentPath = computed(() => {
 });
 
 const selectedClub = computed(() => {
-    return clubs.find((club) => {
+    return clubs.value.find((club) => {
         return currentPath.value === club.href ||
             currentPath.value.startsWith(`${club.href}/`);
     });
+});
+
+const isActive = computed(() => selectedClub.value !== undefined);
+
+onMounted(async () => {
+    try {
+        const response = await fetch('/club_selector', {
+            headers: {
+                Accept: 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to load clubs.');
+        }
+
+        clubs.value = await response.json() as ClubOption[];
+    } catch (error) {
+        console.error('Could not load club selector:', error);
+    }
 });
 
 function selectClub(club: ClubOption): void {
@@ -59,7 +68,9 @@ function selectClub(club: ClubOption): void {
                     <v-btn
                         v-bind="mergeProps(menuProps, tooltipProps)"
                         class="width-limited"
-                        :class="{ 'app-header__link navigation-item--active': isActive}"
+                        :class="{
+                            'app-header__link navigation-item--active': isActive,
+                        }"
                         variant="text"
                         prepend-icon="mdi-account-group-outline"
                         append-icon="mdi-chevron-down"
@@ -83,7 +94,7 @@ function selectClub(club: ClubOption): void {
                 :key="club.id"
                 :active="selectedClub?.id === club.id"
                 :title="club.name"
-                :subtitle="club.subtitle"
+                :subtitle="club.subtitle ?? undefined"
                 prepend-icon="mdi-account-group-outline"
                 @click="selectClub(club)"
             />

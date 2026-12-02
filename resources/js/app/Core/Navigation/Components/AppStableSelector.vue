@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, mergeProps } from 'vue';
+import { computed, mergeProps, onMounted, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 
@@ -9,21 +9,11 @@ const page = usePage();
 interface StableOption {
     id: string;
     name: string;
-    subtitle: string;
+    subtitle: string | null;
     href: string;
 }
 
-// Example data
-const stables: StableOption[] = [
-    {
-        id: 'sonnental',
-        name: 'Stall Sonnental',
-        subtitle: 'Beispiel-Stall',
-        href: '/stable',
-    },
-];
-
-const isActive = computed(() => selectedStable.value !== undefined);
+const stables = ref<StableOption[]>([]);
 
 const currentPath = computed(() => {
     const path = page.url.split('?')[0];
@@ -32,10 +22,30 @@ const currentPath = computed(() => {
 });
 
 const selectedStable = computed(() => {
-    return stables.find((stable) => {
+    return stables.value.find((stable) => {
         return currentPath.value === stable.href ||
             currentPath.value.startsWith(`${stable.href}/`);
     });
+});
+
+const isActive = computed(() => selectedStable.value !== undefined);
+
+onMounted(async () => {
+    try {
+        const response = await fetch('/stable_selector', {
+            headers: {
+                Accept: 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to load stables.');
+        }
+
+        stables.value = await response.json() as StableOption[];
+    } catch (error) {
+        console.error('Could not load stable selector:', error);
+    }
 });
 
 function selectStable(stable: StableOption): void {
@@ -58,7 +68,9 @@ function selectStable(stable: StableOption): void {
                     <v-btn
                         v-bind="mergeProps(menuProps, tooltipProps)"
                         class="width-limited"
-                        :class="{ 'app-header__link navigation-item--active': isActive}"
+                        :class="{
+                            'app-header__link navigation-item--active': isActive,
+                        }"
                         variant="text"
                         prepend-icon="mdi-horse-variant"
                         append-icon="mdi-chevron-down"
@@ -82,7 +94,7 @@ function selectStable(stable: StableOption): void {
                 :key="stable.id"
                 :active="selectedStable?.id === stable.id"
                 :title="stable.name"
-                :subtitle="stable.subtitle"
+                :subtitle="stable.subtitle ?? undefined"
                 prepend-icon="mdi-horse-variant"
                 @click="selectStable(stable)"
             />
