@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\Organizations;
+namespace App\Models\Club;
 
 use App\Models\Concerns\HasAuditUsers;
 use Illuminate\Database\Eloquent\Relations\Pivot;

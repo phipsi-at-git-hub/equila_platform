@@ -28,11 +28,14 @@ const selectedClub = computed(() => {
     });
 });
 
-const isActive = computed(() => selectedClub.value !== undefined);
+//const isActive = computed(() => selectedClub.value !== undefined);
+const isActive = computed(() => {
+    return currentPath.value === '/club' || currentPath.value.startsWith('/club/');
+});
 
 onMounted(async () => {
     try {
-        const response = await fetch('/club_selector', {
+        const response = await fetch('/club/selector', {
             headers: {
                 Accept: 'application/json',
             },

@@ -1,10 +1,14 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Personal\DashboardController;
+use App\Http\Controllers\Club\ClubDashboardController;
+use App\Http\Controllers\Club\ClubPersonAssignmentsController;
+use App\Http\Controllers\Club\ClubSelectorController;
 use App\Http\Controllers\Localization\LocaleController;
-use App\Http\Controllers\Organizations\ClubController;
-use App\Http\Controllers\Organizations\StableController;
+use App\Http\Controllers\Personal\DashboardController;
+use App\Http\Controllers\Stable\StableDashboardController;
+use App\Http\Controllers\Stable\StablePersonAssignmentsController;
+use App\Http\Controllers\Stable\StableSelectorController;
 use Illuminate\Support\Facades\Route; 
 use Inertia\Inertia; 
 
@@ -36,25 +40,8 @@ Route::middleware('auth')->group(function () {
     ])->name('logout'); 
 
     /**
-     * Dashboards
+     * Personal
      */
-    /*
-    Route::prefix('dashboard')
-        ->name('dashboard')
-        ->group(function () {
-            Route::get('/', DashboardController::class)
-                ->name(''); 
-        });
-    */
-    // Start
-    //Route::get('/dashboard', DashboardController::class)->name('dashboard');
-
-    // Personal
-    /*
-    Route::get('/personal', function () {
-        return Inertia::render('Personal/Pages/PersonalDashboard');
-    })->name('personal.dashboard');
-    */
     Route::get('/personal', DashboardController::class)
         ->name('personal.dashboard');
 
@@ -63,49 +50,37 @@ Route::middleware('auth')->group(function () {
         return Inertia::render('Community/Pages/CommunityDashboard');
     })->name('community.dashboard');
 
-    // Stable
-    /*
-    Route::get('/stable', function () {
-        return Inertia::render('Stable/Pages/StableDashboard');
-    })->name('stable.dashboard');
-    */
-
-    Route::get('/stable_selector', [
-        StableController::class, 
-        'selector',
-    ])->name('stable.selector'); 
-
-    Route::get('/stable_by_person/{person}', [
-        StableController::class, 
-        'byPerson',
-    ])->name('stable.by-person');
-
-    Route::get('/stable/{stable}', [
-        StableController::class, 
-        'dashboard',
-    ])->name('stable.dashboard');
-
     // Club
-    /*
-    Route::get('/club', function () {
-        return Inertia::render('Club/Pages/ClubDashboard');
-    })->name('club.dashboard');
-    */
+    Route::prefix('club')
+        ->name('club.')
+        ->group(function () {
+            Route::get('/selector', ClubSelectorController::class)
+                ->name('selector');
 
-    Route::get('/club_selector', [
-        ClubController::class, 
-        'selector',
-    ])->name('club.selector'); 
+            Route::get(
+                '/person/{person}/assignments',
+                ClubPersonAssignmentsController::class,
+            )->name('person.assignments');
 
-    Route::get('/club_by_person/{person}', [
-        ClubController::class, 
-        'byPerson',
-    ])->name('club.by-person'); 
+            Route::get('/{club}', ClubDashboardController::class)
+                ->name('dashboard');
+        });
 
-    Route::get('/club/{club}', [
-        ClubController::class, 
-        'dashboard',
-    ])->name('club.dashboard');
+    // Stable
+    Route::prefix('stable')
+        ->name('stable.')
+        ->group(function () {
+            Route::get('/selector', StableSelectorController::class)
+                ->name('selector');
+
+            Route::get(
+                '/person/{person}/assignments',
+                StablePersonAssignmentsController::class,
+            )->name('person.assignments');
+
+            Route::get('/{stable}', StableDashboardController::class)
+                ->name('dashboard');
+        });
 }); 
 
 /**

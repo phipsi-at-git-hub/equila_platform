@@ -1,12 +1,13 @@
 <?php
 // app/Models/Organizations/Club.php
 
-namespace App\Models\Organizations;
+namespace App\Models\Club;
 
 use App\Models\Concerns\HasAuditUsers;
 use App\Models\Contact\Address;
 use App\Models\Contact\Email;
 use App\Models\Contact\PhoneNumber;
+use App\Models\Stable\Stable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;

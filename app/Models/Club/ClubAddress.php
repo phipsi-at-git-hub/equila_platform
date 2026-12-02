@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Models\Organizations;
+namespace App\Models\Club;
 
 use App\Models\Concerns\HasAuditUsers;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
-class StablePhoneNumber extends Pivot
+class ClubAddress extends Pivot
 {
     use HasAuditUsers;
 
-    protected $table = 'stable_phone_numbers';
+    protected $table = 'club_addresses';
 
     protected $guarded = [];
 

@@ -28,11 +28,14 @@ const selectedStable = computed(() => {
     });
 });
 
-const isActive = computed(() => selectedStable.value !== undefined);
+//const isActive = computed(() => selectedStable.value !== undefined);
+const isActive = computed(() => {
+    return currentPath.value === '/stable' || currentPath.value.startsWith('/stable/');
+});
 
 onMounted(async () => {
     try {
-        const response = await fetch('/stable_selector', {
+        const response = await fetch('/stable/selector', {
             headers: {
                 Accept: 'application/json',
             },

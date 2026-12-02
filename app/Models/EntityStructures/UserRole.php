@@ -5,8 +5,8 @@ namespace App\Models\EntityStructures;
 
 use App\Models\Concerns\HasAuditUsers;
 use App\Models\Identity\User;
-use App\Models\Organizations\Club;
-use App\Models\Organizations\Stable;
+use App\Models\Club\Club;
+use App\Models\Stable\Stable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Concerns\HasUuids; 
 use Illuminate\Database\Eloquent\Relations\Pivot;

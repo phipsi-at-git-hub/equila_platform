@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Models\Organizations;
+namespace App\Models\Stable;
 
+use App\Models\Club\Club;
 use App\Models\Concerns\HasAuditUsers;
 use App\Models\Contact\Address;
 use App\Models\Contact\Email;
