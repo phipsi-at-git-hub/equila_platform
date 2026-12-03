@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 
 import { useNavigationScope } from '@Core/Navigation/Composables/useNavigationScope';
@@ -160,30 +161,34 @@ function isActive(path: string): boolean {
         </div>
 
         <v-list nav density="comfortable" class="sm-sidebar__list">
-            <v-list-item
+            <Link
                 v-for="item in items"
                 :key="item.href"
-                class="navigation-item navigation-item--full-width"
-                :class="{ 'navigation-item--active': isActive(item.href) }"
-                :title="item.title"
-                :prepend-icon="item.icon"
                 :href="item.href"
-                rounded="lg"
-            />
+                class="navigation-item navigation-item--full-width"
+                :class="{ 'navigation-item--active': isActive(item.href) }" >
+                <v-list-item
+                    :title="item.title"
+                    :prepend-icon="item.icon"
+                    rounded="lg"
+                />
+            </Link>
         </v-list>
 
         <div class="sm-sidebar__bottom">
             <v-divider class="mb-3" />
 
             <v-list nav density="compact">
-                <v-list-item
-                    class="navigation-item navigation-item--full-width"
-                    :class="{ 'navigation-item--active': isActive('/settings') }"
-                    :title="t('navigation.general.label.settings')"
-                    prepend-icon="mdi-cog-outline"
+                <Link
                     href="/settings"
-                    rounded="lg"
-                />
+                    class="navigation-item navigation-item--full-width"
+                    :class="{ 'navigation-item--active': isActive('/settings') }" >
+                    <v-list-item
+                        :title="t('navigation.general.label.settings')"
+                        prepend-icon="mdi-cog-outline"
+                        rounded="lg"
+                    />
+                </Link>
             </v-list>
 
             <div class="sm-sidebar__version">

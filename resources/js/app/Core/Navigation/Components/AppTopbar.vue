@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, mergeProps } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 
 import { useNavigationScope } from '@Core/Navigation/Composables/useNavigationScope';
@@ -45,13 +45,13 @@ function logout(): void {
                 </template>
             </v-tooltip>
 
-            <a href="/personal" class="app-brand" aria-label="Zur persönlichen Übersicht">
+            <Link href="/personal" class="app-brand" aria-label="Zur persönlichen Übersicht">
                 <span class="app-brand__mark">
                     <v-icon icon="mdi-horse-variant" />
                 </span>
 
                 <span class="app-brand__name">{{ t('application.name') }}</span>
-            </a>
+            </Link>
 
             <nav class="app-header__global-nav" aria-label="Hauptnavigation">
                 <v-tooltip
@@ -59,7 +59,7 @@ function logout(): void {
                     location="bottom"
                 >
                     <template #activator="{ props }">
-                        <a
+                        <Link
                             v-bind="props"
                             href="/personal"
                             class="navigation-item app-header__link"
@@ -67,7 +67,7 @@ function logout(): void {
                         >
                             <v-icon icon="mdi-account-outline" size="20" />
                             <span>{{ t('navigation.general.label.personal') }}</span>
-                        </a>
+                        </Link>
                     </template>
                 </v-tooltip>
 
@@ -76,7 +76,7 @@ function logout(): void {
                     location="bottom"
                 >
                     <template #activator="{ props }">
-                        <a
+                        <Link
                             v-bind="props"
                             href="/community"
                             class="navigation-item app-header__link"
@@ -84,7 +84,7 @@ function logout(): void {
                         >
                             <v-icon icon="mdi-account-group-outline" size="20" />
                             <span>{{ t('navigation.general.label.community') }}</span>
-                        </a>
+                        </Link>
                     </template>
                 </v-tooltip>
             </nav>
