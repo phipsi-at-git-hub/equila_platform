@@ -28,6 +28,8 @@
                 "appointments": "Appointments"
             }, 
             "description": {
+                "main_navigation": "Main navigation",
+                "personal": "To personal Section", 
                 "community": "Exchange, new, and joint activities.", 
                 "stable": "People, horses, and information related to the stable", 
                 "club": "Club life, members, and organizational matters.", 

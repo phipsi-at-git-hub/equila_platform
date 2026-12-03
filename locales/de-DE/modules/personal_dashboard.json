@@ -1,0 +1,28 @@
+{
+    "personal": {
+        "dashboard": {
+            "label": {
+                "my_area": "Mein Bereich", 
+                "title": "Persönlicher Bereich",
+                "welcome": "Willkommen zurück, ",  
+                "description": "Alles, was dich persönlich betrifft, an einem Ort."
+            }, 
+            "module": {
+                "upcoming": {
+                    "title": "Demnächst", 
+                    "description": "Hier erscheinen deine nächsten Termine.",
+                    "label": {
+                        "empty": "Aktuell sind keine Termine hinterlegt."
+                    }
+                }, 
+                "news": {
+                    "title": "Aktuelles", 
+                    "description": "Neuigkeiten aus deinen Bereichen.", 
+                    "label": {
+                        "empty": "Es gibt noch keine neuen Mitteilungen."
+                    }
+                }
+            }
+        }
+    }
+}

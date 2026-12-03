@@ -3,13 +3,13 @@ import { useI18n } from 'vue-i18n';
 
 import { useAuth } from '@Shared/Auth/Composables/useAuth';
 
-export interface DashboardPerson {
+export interface PersonalDashboardPerson {
     first_name: string;
     last_name: string;
 }
 
-export function useDashboard(
-    getPerson: () => DashboardPerson | null,
+export function usePersonalDashboard(
+    getPerson: () => PersonalDashboardPerson | null,
 ) {
     const { t } = useI18n();
     const { user } = useAuth();

@@ -14,7 +14,6 @@
                 "goodAfternoon": "Guten Tag",
                 "goodEvening": "Guten Abend",
                 "goodNight": "Gute Nacht",
-                "welcome": "Willkommen zurück im Stall, ", 
                 "description": "Deine zentrale Plattform für das Miteinander rund um Pferde.",
                 "slogan_short": "Gemeinsam verbunden",
                 "slogan_long": "Alles rund um Pferde und Menschen. An einem Ort.", 
@@ -25,10 +24,8 @@
                 "slogan_for_us": "Für die Pferde-Community",
                 "slogan_your_community": "Dein Bereich. Deine Gemeinschaft.", 
                 "dev": "Entwicklungsumgebung",
-                "your_overview": "Dein Überblick", 
                 "your_sections": "Deine Bereiche", 
                 "directly_to_sections": "Direkteinstieg zu den wichtigsen Bereichen.", 
-                "overview": "Übersicht", 
                 "in_sight": "Alles im Blick"
             },
             "settings": {

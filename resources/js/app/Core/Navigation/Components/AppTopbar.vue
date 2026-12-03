@@ -45,7 +45,7 @@ function logout(): void {
                 </template>
             </v-tooltip>
 
-            <Link href="/personal" class="app-brand" aria-label="Zur persönlichen Übersicht">
+            <Link href="/personal" class="app-brand" :aria-label="t('navigation.general.description.personal')">
                 <span class="app-brand__mark">
                     <v-icon icon="mdi-horse-variant" />
                 </span>
@@ -53,7 +53,7 @@ function logout(): void {
                 <span class="app-brand__name">{{ t('application.name') }}</span>
             </Link>
 
-            <nav class="app-header__global-nav" aria-label="Hauptnavigation">
+            <nav class="app-header__global-nav" :aria-label="t('navigation.general.description.main_navigation')">
                 <v-tooltip
                     :text="t('navigation.general.tooltip.personal')"
                     location="bottom"
@@ -140,13 +140,13 @@ function logout(): void {
                     <v-list-item
                         :title="t('navigation.general.label.my_profile')"
                         prepend-icon="mdi-account-outline"
-                        href="/profile"
+                        @click="router.visit('/profile')"
                     />
 
                     <v-list-item
                         :title="t('navigation.general.label.settings')"
                         prepend-icon="mdi-cog-outline"
-                        href="/settings"
+                        @click="router.visit('/settings')"
                     />
 
                     <v-divider class="my-1" />

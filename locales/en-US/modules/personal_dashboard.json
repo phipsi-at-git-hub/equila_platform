@@ -1,0 +1,28 @@
+{
+    "personal": {
+        "dashboard": {
+            "label": {
+                "my_area": "My area", 
+                "title": "Personal Area",
+                "welcome": "Welcome back, ", 
+                "description": "Everything that concerns you personally, all in one place."
+            },
+            "module": {
+                "upcoming": {
+                    "title": "Upcoming", 
+                    "description": "Your upcoming appointments will appear here.",
+                    "label": {
+                        "empty": "There are currently no scheduled events."
+                    }
+                }, 
+                "news": {
+                    "title": "News", 
+                    "description": "News from your areas of interest.", 
+                    "label": {
+                        "empty": "There are no new notifications yet."
+                    }
+                }
+            }
+        }
+    }
+}

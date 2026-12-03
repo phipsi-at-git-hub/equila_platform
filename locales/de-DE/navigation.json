@@ -28,6 +28,8 @@
                 "appointments": "Termine"
             }, 
             "description": {
+                "main_navigation": "Hauptnavigation",
+                "personal": "Zur persönlichen Übersicht", 
                 "community": "Austausch, Neuigkeiten und gemeinsame Aktivitäten.", 
                 "stable": "Personen, Pferde und Informationen rund um den Stall.", 
                 "club": "Vereinsleben, Mitglieder und organisatorische Themen.", 

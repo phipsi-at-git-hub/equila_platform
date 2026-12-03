@@ -1,10 +1,20 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 
+import { usePersonalDashboard, type PersonalDashboardPerson } from '../Composables/usePersonalDashboard';
+
 import AppLayout from '@Core/Layouts/AppLayout.vue';
 import NavigationCard from '@Core/Navigation/Components/NavigationCard.vue';
 
 const { t } = useI18n();
+
+const props = defineProps<{
+    person: PersonalDashboardPerson | null;
+}>();
+
+const { greeting, greetingName } = usePersonalDashboard(
+    () => props.person,
+);
 
 const tasks = [
     { title: 'Reitkarte verlängern', due: 'Bis morgen', priority: 'Hoch' },
@@ -25,17 +35,21 @@ const appointments = [
 </script>
 
 <template>
-    <AppLayout title="Persönlicher Bereich">
+    <AppLayout :title="t('personal.dashboard.app_layout.title')">
         <div class="sm-page">
             <header class="sm-page-heading">
                 <div>
-                    <div class="sm-page-heading__eyebrow">MEIN BEREICH</div>
-                    <h1>Persönliche Übersicht</h1>
-                    <p>Alles, was dich persönlich betrifft, an einem Ort.</p>
+                    <div class="sm-page-heading__eyebrow">{{ t('personal.dashboard.label.my_area').toUpperCase() }}</div>
+                    <h1>{{ t('personal.dashboard.label.title') }}</h1>
+                    <h2>{{ greeting }}!</h2>
+                    <p>
+                        {{ t('personal.dashboard.label.welcome') }} {{ greetingName }}!
+                    </p>
+                    <p>{{ t('personal.dashboard.label.description') }}</p>
                 </div>
 
-                <v-chip color="info" variant="tonal" prepend-icon="mdi-flask-outline">
-                    Beispieldaten
+                <v-chip color="success" variant="tonal" prepend-icon="mdi-check-circle-outline">
+                    {{ t('application.general.label.in_sight') }}
                 </v-chip>
             </header>
 
