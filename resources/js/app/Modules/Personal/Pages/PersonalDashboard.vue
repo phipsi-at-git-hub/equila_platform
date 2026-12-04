@@ -35,11 +35,11 @@ const appointments = [
 </script>
 
 <template>
-    <AppLayout :title="t('personal.dashboard.app_layout.title')">
+    <AppLayout :title="t('personal.dashboard.label.title')">
         <div class="sm-page">
             <header class="sm-page-heading">
                 <div>
-                    <div class="sm-page-heading__eyebrow">{{ t('personal.dashboard.label.my_area').toUpperCase() }}</div>
+                    <div class="sm-page-heading__eyebrow">{{ t('personal.dashboard.label.eyebrow').toUpperCase() }}</div>
                     <h1>{{ t('personal.dashboard.label.title') }}</h1>
                     <h2>{{ greeting }}!</h2>
                     <p>
@@ -84,7 +84,7 @@ const appointments = [
                         eyebrow="PFERDE"
                     />
                     <NavigationCard
-                        href="/personal/profile"
+                        href="/profile"
                         icon="mdi-account-cog-outline"
                         title="Mein Profil"
                         description="Persönliche Angaben und Einstellungen."
@@ -178,7 +178,7 @@ const appointments = [
                 <div class="sm-navigation-grid">
                     <NavigationCard href="/" icon="mdi-home-outline" title="Start" description="Zur persönlichen Gesamtübersicht." eyebrow="ÜBERGREIFEND" />
                     <NavigationCard href="/community" icon="mdi-account-group-outline" title="Community" description="Austausch und Vernetzung." eyebrow="COMMUNITY" />
-                    <NavigationCard href="/stable" icon="mdi-horse-variant" title="Stall Sonnental" description="Zur Stallorganisation." eyebrow="STALL" />
+                    <NavigationCard href="/stable" icon="mdi-home-group" title="Stall Sonnental" description="Zur Stallorganisation." eyebrow="STALL" />
                     <NavigationCard href="/club" icon="mdi-domain" title="Reitverein Sonnental" description="Zur Vereinsorganisation." eyebrow="VEREIN" />
                 </div>
             </section>

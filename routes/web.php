@@ -6,6 +6,7 @@ use App\Http\Controllers\Club\ClubPersonAssignmentsController;
 use App\Http\Controllers\Club\ClubSelectorController;
 use App\Http\Controllers\Localization\LocaleController;
 use App\Http\Controllers\Personal\DashboardController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Stable\StableDashboardController;
 use App\Http\Controllers\Stable\StablePersonAssignmentsController;
 use App\Http\Controllers\Stable\StableSelectorController;
@@ -40,10 +41,18 @@ Route::middleware('auth')->group(function () {
     ])->name('logout'); 
 
     /**
+     * Clustered modules
+     */
+    /**
      * Personal
      */
-    Route::get('/personal', DashboardController::class)
-        ->name('personal.dashboard');
+    //Route::get('/personal', DashboardController::class)->name('personal.dashboard');
+    Route::prefix('personal')
+        ->name('personal.')
+        ->group(function () {
+            Route::get('/', DashboardController::class)
+                ->name('dashboard'); 
+        }); 
 
     // Community
     Route::get('/community', function () {
@@ -54,16 +63,14 @@ Route::middleware('auth')->group(function () {
     Route::prefix('club')
         ->name('club.')
         ->group(function () {
-            Route::get('/selector', ClubSelectorController::class)
-                ->name('selector');
+            Route::get('/selector', ClubSelectorController::class)->name('selector');
 
             Route::get(
                 '/person/{person}/assignments',
                 ClubPersonAssignmentsController::class,
             )->name('person.assignments');
 
-            Route::get('/{club}', ClubDashboardController::class)
-                ->name('dashboard');
+            Route::get('/{club}', ClubDashboardController::class)->name('dashboard');
         });
 
     // Stable
@@ -81,6 +88,12 @@ Route::middleware('auth')->group(function () {
             Route::get('/{stable}', StableDashboardController::class)
                 ->name('dashboard');
         });
+
+    /**
+     * Not clustered modules
+     */
+    // Profile
+    Route::get('/profile', ProfileController::class)->name('profile'); 
 }); 
 
 /**

@@ -26,7 +26,8 @@
                 "dev": "Entwicklungsumgebung",
                 "your_sections": "Deine Bereiche", 
                 "directly_to_sections": "Direkteinstieg zu den wichtigsen Bereichen.", 
-                "in_sight": "Alles im Blick"
+                "in_sight": "Alles im Blick",
+                "not_specified": "Nicht angegeben"
             },
             "settings": {
                 "choose_theme": "Theme auswählen",

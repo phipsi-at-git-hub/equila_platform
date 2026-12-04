@@ -31,3 +31,8 @@ body {
     background: var(--sm-theme-background) !important;
     color: var(--sm-theme-text);
 }
+
+a {
+    color: inherit;
+    text-decoration: none;
+}

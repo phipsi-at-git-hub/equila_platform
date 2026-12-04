@@ -26,7 +26,8 @@
                 "dev": "Development Environment",
                 "your_sections": "Your Sections", 
                 "directly_to_sections": "Directly to the most important sections.", 
-                "in_sight": "Complete overview "
+                "in_sight": "Complete overview ", 
+                "not_specified": "Not specified"
             },
             "settings": {
                 "choose_theme": "Choose theme",

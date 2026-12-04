@@ -24,16 +24,6 @@ final class DashboardController extends Controller
         $user = $request->user();
         $user->loadMissing('person'); 
 
-        /*
-        return Inertia::render('Dashboard/Pages/DashboardIndex', [
-            'person' => $user->person 
-                ? [
-                    'first_name' => $user->person->first_name, 
-                    'last_name' => $user->person->last_name, 
-                ]
-                : null,
-        ]);
-        */
         return Inertia::render('Personal/Pages/PersonalDashboard', [
             'person' => $user->person 
                 ? [

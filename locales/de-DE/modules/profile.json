@@ -1,0 +1,30 @@
+{
+    "profile": {
+        "label": {
+            "title": "Mein Profil", 
+            "eyebrow": "Benutzerkonto",
+            "description": "Alles, was dich persönlich betrifft - an einem Ort."
+        },
+        "overview": {
+            "label": {
+                "title": "Persönlicher Bereich",
+                "description": "Deine persönlichen Angaben bei Equila."
+            },
+            "backup": {
+                "my_area": "Mein Bereich", 
+                "title": "Persönlicher Bereich",
+                "welcome": "Willkommen zurück, "
+            }
+        }, 
+        "personal": {
+            "label": {
+                "title": "Persönliche Daten", 
+                "description": "Deine grundlegenden persönlichen Angaben.", 
+                "first_name": "Vorname", 
+                "last_name": "Nachname", 
+                "birth_date": "Geburtstag", 
+                "gender": "Geschlecht"
+            }
+        }
+    }
+}

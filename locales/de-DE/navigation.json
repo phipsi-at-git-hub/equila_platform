@@ -67,6 +67,21 @@
                     "profile": {
                         "title": "Mein Profil"
                     },
+                    "stables": {
+                        "title": "Meine Ställe"
+                    },
+                    "clubs": {
+                        "title": "Meine Vereine"
+                    },
+                    "horses": {
+                        "title": "Meine Pferde"
+                    },
+                    "tasks": {
+                        "title": "Meine Aufgaben"
+                    },
+                    "appointments": {
+                        "title": "Meine Termine"
+                    },
                     "community": {
                         "title": "Community"
                     }

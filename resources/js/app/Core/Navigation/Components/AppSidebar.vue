@@ -26,6 +26,31 @@ const personalItems = computed<NavigationItem[]>(() => [
         icon: 'mdi-account-outline',
         href: '/profile',
     },
+    {
+        title: t('navigation.section.personal.category.stables.title'),
+        icon: 'mdi-home-group',
+        href: '/personal/stables',
+    },
+    {
+        title: t('navigation.section.personal.category.clubs.title'),
+        icon: 'mdi-domain',
+        href: '/personal/clubs',
+    },
+    {
+        title: t('navigation.section.personal.category.horses.title'),
+        icon: 'mdi-horse-variant',
+        href: '/personal/horses',
+    },
+    {
+        title: t('navigation.section.personal.category.tasks.title'),
+        icon: 'mdi-checkbox-marked-circle-outline',
+        href: '/personal/tasks',
+    },
+    {
+        title: t('navigation.section.personal.category.appointments.title'),
+        icon: 'mdi-calendar-month-outline',
+        href: '/personal/appointments',
+    },
 ]);
 
 const communityItems = computed<NavigationItem[]>(() => [

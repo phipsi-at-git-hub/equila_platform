@@ -75,7 +75,7 @@ function selectStable(stable: StableOption): void {
                             'app-header__link navigation-item--active': isActive,
                         }"
                         variant="text"
-                        prepend-icon="mdi-horse-variant"
+                        prepend-icon="mdi-home-group"
                         append-icon="mdi-chevron-down"
                         rounded="lg"
                     >
@@ -98,7 +98,7 @@ function selectStable(stable: StableOption): void {
                 :active="selectedStable?.id === stable.id"
                 :title="stable.name"
                 :subtitle="stable.subtitle ?? undefined"
-                prepend-icon="mdi-horse-variant"
+                prepend-icon="mdi-home-group"
                 @click="selectStable(stable)"
             />
 

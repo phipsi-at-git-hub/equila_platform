@@ -2,7 +2,7 @@
     "personal": {
         "dashboard": {
             "label": {
-                "my_area": "My area", 
+                "eyebrow": "My area", 
                 "title": "Personal Area",
                 "welcome": "Welcome back, ", 
                 "description": "Everything that concerns you personally, all in one place."

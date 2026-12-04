@@ -33,7 +33,7 @@ class PhoneNumber extends Model
     {
         return $this->belongsToMany(
             Person::class, 
-            'person_phone_number', 
+            'person_phone_numbers', 
             'phone_number_id', 
             'person_id'
         )
