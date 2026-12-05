@@ -50,8 +50,44 @@ Route::middleware('auth')->group(function () {
     Route::prefix('personal')
         ->name('personal.')
         ->group(function () {
+            // Dashboard
             Route::get('/', DashboardController::class)
                 ->name('dashboard'); 
+
+            // Appointments
+            Route::get('/appointments', function() {
+                return Inertia::render('Appointment/Pages/PersonalAppointments');
+            })->name('appointments'); 
+            
+            // Clubs
+            Route::get('/clubs', function() {
+                 return Inertia::render('Club/Pages/PersonalClubs');
+            })->name('clubs');
+            
+            // Horses
+            Route::get('/horses', function() {
+                 return Inertia::render('Horse/Pages/PersonalHorses');
+            })->name('horses');
+
+            // Journal
+            Route::get('/journal', function() {
+                return Inertia::render('Journal/Pages/PersonalJournals');
+            })->name('journals');
+
+            // Lesson Passes
+            Route::get('/lesson_passes', function() {
+                return Inertia::render('LessonPass/Pages/PersonalLessonPasses'); 
+            })->name('lesson_passes'); 
+            
+            // Stables
+            Route::get('/stables', function() {
+                 return Inertia::render('Stable/Pages/PersonalStables');
+            })->name('stables');
+            
+            // Tasks
+            Route::get('/tasks', function() {
+                 return Inertia::render('Task/Pages/PersonalTasks');
+            })->name('tasks');
         }); 
 
     // Community
@@ -92,8 +128,18 @@ Route::middleware('auth')->group(function () {
     /**
      * Not clustered modules
      */
+    // Achievements
+    Route::get('/achievements', function() {
+        return Inertia::render('Achievement/Pages/AchievementsIndex');
+    })->name('achievements');
+
     // Profile
     Route::get('/profile', ProfileController::class)->name('profile'); 
+
+    // Settings
+    Route::get('/settings', function() {
+        return Inertia::render('Settings/Pages/SettingsIndex');
+    })->name('settings');
 }); 
 
 /**
