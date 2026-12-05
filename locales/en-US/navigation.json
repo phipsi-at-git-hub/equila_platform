@@ -6,6 +6,7 @@
                 "work_context": "Workings context", 
                 "profile": "Profile",
                 "my_profile": "My Profile",
+                "my_achievements": "My Achievements", 
                 "settings": "Settings",
                 "logout": "Logout",
 
@@ -65,22 +66,34 @@
                         "title": "Overview"
                     }, 
                     "profile": {
-                        "title": "My Profile"
+                        "title": "Profile"
                     },
                     "stables": {
-                        "title": "My Stables"
+                        "title": "Stables"
                     },
                     "clubs": {
-                        "title": "My Clubs"
+                        "title": "Clubs"
                     },
                     "horses": {
-                        "title": "My Horses"
+                        "title": "Horses"
                     },
                     "tasks": {
-                        "title": "My Tasks"
+                        "title": "Tasks"
                     },
                     "appointments": {
-                        "title": "My Appointments"
+                        "title": "Appointments"
+                    },
+                    "photos": {
+                        "title": "Photos"
+                    },
+                    "achievements": {
+                        "title": "Achievements"
+                    },
+                    "lesson_pass": {
+                        "title": "Lesson Passes"
+                    },
+                    "journal": {
+                        "title": "Equestrian Journal"
                     },
                     "community": {
                         "title": "Community"

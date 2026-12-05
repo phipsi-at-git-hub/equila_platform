@@ -144,6 +144,12 @@ function logout(): void {
                     />
 
                     <v-list-item
+                        :title="t('navigation.general.label.my_achievements')"
+                        prepend-icon="mdi-trophy-outline"
+                        @click="router.visit('/achievements')"
+                    />
+
+                    <v-list-item
                         :title="t('navigation.general.label.settings')"
                         prepend-icon="mdi-cog-outline"
                         @click="router.visit('/settings')"

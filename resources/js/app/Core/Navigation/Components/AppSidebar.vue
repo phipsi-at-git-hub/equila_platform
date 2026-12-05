@@ -27,6 +27,31 @@ const personalItems = computed<NavigationItem[]>(() => [
         href: '/profile',
     },
     {
+        title: t('navigation.section.personal.category.tasks.title'),
+        icon: 'mdi-checkbox-marked-circle-outline',
+        href: '/personal/tasks',
+    },
+    {
+        title: t('navigation.section.personal.category.appointments.title'),
+        icon: 'mdi-calendar-month-outline',
+        href: '/personal/appointments',
+    },
+    {
+        title: t('navigation.section.personal.category.journal.title'),
+        icon: 'mdi-notebook-edit-outline',
+        href: '/personal/journal',
+    },
+    {
+        title: t('navigation.section.personal.category.lesson_pass.title'),
+        icon: 'mdi-ticket-confirmation-outline',
+        href: '/personal/lesson_pass',
+    },
+    {
+        title: t('navigation.section.personal.category.horses.title'),
+        icon: 'mdi-horse-variant',
+        href: '/personal/horses',
+    },
+    {
         title: t('navigation.section.personal.category.stables.title'),
         icon: 'mdi-home-group',
         href: '/personal/stables',
@@ -37,19 +62,14 @@ const personalItems = computed<NavigationItem[]>(() => [
         href: '/personal/clubs',
     },
     {
-        title: t('navigation.section.personal.category.horses.title'),
-        icon: 'mdi-horse-variant',
-        href: '/personal/horses',
+        title: t('navigation.section.personal.category.photos.title'),
+        icon: 'mdi-image-multiple-outline',
+        href: '/personal/photos',
     },
     {
-        title: t('navigation.section.personal.category.tasks.title'),
-        icon: 'mdi-checkbox-marked-circle-outline',
-        href: '/personal/tasks',
-    },
-    {
-        title: t('navigation.section.personal.category.appointments.title'),
-        icon: 'mdi-calendar-month-outline',
-        href: '/personal/appointments',
+        title: t('navigation.section.personal.category.achievements.title'),
+        icon: 'mdi-trophy-outline',
+        href: '/achievements',
     },
 ]);
 
