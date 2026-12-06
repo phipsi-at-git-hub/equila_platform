@@ -18,12 +18,12 @@ class CalendarPermission extends Model
 
     protected $table = 'calendar_permissions';
 
-    protected $primaryKey = 'uuid';
+    protected $primaryKey = 'id';
 
     protected $fillable = [
-        'calendar_uuid',
+        'calendar_id',
         'grantee_type',
-        'grantee_uuid',
+        'grantee_id',
         'permission',
         'status',
     ];
@@ -62,8 +62,8 @@ class CalendarPermission extends Model
     {
         return $this->belongsTo(
             Calendar::class,
-            'calendar_uuid',
-            'uuid'
+            'calendar_id',
+            'id'
         );
     }
 }

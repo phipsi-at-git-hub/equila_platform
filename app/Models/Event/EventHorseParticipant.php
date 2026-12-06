@@ -4,6 +4,7 @@
 namespace App\Models\Event;
 
 use App\Models\Concerns\HasAuditUsers;
+use App\Models\Horses\Horse;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,13 +19,13 @@ class EventHorseParticipant extends Model
 
     protected $table = 'event_horse_participants';
 
-    protected $primaryKey = 'uuid';
+    protected $primaryKey = 'id';
 
     public const UPDATED_AT = null;
 
     protected $fillable = [
-        'event_uuid',
-        'horse_uuid',
+        'event_id',
+        'horse_id',
     ];
 
     /**
@@ -38,8 +39,23 @@ class EventHorseParticipant extends Model
     {
         return $this->belongsTo(
             Event::class,
-            'event_uuid',
-            'uuid'
+            'event_id',
+            'id'
+        );
+    }
+
+    /**
+     * person
+     *
+     * Person participating in this event.
+     *
+     * @return BelongsTo
+     */
+    public function horse(): BelongsTo
+    {
+        return $this->belongsTo(
+            Horse::class,
+            'horse_id'
         );
     }
 

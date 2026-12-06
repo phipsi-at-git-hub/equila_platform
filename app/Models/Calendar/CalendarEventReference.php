@@ -19,13 +19,13 @@ class CalendarEventReference extends Model
 
     protected $table = 'calendar_event_references';
 
-    protected $primaryKey = 'uuid';
+    protected $primaryKey = 'id';
 
     public const UPDATED_AT = null;
 
     protected $fillable = [
-        'calendar_uuid',
-        'event_uuid',
+        'calendar_id',
+        'event_id',
     ];
 
     /**
@@ -39,8 +39,8 @@ class CalendarEventReference extends Model
     {
         return $this->belongsTo(
             Calendar::class,
-            'calendar_uuid',
-            'uuid'
+            'calendar_id',
+            'id'
         );
     }
 
@@ -55,8 +55,8 @@ class CalendarEventReference extends Model
     {
         return $this->belongsTo(
             Event::class,
-            'event_uuid',
-            'uuid'
+            'event_id',
+            'id'
         );
     }
 }

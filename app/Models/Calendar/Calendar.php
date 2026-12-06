@@ -3,7 +3,9 @@
 
 namespace App\Models\Calendar;
 
+use App\Models\Calendar\CalendarPermission;
 use App\Models\Concerns\HasAuditUsers;
+use App\Models\Event\Event;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -19,7 +21,7 @@ class Calendar extends Model
 
     protected $table = 'calendars';
 
-    protected $primaryKey = 'uuid';
+    protected $primaryKey = 'id';
 
     protected $fillable = [
         'name',
@@ -51,8 +53,8 @@ class Calendar extends Model
     {
         return $this->hasMany(
             CalendarPermission::class,
-            'calendar_uuid',
-            'uuid'
+            'calendar_id',
+            'id'
         );
     }
 
@@ -67,8 +69,8 @@ class Calendar extends Model
     {
         return $this->hasOne(
             CalendarPermission::class,
-            'calendar_uuid',
-            'uuid'
+            'calendar_id',
+            'id'
         )->where('permission', CalendarPermission::PERMISSION_OWNER);
     }
 
@@ -82,9 +84,9 @@ class Calendar extends Model
     public function events(): HasMany
     {
         return $this->hasMany(
-            \App\Models\Event\Event::class,
-            'source_calendar_uuid',
-            'uuid'
+            Event::class,
+            'source_calendar_id',
+            'id'
         );
     }
 
@@ -99,8 +101,8 @@ class Calendar extends Model
     {
         return $this->hasMany(
             CalendarEventReference::class,
-            'calendar_uuid',
-            'uuid'
+            'calendar_id',
+            'id'
         );
     }
 }

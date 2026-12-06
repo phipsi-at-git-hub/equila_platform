@@ -4,10 +4,11 @@
 namespace App\Models\Event;
 
 use App\Models\Concerns\HasAuditUsers;
+use App\Models\People\Person;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * EventComment
@@ -20,11 +21,11 @@ class EventComment extends Model
 
     protected $table = 'event_comments';
 
-    protected $primaryKey = 'uuid';
+    protected $primaryKey = 'id';
 
     protected $fillable = [
-        'event_uuid',
-        'author_person_uuid',
+        'event_id',
+        'author_person_id',
         'content',
         'deleted_by',
     ];
@@ -52,8 +53,8 @@ class EventComment extends Model
     {
         return $this->belongsTo(
             Event::class,
-            'event_uuid',
-            'uuid'
+            'event_id',
+            'id'
         );
     }
 
@@ -67,8 +68,8 @@ class EventComment extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(
-            \App\Models\People\Person::class,
-            'author_person_uuid'
+            Person::class,
+            'author_person_id'
         );
     }
 }

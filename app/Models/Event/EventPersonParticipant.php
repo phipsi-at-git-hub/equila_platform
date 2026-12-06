@@ -19,13 +19,13 @@ class EventPersonParticipant extends Model
 
     protected $table = 'event_person_participants';
 
-    protected $primaryKey = 'uuid';
+    protected $primaryKey = 'id';
 
     public const UPDATED_AT = null;
 
     protected $fillable = [
-        'event_uuid',
-        'person_uuid',
+        'event_id',
+        'person_id',
     ];
 
     /**
@@ -39,8 +39,8 @@ class EventPersonParticipant extends Model
     {
         return $this->belongsTo(
             Event::class,
-            'event_uuid',
-            'uuid'
+            'event_id',
+            'uid'
         );
     }
 
@@ -55,7 +55,7 @@ class EventPersonParticipant extends Model
     {
         return $this->belongsTo(
             Person::class,
-            'person_uuid'
+            'person_id'
         );
     }
 }

@@ -4,7 +4,9 @@
 namespace App\Models\Event;
 
 use App\Models\Calendar\Calendar;
+use App\Models\Calendar\CalendarEventReference;
 use App\Models\Concerns\HasAuditUsers;
+use App\Models\Event\EventPermission;
 use App\Models\People\Person;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -22,7 +24,7 @@ class Event extends Model
 
     protected $table = 'events';
 
-    protected $primaryKey = 'uuid';
+    protected $primaryKey = 'id';
 
     protected $fillable = [
         'title',
@@ -30,8 +32,8 @@ class Event extends Model
         'start_at',
         'end_at',
         'location',
-        'author_person_uuid',
-        'source_calendar_uuid',
+        'author_person_id',
+        'source_calendar_id',
         'visibility',
         'comments_enabled',
     ];
@@ -71,7 +73,7 @@ class Event extends Model
     {
         return $this->belongsTo(
             Person::class,
-            'author_person_uuid'
+            'author_person_id'
         );
     }
 
@@ -86,8 +88,8 @@ class Event extends Model
     {
         return $this->belongsTo(
             Calendar::class,
-            'source_calendar_uuid',
-            'uuid'
+            'source_calendar_id',
+            'id'
         );
     }
 
@@ -102,8 +104,8 @@ class Event extends Model
     {
         return $this->hasMany(
             EventPermission::class,
-            'event_uuid',
-            'uuid'
+            'event_id',
+            'id'
         );
     }
 
@@ -118,8 +120,8 @@ class Event extends Model
     {
         return $this->hasOne(
             EventPermission::class,
-            'event_uuid',
-            'uuid'
+            'event_id',
+            'id'
         )->where('permission', EventPermission::PERMISSION_OWNER);
     }
 
@@ -133,9 +135,9 @@ class Event extends Model
     public function calendarReferences(): HasMany
     {
         return $this->hasMany(
-            \App\Models\Calendar\CalendarEventReference::class,
-            'event_uuid',
-            'uuid'
+            CalendarEventReference::class,
+            'event_id',
+            'id'
         );
     }
 
@@ -150,8 +152,8 @@ class Event extends Model
     {
         return $this->hasMany(
             EventPersonParticipant::class,
-            'event_uuid',
-            'uuid'
+            'event_id',
+            'id'
         );
     }
 
@@ -166,8 +168,8 @@ class Event extends Model
     {
         return $this->hasMany(
             EventHorseParticipant::class,
-            'event_uuid',
-            'uuid'
+            'event_id',
+            'id'
         );
     }
 
@@ -182,8 +184,8 @@ class Event extends Model
     {
         return $this->hasMany(
             EventComment::class,
-            'event_uuid',
-            'uuid'
+            'event_id',
+            'id'
         );
     }
 }

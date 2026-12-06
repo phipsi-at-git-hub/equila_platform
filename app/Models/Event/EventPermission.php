@@ -18,12 +18,12 @@ class EventPermission extends Model
 
     protected $table = 'event_permissions';
 
-    protected $primaryKey = 'uuid';
+    protected $primaryKey = 'id';
 
     protected $fillable = [
-        'event_uuid',
+        'event_id',
         'grantee_type',
-        'grantee_uuid',
+        'grantee_id',
         'permission',
         'status',
         'source',
@@ -66,8 +66,8 @@ class EventPermission extends Model
     {
         return $this->belongsTo(
             Event::class,
-            'event_uuid',
-            'uuid'
+            'event_id',
+            'id'
         );
     }
 }
