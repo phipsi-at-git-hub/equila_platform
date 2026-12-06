@@ -1,11 +1,21 @@
 <script setup lang="ts">
+import { useHorses, type PersonalHorse } from '../Composables/useHorses';
+
 import AppLayout from '@Core/Layouts/AppLayout.vue';
 
-const horses = [
-    { id: 1, name: 'Fibonacci', breed: 'Hannoveraner', gender: 'Wallach', birthYear: 2015, color: 'Brauner', role: 'Dressur', status: 'Aktiv', icon: 'mdi-horse-variant' },
-    { id: 2, name: 'Luna', breed: 'Deutsches Reitpony', gender: 'Stute', birthYear: 2018, color: 'Schimmel', role: 'Freizeit', status: 'Aktiv', icon: 'mdi-horse' },
-    { id: 3, name: 'Amadeus', breed: 'Oldenburger', gender: 'Wallach', birthYear: 2012, color: 'Rappe', role: 'Springen', status: 'In Pause', icon: 'mdi-horse-variant-fast' },
-];
+const props = defineProps<{
+    horses: PersonalHorse[];
+}>();
+
+const {
+    horseCount,
+    mares,
+    geldings,
+    stallions,
+    getGenderLabel,
+    getBirthYear,
+    getBirthdate,
+} = useHorses(props.horses);
 </script>
 
 <template>
@@ -23,43 +33,131 @@ const horses = [
                     <v-chip
                         color="info"
                         variant="tonal"
-                        prepend-icon="mdi-flask-outline"
+                        prepend-icon="mdi-horse-variant"
                     >
-                        Beispieldaten
-                    </v-chip>
-
-                    <v-chip
-                        color="warning"
-                        variant="tonal"
-                        prepend-icon="mdi-file-document-edit-outline"
-                    >
-                        Entwurf
+                        {{ horseCount }} {{ horseCount === 1 ? 'Pferd' : 'Pferde' }}
                     </v-chip>
                 </div>
             </header>
 
             <section class="sm-dashboard-section">
                 <div class="sm-section-heading">
-                    <div><h2>Pferdeübersicht</h2><p>Alle mit deinem Profil verknüpften Pferde.</p></div>
+                    <div>
+                        <h2>Pferdeübersicht</h2>
+                        <p>Alle mit deinem Profil verknüpften Pferde.</p>
+                    </div>
+
                     <v-icon icon="mdi-horse-variant" size="24" />
                 </div>
-                <div class="horses-grid">
-                    <article v-for="horse in horses" :key="horse.id" class="sm-panel">
+
+                <div v-if="horses.length" class="horses-grid">
+                    <article
+                        v-for="horse in horses"
+                        :key="horse.id"
+                        class="sm-panel"
+                    >
                         <div class="horse-card__visual">
-                            <v-avatar color="primary" variant="tonal" size="76"><v-icon :icon="horse.icon" size="42" /></v-avatar>
+                            <v-avatar color="primary" variant="tonal" size="76">
+                                <v-icon icon="mdi-horse-variant" size="42" />
+                            </v-avatar>
                         </div>
+
                         <div class="sm-panel__heading">
-                            <div><h2>{{ horse.name }}</h2><p>{{ horse.breed }}</p></div>
-                            <v-chip size="small" :color="horse.status === 'Aktiv' ? 'success' : 'secondary'" variant="tonal">{{ horse.status }}</v-chip>
+                            <div>
+                                <h2>{{ horse.name }}</h2>
+                                <p>{{ horse.breed }}</p>
+                            </div>
                         </div>
+
                         <v-list bg-color="transparent" density="compact">
-                            <v-list-item title="Geschlecht" :subtitle="horse.gender" prepend-icon="mdi-gender-male-female" />
-                            <v-list-item title="Geburtsjahr" :subtitle="String(horse.birthYear)" prepend-icon="mdi-calendar-outline" />
-                            <v-list-item title="Farbe" :subtitle="horse.color" prepend-icon="mdi-palette-outline" />
-                            <v-list-item title="Schwerpunkt" :subtitle="horse.role" prepend-icon="mdi-medal-outline" />
+                            <v-list-item
+                                title="Geschlecht"
+                                :subtitle="getGenderLabel(horse.gender)"
+                                prepend-icon="mdi-gender-male-female"
+                            />
+
+                            <v-list-item
+                                title="Geburtsdatum"
+                                :subtitle="getBirthdate(horse.birthdate)"
+                                prepend-icon="mdi-calendar-outline"
+                            />
+
+                            <v-list-item
+                                title="Geburtsjahr"
+                                :subtitle="getBirthYear(horse.birthdate)"
+                                prepend-icon="mdi-calendar-month-outline"
+                            />
+
+                            <v-list-item
+                                title="Stall"
+                                :subtitle="horse.stable?.name ?? 'Keinem Stall zugeordnet'"
+                                prepend-icon="mdi-home-group"
+                            />
+
+                            <v-list-item
+                                title="Mutter"
+                                :subtitle="horse.mother.name ?? 'Nicht angegeben'"
+                                prepend-icon="mdi-horse"
+                            />
+
+                            <v-list-item
+                                title="Vater"
+                                :subtitle="horse.father.name ?? 'Nicht angegeben'"
+                                prepend-icon="mdi-horse"
+                            />
                         </v-list>
-                        <div class="px-4 pb-3"><v-btn variant="text" append-icon="mdi-arrow-right">Pferdeprofil ansehen</v-btn></div>
                     </article>
+                </div>
+
+                <div v-else class="sm-panel horses-empty">
+                    <v-icon
+                        icon="mdi-horse-variant"
+                        size="48"
+                        color="medium-emphasis"
+                    />
+
+                    <h3>Noch keine Pferde vorhanden</h3>
+
+                    <p>
+                        Deinem persönlichen Profil sind bisher keine Pferde zugeordnet.
+                    </p>
+                </div>
+            </section>
+
+            <section v-if="horses.length" class="sm-dashboard-section">
+                <div class="sm-section-heading">
+                    <div>
+                        <h2>Zusammenfassung</h2>
+                        <p>Die Verteilung deiner Pferde nach Geschlecht.</p>
+                    </div>
+
+                    <v-icon icon="mdi-chart-donut" size="24" />
+                </div>
+
+                <div class="horses-summary">
+                    <div class="sm-panel horses-summary__item">
+                        <v-icon icon="mdi-horse" size="28" color="primary" />
+                        <div>
+                            <strong>{{ mares.length }}</strong>
+                            <span>Stuten</span>
+                        </div>
+                    </div>
+
+                    <div class="sm-panel horses-summary__item">
+                        <v-icon icon="mdi-horse-variant" size="28" color="primary" />
+                        <div>
+                            <strong>{{ geldings.length }}</strong>
+                            <span>Wallache</span>
+                        </div>
+                    </div>
+
+                    <div class="sm-panel horses-summary__item">
+                        <v-icon icon="mdi-horse-variant-fast" size="28" color="primary" />
+                        <div>
+                            <strong>{{ stallions.length }}</strong>
+                            <span>Hengste</span>
+                        </div>
+                    </div>
                 </div>
             </section>
         </div>
@@ -67,7 +165,70 @@ const horses = [
 </template>
 
 <style scoped>
-.horses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; align-items: stretch; }
-.horses-grid > .sm-panel { min-width: 0; height: 100%; }
-.horse-card__visual { display: flex; justify-content: center; align-items: center; min-height: 132px; background: rgba(var(--v-theme-on-surface), .035); }
+.horses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 1rem;
+    align-items: stretch;
+}
+
+.horses-grid > .sm-panel {
+    min-width: 0;
+    height: 100%;
+}
+
+.horse-card__visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 132px;
+    background: rgba(var(--v-theme-on-surface), .035);
+}
+
+.horses-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem;
+    padding: 3rem 1.5rem;
+    text-align: center;
+}
+
+.horses-empty h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.horses-empty p {
+    color: rgba(var(--v-theme-on-surface), .65);
+}
+
+.horses-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 1rem;
+}
+
+.horses-summary__item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+}
+
+.horses-summary__item > div {
+    display: flex;
+    flex-direction: column;
+}
+
+.horses-summary__item strong {
+    font-size: 1.5rem;
+    line-height: 1.2;
+}
+
+.horses-summary__item span {
+    font-size: .875rem;
+    color: rgba(var(--v-theme-on-surface), .65);
+}
 </style>

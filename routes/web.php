@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Club\ClubDashboardController;
 use App\Http\Controllers\Club\ClubPersonAssignmentsController;
 use App\Http\Controllers\Club\ClubSelectorController;
+use App\Http\Controllers\Horse\PersonalHorsesController;
 use App\Http\Controllers\Localization\LocaleController;
 use App\Http\Controllers\Personal\DashboardController;
 use App\Http\Controllers\ProfileController;
@@ -65,9 +66,12 @@ Route::middleware('auth')->group(function () {
             })->name('clubs');
             
             // Horses
+            /*
             Route::get('/horses', function() {
                  return Inertia::render('Horse/Pages/PersonalHorses');
             })->name('horses');
+            */
+            Route::get('/horses', PersonalHorsesController::class)->name('horses');
 
             // Journal
             Route::get('/journal', function() {

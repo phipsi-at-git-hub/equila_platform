@@ -4,7 +4,9 @@
 namespace App\Models\Horses;
 
 use App\Models\Concerns\HasAuditUsers;
+use App\Models\Event\EventHorseParticipant;
 use App\Models\People\Person;
+use App\Models\Stable\Stable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,6 +24,7 @@ class Horse extends Model
 
     protected $fillable = [
         'owner_id',
+        'stable_id',
         'name',
         'birthdate',
         'gender',
@@ -54,6 +57,18 @@ class Horse extends Model
     public function owner(): BelongsTo
     {
         return $this->belongsTo(Person::class, 'owner_id');
+    }
+
+    /**
+     * stable
+     * 
+     * Stable where the horse is located. 
+     *
+     * @return BelongsTo
+     */
+    public function stable(): BelongsTo
+    {
+        return $this->belongsTo(Stable::class, 'stable_id');
     }
 
     /**
@@ -126,7 +141,7 @@ class Horse extends Model
     public function eventParticipants(): HasMany
     {
         return $this->hasMany(
-            \App\Models\Event\EventHorseParticipant::class
+            EventHorseParticipant::class
         );
     }
 }
