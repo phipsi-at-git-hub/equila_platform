@@ -16,6 +16,11 @@ return new class extends Migration
                 ->constrained('persons')
                 ->nullOnDelete();
 
+            $table->foreignUuid('stable_id')
+                ->nullable()
+                ->constrained('stables')
+                ->nullOnDelete();
+
             $table->string('name');
 
             $table->date('birthdate');
