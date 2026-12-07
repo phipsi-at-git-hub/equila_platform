@@ -5,6 +5,7 @@ use App\Http\Controllers\Club\ClubDashboardController;
 use App\Http\Controllers\Club\ClubPersonAssignmentsController;
 use App\Http\Controllers\Club\ClubSelectorController;
 use App\Http\Controllers\Horse\PersonalHorsesController;
+use App\Http\Controllers\Horse\StableHorsesController;
 use App\Http\Controllers\Localization\LocaleController;
 use App\Http\Controllers\Personal\DashboardController;
 use App\Http\Controllers\ProfileController;
@@ -52,8 +53,7 @@ Route::middleware('auth')->group(function () {
         ->name('personal.')
         ->group(function () {
             // Dashboard
-            Route::get('/', DashboardController::class)
-                ->name('dashboard'); 
+            Route::get('/', DashboardController::class)->name('dashboard'); 
 
             // Appointments
             Route::get('/appointments', function() {
@@ -125,8 +125,11 @@ Route::middleware('auth')->group(function () {
                 StablePersonAssignmentsController::class,
             )->name('person.assignments');
 
-            Route::get('/{stable}', StableDashboardController::class)
-                ->name('dashboard');
+            // Dashboard
+            Route::get('/{stable}', StableDashboardController::class)->name('dashboard');
+            
+            // Horses
+            Route::get('/{stable}/horses', StableHorsesController::class)->name('horses');
         });
 
     /**

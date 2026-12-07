@@ -13,7 +13,7 @@ interface NavigationItem {
 
 const { t } = useI18n();
 
-const { currentPath, scope } = useNavigationScope();
+const { currentPath, scope, scopeId } = useNavigationScope();
 
 const personalItems = computed<NavigationItem[]>(() => [
     {
@@ -101,66 +101,82 @@ const communityItems = computed<NavigationItem[]>(() => [
     },
 ]);
 
-const clubItems = computed<NavigationItem[]>(() => [
-    {
-        title: t('navigation.section.club.category.overview.title'),
-        icon: 'mdi-view-dashboard-outline',
-        href: '/club',
-    },
-    {
-        title: t('navigation.section.club.category.people.title'),
-        icon: 'mdi-account-multiple-outline',
-        href: '/club/people',
-    },
-    {
-        title: t('navigation.section.club.category.activities.title'),
-        icon: 'mdi-calendar-star',
-        href: '/club/activities',
-    },
-    {
-        title: t('navigation.section.club.category.information.title'),
-        icon: 'mdi-information-outline',
-        href: '/club/information',
-    },
-]);
+const clubItems = computed<NavigationItem[]>(() => {
+    if (!scopeId.value) {
+        return []; 
+    }
 
-const stableItems = computed<NavigationItem[]>(() => [
-    {
-        title: t('navigation.section.stable.category.overview.title'),
-        icon: 'mdi-view-dashboard-outline',
-        href: '/stable',
-    },
-    {
-        title: t('navigation.section.stable.category.people.title'),
-        icon: 'mdi-account-multiple-outline',
-        href: '/stable/people',
-    },
-    {
-        title: t('navigation.section.stable.category.horses.title'),
-        icon: 'mdi-horse-variant',
-        href: '/stable/horses',
-    },
-    {
-        title: t('navigation.section.stable.category.riding.title'),
-        icon: 'mdi-calendar-clock-outline',
-        href: '/stable/riding',
-    },
-    {
-        title: t('navigation.section.stable.category.facilities.title'),
-        icon: 'mdi-map-marker-outline',
-        href: '/stable/facilities',
-    },
-    {
-        title: t('navigation.section.stable.category.tasks.title'),
-        icon: 'mdi-clipboard-check-outline',
-        href: '/stable/tasks',
-    },
-    {
-        title: t('navigation.section.stable.category.appointments.title'),
-        icon: 'mdi-calendar-month-outline',
-        href: '/stable/appointments',
-    },
-]);
+    const basePath = `/club/${scopeId.value}`; 
+
+    return [
+        {
+            title: t('navigation.section.club.category.overview.title'),
+            icon: 'mdi-view-dashboard-outline',
+            href: basePath,
+        },
+        {
+            title: t('navigation.section.club.category.people.title'),
+            icon: 'mdi-account-multiple-outline',
+            href: `${basePath}/people`,
+        },
+        {
+            title: t('navigation.section.club.category.activities.title'),
+            icon: 'mdi-calendar-star',
+            href: `${basePath}/activities`,
+        },
+        {
+            title: t('navigation.section.club.category.information.title'),
+            icon: 'mdi-information-outline',
+            href: `${basePath}/information`,
+        },
+    ];
+});
+
+const stableItems = computed<NavigationItem[]>(() => {
+    if (!scopeId.value) {
+        return [];
+    }
+
+    const basePath = `/stable/${scopeId.value}`;
+
+    return [
+        {
+            title: t('navigation.section.stable.category.overview.title'),
+            icon: 'mdi-view-dashboard-outline',
+            href: basePath,
+        },
+        {
+            title: t('navigation.section.stable.category.people.title'),
+            icon: 'mdi-account-multiple-outline',
+            href: `${basePath}/people`,
+        },
+        {
+            title: t('navigation.section.stable.category.horses.title'),
+            icon: 'mdi-horse-variant',
+            href: `${basePath}/horses`,
+        },
+        {
+            title: t('navigation.section.stable.category.riding.title'),
+            icon: 'mdi-calendar-clock-outline',
+            href: `${basePath}/riding`,
+        },
+        {
+            title: t('navigation.section.stable.category.facilities.title'),
+            icon: 'mdi-map-marker-outline',
+            href: `${basePath}/facilities`,
+        },
+        {
+            title: t('navigation.section.stable.category.tasks.title'),
+            icon: 'mdi-clipboard-check-outline',
+            href: `${basePath}/tasks`,
+        },
+        {
+            title: t('navigation.section.stable.category.appointments.title'),
+            icon: 'mdi-calendar-month-outline',
+            href: `${basePath}/appointments`,
+        },
+    ];
+});
 
 const items = computed<NavigationItem[]>(() => {
     switch (scope.value) {

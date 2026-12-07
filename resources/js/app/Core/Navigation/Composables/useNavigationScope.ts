@@ -7,8 +7,15 @@ export type NavigationScope =
     | 'stable'
     | 'club';
 
+interface NavigationProps {
+    navigation: {
+        scopeId: string | null;
+    };
+}
+
 export function useNavigationScope() {
-    const page = usePage();
+    //const page = usePage();
+    const page = usePage<NavigationProps>(); 
 
     const currentPath = computed(() => {
         const path = page.url.split('?')[0];
@@ -34,8 +41,13 @@ export function useNavigationScope() {
         return 'personal';
     });
 
+    const scopeId = computed(
+        () => page.props.navigation.scopeId,
+    );
+
     return {
         currentPath,
         scope,
+        scopeId,
     };
 }

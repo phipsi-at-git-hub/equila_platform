@@ -1,4 +1,5 @@
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 export interface HorseStable {
     id: string;
@@ -10,59 +11,75 @@ export interface HorseParent {
     name: string | null;
 }
 
-export interface PersonalHorse {
+export interface Horse {
     id: string;
     name: string;
     birthdate: string | null;
     gender: string;
-    breed: string;
+    breed: string | null;
     owner_id: string | null;
     stable: HorseStable | null;
     mother: HorseParent;
     father: HorseParent;
 }
 
-export function useHorses(horses: PersonalHorse[]) {
-    const horseCount = computed(() => horses.length);
+export function useHorses(horses: () => Horse[]) {
+    const { t, locale } = useI18n();
+
+    const horseCount = computed(() => horses().length);
 
     const mares = computed(() =>
-        horses.filter(horse => horse.gender === 'mare')
+        horses().filter((horse) => horse.gender === 'mare'),
     );
 
     const geldings = computed(() =>
-        horses.filter(horse => horse.gender === 'gelding')
+        horses().filter((horse) => horse.gender === 'gelding'),
     );
 
     const stallions = computed(() =>
-        horses.filter(horse => horse.gender === 'stallion')
+        horses().filter((horse) => horse.gender === 'stallion'),
     );
 
-    function getGenderLabel(gender: string): string {
-        const labels: Record<string, string> = {
-            mare: 'Stute',
-            gelding: 'Wallach',
-            stallion: 'Hengst',
+    /**
+     * Formats a date according to the active frontend locale.
+     */
+    function formatDate(date: string | null): string {
+        if (!date) {
+            return t('horse.general.notSpecified');
+        }
+
+        const parsedDate = new Date(`${date}T00:00:00`);
+
+        if (Number.isNaN(parsedDate.getTime())) {
+            return t('horse.general.notSpecified');
+        }
+
+        return new Intl.DateTimeFormat(locale.value, {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+        }).format(parsedDate);
+    }
+
+    /**
+     * Returns the translated gender label.
+     */
+    function genderLabel(gender: string | null): string {
+        if (!gender) {
+            return t('horse.general.notSpecified');
+        }
+
+        const normalizedGender = gender.toLowerCase();
+
+        const genderKeys: Record<string, string> = {
+            mare: 'horse.gender.mare',
+            gelding: 'horse.gender.gelding',
+            stallion: 'horse.gender.stallion',
         };
 
-        return labels[gender] ?? gender;
-    }
+        const key = genderKeys[normalizedGender];
 
-    function getBirthYear(birthdate: string | null): string {
-        if (!birthdate) {
-            return '–';
-        }
-
-        return birthdate.substring(0, 4);
-    }
-
-    function getBirthdate(birthdate: string | null): string {
-        if (!birthdate) {
-            return '–';
-        }
-
-        return new Intl.DateTimeFormat('de-DE').format(
-            new Date(`${birthdate}T00:00:00`)
-        );
+        return key ? t(key) : t('horse.general.notSpecified');
     }
 
     return {
@@ -70,8 +87,7 @@ export function useHorses(horses: PersonalHorse[]) {
         mares,
         geldings,
         stallions,
-        getGenderLabel,
-        getBirthYear,
-        getBirthdate,
+        formatDate,
+        genderLabel,
     };
 }

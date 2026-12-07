@@ -1,0 +1,53 @@
+{
+    "horse": {
+        "personal": {
+            "eyebrow": "Personal",
+            "title": "My horses",
+            "description": "Here you will find the horses for which you are responsible."
+        },
+        "stable": {
+            "eyebrow": "Stable",
+            "title": "Stall-kept horses",
+            "description": "Here you will find all the horses assigned to this stable. "
+        },
+        "overview": {
+            "title": "Overview of Holdings",
+            "description": "The distribution of horses by gender."
+        },
+        "statistics": {
+            "total": "Horses in total",
+            "mares": "Mares",
+            "geldings": "Geldings",
+            "stallions": "Stallions"
+        },
+        "list": {
+            "title": "Horse overview",
+            "description": "Search and filter the assigned horses.",
+            "search": "Search horses ...",
+            "noResults": {
+                "title": "No horses found",
+                "description": "No horses were found for your search or the selected filter."
+            },
+            "resetFilters": "Reset filter"
+        },
+        "filters": {
+            "all": "All Gender",
+            "gender": "Gender"
+        },
+        "gender": {
+            "mare": "Mare",
+            "gelding": "Gelding",
+            "stallion": "Stallion"
+        },
+        "fields": {
+            "mother": "Mother",
+            "father": "Father"
+        },
+        "actions": {
+            "showDetails": "Show detail to {name}"
+        },
+        "general": {
+            "notSpecified": "Not specified"
+        }
+    }
+}

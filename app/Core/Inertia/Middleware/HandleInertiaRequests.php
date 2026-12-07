@@ -1,11 +1,12 @@
 <?php
-// src/Core/Inertia/Middleware/HandleInertiaRequests.php
+// app/Core/Inertia/Middleware/HandleInertiaRequests.php
 
 declare(strict_types=1);
 
 namespace App\Core\Inertia\Middleware;
 
 use App\Core\Localization\Localization;
+use App\Core\Navigation\NavigationContext;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -21,17 +22,21 @@ final class HandleInertiaRequests extends Middleware
             'localization' => [
                 'locale' => $localization->locale(),
                 'fallbackLocale' => $localization->fallbackLocale(),
-                'availableLocales' => $localization->availableLocales(), 
+                'availableLocales' => $localization->availableLocales(),
                 'messages' => $localization->allLocales(),
             ],
+
             'auth' => [
                 'user' => fn () => $request->user()
                     ? [
-                        'id' => $request->user()->id, 
+                        'id' => $request->user()->id,
                         'username' => $request->user()->username,
                     ]
                     : null,
             ],
+
+            'navigation' => fn () => app(NavigationContext::class)
+                ->share($request),
         ]);
     }
 }

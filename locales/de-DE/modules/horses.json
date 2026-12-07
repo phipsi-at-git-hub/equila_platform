@@ -1,0 +1,53 @@
+{
+    "horse": {
+        "personal": {
+            "eyebrow": "PERSÖNLICH",
+            "title": "Meine Pferde",
+            "description": "Hier findest du die Pferde, für die du verantwortlich bist."
+        },
+        "stable": {
+            "eyebrow": "STALL",
+            "title": "Stallpferde",
+            "description": "Hier findest du alle Pferde, die diesem Stall zugeordnet sind."
+        },
+        "overview": {
+            "title": "Bestand im Überblick",
+            "description": "Die Verteilung der Pferde nach Geschlecht."
+        },
+        "statistics": {
+            "total": "Pferde insgesamt",
+            "mares": "Stuten",
+            "geldings": "Wallache",
+            "stallions": "Hengste"
+        },
+        "list": {
+            "title": "Pferdeübersicht",
+            "description": "Durchsuche und filtere die zugeordneten Pferde.",
+            "search": "Pferde durchsuchen ...",
+            "noResults": {
+                "title": "Keine Pferde gefunden",
+                "description": "Für deine Suche oder den gewählten Filter wurden keine Pferde gefunden."
+            },
+            "resetFilters": "Filter zurücksetzen"
+        },
+        "filters": {
+            "all": "Alle Geschlechter",
+            "gender": "Geschlecht"
+        },
+        "gender": {
+            "mare": "Stute",
+            "gelding": "Wallach",
+            "stallion": "Hengst"
+        },
+        "fields": {
+            "mother": "Mutter",
+            "father": "Vater"
+        },
+        "actions": {
+            "showDetails": "Details zu {name} anzeigen"
+        },
+        "general": {
+            "notSpecified": "Keine Angabe"
+        }
+    }
+}
