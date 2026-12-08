@@ -37,6 +37,21 @@
             "title": "Terminübersicht",
             "description": "Durchsuche und filtere die verfügbaren Termine."
         },
+        "calendar": {
+            "title": "Kalender",
+            "description": "Behalte deine Termine in der Monatsübersicht im Blick.",
+            "previousMonth": "Vorheriger Monat",
+            "nextMonth": "Nächster Monat",
+            "hasAppointments": "Termine vorhanden",
+            "today": "Heute",
+            "selectedDay": "Ausgewählter Tag",
+            "noAppointments": "An diesem Tag sind keine Termine vorhanden",
+            "filters": {
+                "title": "Kalenderfilter",
+                "selectAll": "Alle auswählen",
+                "deselectAll": "Alle abwählen"
+            }
+        },
         "calendars": {
             "title": "Verfügbare Kalender",
             "writable": "Bearbeitbar",
@@ -46,6 +61,7 @@
             "title": "Termine",
             "description": "Alle Termine, auf die du Zugriff hast.",
             "search": "Termine durchsuchen",
+            "resetFilters": "Filter zurücksetzen",
             "noResults": {
                 "title": "Keine passenden Termine gefunden",
                 "description": "Passe deine Suche oder Filter an.",

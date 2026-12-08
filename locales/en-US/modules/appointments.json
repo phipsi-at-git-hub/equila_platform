@@ -37,6 +37,21 @@
             "title": "Appointment Overview",
             "description": "Browse and filter the available appointments."
         },
+        "calendar": {
+            "title": "Calendar",
+            "description": "View your appointments in the monthly calendar.",
+            "previousMonth": "Previous month",
+            "nextMonth": "Next month",
+            "hasAppointments": "Appointments available",
+            "today": "Today",
+            "selectedDay": "Selected day",
+            "noAppointments": "No appointments on this day",
+            "filters": {
+                "title": "Calendar filters",
+                "selectAll": "Select all",
+                "deselectAll": "Deselect all"
+            }
+        },
         "calendars": {
             "title": "Available Calendars",
             "writable": "Editable",
@@ -46,6 +61,7 @@
         "title": "Appointments",
             "description": "All appointments you have access to.",
             "search": "Search appointments",
+            "resetFilters": "Reset filters", 
             "noResults": {
                 "title": "No matching appointments found",
                 "description": "Adjust your search or filters.",
