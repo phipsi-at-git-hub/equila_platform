@@ -134,6 +134,9 @@
                     },
                     "information": {
                         "title": "Informationen"
+                    },
+                    "appointments": {
+                        "title": "Termine"
                     }
                 }
             },

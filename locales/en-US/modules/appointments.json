@@ -1,0 +1,79 @@
+{
+    "appointment": {
+        "personal": {
+            "title": "My Appointments",
+            "eyebrow": "Personal Area",
+            "description": "Keep track of your personal appointments and all calendars you have access to.",
+            "empty": {
+                "title": "No appointments available",
+                "description": "There are currently no appointments in your accessible calendars."
+            }
+        },
+        "stable": {
+            "title": "Stable Appointments",
+            "eyebrow": "Stable",
+            "description": "An overview of all appointments and calendars belonging to this stable.",
+            "empty": {
+                "title": "No stable appointments available",
+                "description": "There are currently no appointments available for this stable."
+            }
+        },
+        "club": {
+            "title": "Club Appointments",
+            "eyebrow": "Club",
+            "description": "An overview of all appointments and calendars belonging to this club.",
+            "empty": {
+                "title": "No club appointments available",
+                "description": "There are currently no appointments available for this club."
+            }
+        },
+        "statistics": {
+            "total": "Total appointments",
+            "upcoming": "Upcoming",
+            "past": "Past",
+            "calendars": "Calendars"
+        },
+        "overview": {
+            "title": "Appointment Overview",
+            "description": "Browse and filter the available appointments."
+        },
+        "calendars": {
+            "title": "Available Calendars",
+            "writable": "Editable",
+            "manageable": "Manageable"
+        },
+        "list": {
+        "title": "Appointments",
+            "description": "All appointments you have access to.",
+            "search": "Search appointments",
+            "noResults": {
+                "title": "No matching appointments found",
+                "description": "Adjust your search or filters.",
+                "resetFilters": "Reset filters"
+            }
+        },
+        "filters": {
+            "all": "All",
+            "upcoming": "Upcoming",
+            "past": "Past",
+            "period": "Time period"
+        },
+        "general": {
+            "notSpecified": "Not specified"
+        },
+        "visibility": {
+            "public": "Public",
+            "protected": "Protected",
+            "private": "Private"
+        },
+        "duration": {
+            "minutes": "{count} minutes",
+            "hours": "{count} hours",
+            "hoursAndMinutes": "{hours} hr {minutes} min"
+        },
+        "permissions": {
+            "write": "Editing allowed",
+            "comment": "Commenting allowed"
+        }
+    }
+}

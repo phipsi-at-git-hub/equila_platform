@@ -129,6 +129,11 @@ const clubItems = computed<NavigationItem[]>(() => {
             icon: 'mdi-information-outline',
             href: `${basePath}/information`,
         },
+        {
+            title: t('navigation.section.club.category.appointments.title'),
+            icon: 'mdi-calendar-month-outline',
+            href: `${basePath}/appointments`,
+        },
     ];
 });
 

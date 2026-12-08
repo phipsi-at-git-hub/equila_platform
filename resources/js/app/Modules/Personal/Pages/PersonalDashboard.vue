@@ -63,7 +63,7 @@ const appointments = [
 
                 <div class="sm-navigation-grid">
                     <NavigationCard
-                        href="/appointments"
+                        href="/personal/appointments"
                         icon="mdi-calendar-month-outline"
                         title="Meine Termine"
                         description="Deine persönlichen Termine und Aktivitäten."

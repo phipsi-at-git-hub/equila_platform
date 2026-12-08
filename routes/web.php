@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Appointment\ClubAppointmentController;
+use App\Http\Controllers\Appointment\PersonalAppointmentController;
+use App\Http\Controllers\Appointment\StableAppointmentController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Club\ClubDashboardController;
 use App\Http\Controllers\Club\ClubPersonAssignmentsController;
@@ -56,9 +59,12 @@ Route::middleware('auth')->group(function () {
             Route::get('/', DashboardController::class)->name('dashboard'); 
 
             // Appointments
+            /*
             Route::get('/appointments', function() {
                 return Inertia::render('Appointment/Pages/PersonalAppointments');
             })->name('appointments'); 
+            */
+            Route::get('/appointments', PersonalAppointmentController::class)->name('appointments');
             
             // Clubs
             Route::get('/clubs', function() {
@@ -66,11 +72,6 @@ Route::middleware('auth')->group(function () {
             })->name('clubs');
             
             // Horses
-            /*
-            Route::get('/horses', function() {
-                 return Inertia::render('Horse/Pages/PersonalHorses');
-            })->name('horses');
-            */
             Route::get('/horses', PersonalHorsesController::class)->name('horses');
 
             // Journal
@@ -110,7 +111,11 @@ Route::middleware('auth')->group(function () {
                 ClubPersonAssignmentsController::class,
             )->name('person.assignments');
 
+            // Dashboard
             Route::get('/{club}', ClubDashboardController::class)->name('dashboard');
+
+            // Appointments
+            Route::get('/{club}/appointments', ClubAppointmentController::class)->name('appointments');
         });
 
     // Stable
@@ -130,6 +135,9 @@ Route::middleware('auth')->group(function () {
             
             // Horses
             Route::get('/{stable}/horses', StableHorsesController::class)->name('horses');
+
+            // Appointments
+            Route::get('/{stable}/appointments', StableAppointmentController::class)->name('appointments');
         });
 
     /**
@@ -179,7 +187,3 @@ Route::fallback(function () {
     // Prod -> Redirect logged in user to the dashboard
     return redirect()->route('personal.dashboard');
 });
-
-/*
-Route::get('/', function () { return Inertia::render('Platform/Pages/Dashboard'); })->name('platform.dashboard');
-*/

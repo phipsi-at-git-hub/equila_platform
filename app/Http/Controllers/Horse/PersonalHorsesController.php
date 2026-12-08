@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Horse;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Horse\HorseResource;
-use App\Models\Horses\Horse;
+use App\Models\Horse\Horse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;

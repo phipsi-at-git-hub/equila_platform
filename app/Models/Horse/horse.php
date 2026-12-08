@@ -1,7 +1,7 @@
 <?php
 // app/Models/Horses/Horse.php
 
-namespace App\Models\Horses;
+namespace App\Models\Horse;
 
 use App\Models\Concerns\HasAuditUsers;
 use App\Models\Event\EventHorseParticipant;

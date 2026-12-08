@@ -4,7 +4,7 @@
 namespace App\Models\Event;
 
 use App\Models\Concerns\HasAuditUsers;
-use App\Models\Horses\Horse;
+use App\Models\Horse\Horse;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

@@ -1,0 +1,79 @@
+{
+    "appointment": {
+        "personal": {
+            "title": "Meine Termine",
+            "eyebrow": "Persönlicher Bereich",
+            "description": "Behalte deine persönlichen Termine und alle für dich zugänglichen Kalender im Überblick.",
+            "empty": {
+                "title": "Keine Termine vorhanden",
+                "description": "Aktuell sind keine Termine in deinen zugänglichen Kalendern vorhanden."
+            }
+        },
+        "stable": {
+            "title": "Stalltermine",
+            "eyebrow": "Stall",
+            "description": "Alle Termine und Kalender dieses Stalls im Überblick.",
+            "empty": {
+                "title": "Keine Stalltermine vorhanden",
+                "description": "Für diesen Stall sind aktuell keine Termine verfügbar."
+            }
+        },
+        "club": {
+            "title": "Vereinstermine",
+            "eyebrow": "Verein",
+            "description": "Alle Termine und Kalender dieses Vereins im Überblick.",
+            "empty": {
+                "title": "Keine Vereinstermine vorhanden",
+                "description": "Für diesen Verein sind aktuell keine Termine verfügbar."
+            }
+        },
+        "statistics": {
+            "total": "Termine gesamt",
+            "upcoming": "Bevorstehend",
+            "past": "Vergangen",
+            "calendars": "Kalender"
+        },
+        "overview": {
+            "title": "Terminübersicht",
+            "description": "Durchsuche und filtere die verfügbaren Termine."
+        },
+        "calendars": {
+            "title": "Verfügbare Kalender",
+            "writable": "Bearbeitbar",
+            "manageable": "Verwaltbar"
+        },
+        "list": {
+            "title": "Termine",
+            "description": "Alle Termine, auf die du Zugriff hast.",
+            "search": "Termine durchsuchen",
+            "noResults": {
+                "title": "Keine passenden Termine gefunden",
+                "description": "Passe deine Suche oder Filter an.",
+                "resetFilters": "Filter zurücksetzen"
+            }
+        },
+        "filters": {
+            "all": "Alle",
+            "upcoming": "Bevorstehend",
+            "past": "Vergangen",
+            "period": "Zeitraum"
+        },
+        "general": {
+            "notSpecified": "Keine Angabe"
+        },
+        "visibility": {
+            "public": "Öffentlich",
+            "protected": "Geschützt",
+            "private": "Privat"
+        },
+        "duration": {
+            "minutes": "{count} Minuten",
+            "hours": "{count} Stunden",
+            "hoursAndMinutes": "{hours} Std. {minutes} Min."
+        },
+        "permissions": {
+            "write": "Bearbeiten erlaubt",
+            "comment": "Kommentieren erlaubt"
+        }
+    }
+}
