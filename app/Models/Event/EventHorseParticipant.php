@@ -58,7 +58,4 @@ class EventHorseParticipant extends Model
             'horse_id'
         );
     }
-
-    // The horse relationship will be added once the
-    // existing Horse model and its namespace are established.
 }

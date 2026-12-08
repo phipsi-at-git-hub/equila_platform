@@ -40,7 +40,7 @@ class EventPersonParticipant extends Model
         return $this->belongsTo(
             Event::class,
             'event_id',
-            'uid'
+            'id'
         );
     }
 
