@@ -3,6 +3,8 @@ import { computed, ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 
+import AppointmentCalendar from '../Components/AppointmentsCalendar.vue';
+
 import AppLayout from '@Core/Layouts/AppLayout.vue';
 
 import {
@@ -34,6 +36,10 @@ const {
     durationLabel,
 } = useAppointments(() => props.appointments);
 
+
+/**
+ * Site Overview and list of appointments
+ */
 const pageTitle = computed(() =>
     t(`appointment.${props.context.type}.title`),
 );
@@ -176,6 +182,13 @@ function resetFilters(): void {
                 </div>
             </header>
 
+            <AppointmentCalendar
+                :context="context"
+                :calendars="calendars"
+                :appointments="appointments"
+            />
+
+            <!-- Existing overview -->
             <section class="sm-dashboard-section">
                 <div class="sm-section-heading">
                     <div>
@@ -319,6 +332,7 @@ function resetFilters(): void {
                 </v-row>
             </section>
 
+            <!-- Existing appointment list -->
             <section class="sm-dashboard-section">
                 <div class="sm-section-heading">
                     <div>
