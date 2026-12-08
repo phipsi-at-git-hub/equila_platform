@@ -1,47 +1,40 @@
 <?php
-// app/Http/Controllers/Concerns/ResolvesRoleAssignments.php
+// app/Services/Identity/RoleAssignmentService.php
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Concerns;
+namespace App\Services\Identity;
 
 use App\Models\Identity\User;
 use App\Models\People\Person;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
-/**
- * ResolvesRoleAssignments
- */
-trait ResolvesRoleAssignments
+final class RoleAssignmentService
 {
     /**
-     * entityIdsForUser
-     * 
      * Returns all entity IDs to which a user is assigned, either directly
      * or via their linked person.
      *
-     * @param User $user
-     * @param string $column
-     * @return Collection
+     * @return Collection<int, string>
      */
-    protected function entityIdsForUser(
+    public function entityIdsForUser(
         User $user,
         string $column,
     ): Collection {
         $this->validateAssignmentColumn($column);
 
-        $userEntityIds = DB::table('user_roles')
-            ->where('user_id', $user->id)
-            ->whereNotNull($column)
-            ->pluck($column);
+        $userEntityIds = $user->roles()
+            ->whereNotNull("user_roles.{$column}")
+            ->pluck("user_roles.{$column}");
 
         $personEntityIds = collect();
 
         if ($user->person_id !== null) {
+            $person = $user->person()->firstOrFail();
+
             $personEntityIds = $this->entityIdsForPerson(
-                Person::query()->findOrFail($user->person_id),
+                $person,
                 $column,
             );
         }
@@ -53,41 +46,29 @@ trait ResolvesRoleAssignments
     }
 
     /**
-     * entityIdsForPerson
-     * 
      * Returns all entity IDs to which a person is assigned.
      *
-     * @param Person $person
-     * @param string $column
-     * @return Collection
+     * @return Collection<int, string>
      */
-    protected function entityIdsForPerson(
+    public function entityIdsForPerson(
         Person $person,
         string $column,
     ): Collection {
         $this->validateAssignmentColumn($column);
 
-        return DB::table('person_roles')
-            ->where('person_id', $person->id)
-            ->whereNotNull($column)
-            ->pluck($column)
+        return $person->roles()
+            ->whereNotNull("person_roles.{$column}")
+            ->pluck("person_roles.{$column}")
             ->unique()
             ->values();
     }
 
     /**
-     * userCanAccessEntity
-     * 
-     * Checks whether a user has access to specific entity.
-     * SuperAdmins have global access and do not
-     * require an explicit entity assignment. 
-     *
-     * @param User $user
-     * @param string $column
-     * @param string $entityId
-     * @return bool
+     * Checks whether a user has access to a specific entity.
+     * SuperAdmins have global access and do not require an explicit
+     * entity assignment.
      */
-    protected function userCanAccessEntity(
+    public function userCanAccessEntity(
         User $user,
         string $column,
         string $entityId,
@@ -98,9 +79,8 @@ trait ResolvesRoleAssignments
             return true;
         }
 
-        $hasUserAssignment = DB::table('user_roles')
-            ->where('user_id', $user->id)
-            ->where($column, $entityId)
+        $hasUserAssignment = $user->roles()
+            ->where("user_roles.{$column}", $entityId)
             ->exists();
 
         if ($hasUserAssignment) {
@@ -111,21 +91,17 @@ trait ResolvesRoleAssignments
             return false;
         }
 
-        return DB::table('person_roles')
-            ->where('person_id', $user->person_id)
-            ->where($column, $entityId)
+        return $user->person()
+            ->firstOrFail()
+            ->roles()
+            ->where("person_roles.{$column}", $entityId)
             ->exists();
     }
 
     /**
-     * validateAssignmentColumn
-     * 
      * Allows only the two entity mapping columns.
-     *
-     * @param string $column
-     * @return void
      */
-    protected function validateAssignmentColumn(string $column): void
+    public function validateAssignmentColumn(string $column): void
     {
         if (! in_array($column, ['club_id', 'stable_id'], true)) {
             throw new InvalidArgumentException(

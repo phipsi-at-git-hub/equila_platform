@@ -1,14 +1,14 @@
 <?php
-// app/Html/Controllers/Stable/StableSelectorController.php
+// app/Http/Controllers/Stable/StableSelectorController.php
 
 declare(strict_types=1);
 
 namespace App\Http\Controllers\Stable;
 
-use App\Http\Controllers\Concerns\ResolvesRoleAssignments;
 use App\Http\Controllers\Controller;
 use App\Models\Identity\User;
 use App\Models\Stable\Stable;
+use App\Services\Identity\RoleAssignmentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -17,7 +17,16 @@ use Illuminate\Http\Request;
  */
 class StableSelectorController extends Controller
 {
-    use ResolvesRoleAssignments;
+    /**
+     * __construct
+     *
+     * @param RoleAssignmentService $roleAssignments
+     * @return void
+     */
+    public function __construct(
+        private readonly RoleAssignmentService $roleAssignments,
+    ) {
+    }
 
     /**
      * __invoke
@@ -30,7 +39,7 @@ class StableSelectorController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $stableIds = $this->entityIdsForUser(
+        $stableIds = $this->roleAssignments->entityIdsForUser(
             $user,
             'stable_id',
         );

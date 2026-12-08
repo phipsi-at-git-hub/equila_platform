@@ -1,15 +1,15 @@
 <?php
-// app/Http/Controllers/Club/ClubPersonAssignmentsController.php
+// app/ttp/Controllers/Club/ClubPersonAssignmentController.php
 
 declare(strict_types=1);
 
 namespace App\Http\Controllers\Club;
 
-use App\Http\Controllers\Concerns\ResolvesRoleAssignments;
 use App\Http\Controllers\Controller;
 use App\Models\Club\Club;
 use App\Models\Identity\User;
 use App\Models\People\Person;
+use App\Services\Identity\RoleAssignmentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -18,7 +18,16 @@ use Illuminate\Http\Request;
  */
 class ClubPersonAssignmentsController extends Controller
 {
-    use ResolvesRoleAssignments;
+    /**
+     * __construct
+     *
+     * @param RoleAssignmentService $roleAssignments
+     * @return void
+     */
+    public function __construct(
+        private readonly RoleAssignmentService $roleAssignments,
+    ) {
+    }
 
     /**
      * __invoke
@@ -39,7 +48,7 @@ class ClubPersonAssignmentsController extends Controller
             403,
         );
 
-        $clubIds = $this->entityIdsForPerson(
+        $clubIds = $this->roleAssignments->entityIdsForPerson(
             $person,
             'club_id',
         );

@@ -1,14 +1,14 @@
 <?php
-// app/Http/Controllers/Stable/StableDashboard.php
+// app/Http/Controllers/Stable/StableDashboardController.php
 
 declare(strict_types=1);
 
 namespace App\Http\Controllers\Stable;
 
-use App\Http\Controllers\Concerns\ResolvesRoleAssignments;
 use App\Http\Controllers\Controller;
 use App\Models\Identity\User;
 use App\Models\Stable\Stable;
+use App\Services\Identity\RoleAssignmentService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -18,7 +18,16 @@ use Inertia\Response;
  */
 class StableDashboardController extends Controller
 {
-    use ResolvesRoleAssignments;
+    /**
+     * __construct
+     *
+     * @param RoleAssignmentService $roleAssignments
+     * @return void
+     */
+    public function __construct(
+        private readonly RoleAssignmentService $roleAssignments,
+    ) {
+    }
 
     /**
      * __invoke
@@ -35,7 +44,7 @@ class StableDashboardController extends Controller
         $user = $request->user();
 
         abort_unless(
-            $this->userCanAccessEntity(
+            $this->roleAssignments->userCanAccessEntity(
                 $user,
                 'stable_id',
                 $stable->id,

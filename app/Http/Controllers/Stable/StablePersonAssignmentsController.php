@@ -1,15 +1,15 @@
 <?php
-// app/Http/Controllers/Stable/StablePersonAssignmentsController.php
+// app/Http/Controllers/Stable/StablePersonAssignmentController.php
 
 declare(strict_types=1);
 
 namespace App\Http\Controllers\Stable;
 
-use App\Http\Controllers\Concerns\ResolvesRoleAssignments;
 use App\Http\Controllers\Controller;
 use App\Models\Identity\User;
 use App\Models\People\Person;
 use App\Models\Stable\Stable;
+use App\Services\Identity\RoleAssignmentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -18,7 +18,16 @@ use Illuminate\Http\Request;
  */
 class StablePersonAssignmentsController extends Controller
 {
-    use ResolvesRoleAssignments;
+    /**
+     * __construct
+     *
+     * @param RoleAssignmentService $roleAssignments
+     * @return void
+     */
+    public function __construct(
+        private readonly RoleAssignmentService $roleAssignments,
+    ) {
+    }
 
     /**
      * __invoke
@@ -39,7 +48,7 @@ class StablePersonAssignmentsController extends Controller
             403,
         );
 
-        $stableIds = $this->entityIdsForPerson(
+        $stableIds = $this->roleAssignments->entityIdsForPerson(
             $person,
             'stable_id',
         );

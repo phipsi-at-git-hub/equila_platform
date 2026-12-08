@@ -5,10 +5,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Club;
 
-use App\Http\Controllers\Concerns\ResolvesRoleAssignments;
 use App\Http\Controllers\Controller;
 use App\Models\Club\Club;
 use App\Models\Identity\User;
+use App\Services\Identity\RoleAssignmentService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -18,7 +18,16 @@ use Inertia\Response;
  */
 class ClubDashboardController extends Controller
 {
-    use ResolvesRoleAssignments;
+    /**
+     * __construct
+     *
+     * @param RoleAssignmentService $roleAssignments
+     * @return void
+     */
+    public function __construct(
+        private readonly RoleAssignmentService $roleAssignments,
+    ) {
+    }
 
     /**
      * __invoke
@@ -35,7 +44,7 @@ class ClubDashboardController extends Controller
         $user = $request->user();
 
         abort_unless(
-            $this->userCanAccessEntity(
+            $this->roleAssignments->userCanAccessEntity(
                 $user,
                 'club_id',
                 $club->id,
