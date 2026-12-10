@@ -65,6 +65,8 @@
 }
 
 .appointment-calendar .calendar-day--today {
+    border-color: rgba(var(--sm-theme-primary-rgb), 0.35);
+    color: var(--sm-theme-primary);
     font-weight: 700;
 }
 

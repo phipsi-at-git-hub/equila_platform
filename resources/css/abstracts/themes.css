@@ -30,6 +30,8 @@
     --sm-theme-on-primary-rgb: 255, 255, 255;
     --sm-theme-on-secondary-rgb: 255, 255, 255;
     --sm-theme-on-accent-rgb: 255, 255, 255;
+    --sm-theme-on-error-rgb: 255, 255, 255;
+    --sm-theme-on-info-rgb: 255, 255, 255;
 
     --sm-theme-shadow: 0 8px 24px rgba(39, 58, 43, 0.07);
     --sm-theme-shadow-hover: 0 14px 34px rgba(39, 58, 43, 0.15);
@@ -62,6 +64,8 @@
     --sm-theme-on-primary-rgb: 23, 30, 25;
     --sm-theme-on-secondary-rgb: 23, 30, 25;
     --sm-theme-on-accent-rgb: 23, 30, 25;
+    --sm-theme-on-error-rgb: 255, 255, 255;
+    --sm-theme-on-info-rgb: 255, 255, 255;
 
     --sm-theme-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
     --sm-theme-shadow-hover: 0 14px 34px rgba(0, 0, 0, 0.34);
@@ -101,6 +105,8 @@
     --sm-theme-on-primary-rgb: 255, 255, 255;
     --sm-theme-on-secondary-rgb: 255, 255, 255;
     --sm-theme-on-accent-rgb: 255, 255, 255;
+    --sm-theme-on-error-rgb: 255, 255, 255;
+    --sm-theme-on-info-rgb: 255, 255, 255;
 
     --sm-theme-shadow: 0 8px 24px rgba(34, 55, 110, 0.07);
     --sm-theme-shadow-hover: 0 14px 34px rgba(34, 55, 110, 0.16);
@@ -133,6 +139,8 @@
     --sm-theme-on-primary-rgb: 21, 25, 39;
     --sm-theme-on-secondary-rgb: 21, 25, 39;
     --sm-theme-on-accent-rgb: 21, 25, 39;
+    --sm-theme-on-error-rgb: 255, 255, 255;
+    --sm-theme-on-info-rgb: 255, 255, 255;
 
     --sm-theme-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
     --sm-theme-shadow-hover: 0 14px 34px rgba(0, 0, 0, 0.38);
@@ -172,6 +180,8 @@
     --sm-theme-on-primary-rgb: 255, 255, 255;
     --sm-theme-on-secondary-rgb: 255, 255, 255;
     --sm-theme-on-accent-rgb: 52, 35, 56;
+    --sm-theme-on-error-rgb: 255, 255, 255;
+    --sm-theme-on-info-rgb: 255, 255, 255;
 
     --sm-theme-shadow: 0 8px 24px rgba(137, 63, 112, 0.08);
     --sm-theme-shadow-hover: 0 14px 34px rgba(137, 63, 112, 0.18);
@@ -204,6 +214,8 @@
     --sm-theme-on-primary-rgb: 29, 23, 36;
     --sm-theme-on-secondary-rgb: 29, 23, 36;
     --sm-theme-on-accent-rgb: 29, 23, 36;
+    --sm-theme-on-error-rgb: 255, 255, 255;
+    --sm-theme-on-info-rgb: 255, 255, 255;
 
     --sm-theme-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
     --sm-theme-shadow-hover: 0 14px 34px rgba(0, 0, 0, 0.4);

@@ -30,6 +30,7 @@ const {
     previousMonth,
     nextMonth,
     nextYear,
+    goToToday,
     selectCalendarDate,
     toggleCalendar,
     selectAllCalendars,
@@ -58,16 +59,30 @@ const {
         <div class="appointments-layout">
             <v-card variant="outlined">
                 <v-card-text>
+                    
                     <div class="d-flex align-center justify-space-between mb-4">
                         <div class="text-h6 font-weight-medium">
                             {{ displayedMonthLabel }}
                         </div>
 
-                        <div class="d-flex ga-1">
+                        <div class="d-flex align-center ga-1">
+                            <v-btn
+                                variant="text"
+                                color="primary"
+                                size="small"
+                                height="36"
+                                prepend-icon="mdi-calendar-today"
+                                @click="goToToday"
+                            >
+                                {{ t('appointment.calendar.today') }}
+                            </v-btn>
+
                             <v-btn
                                 icon="mdi-chevron-double-left"
                                 variant="text"
+                                color="primary"
                                 size="small"
+                                height="36"
                                 :aria-label="t('appointment.calendar.previousYear')"
                                 @click="previousYear"
                             />
@@ -75,7 +90,9 @@ const {
                             <v-btn
                                 icon="mdi-chevron-left"
                                 variant="text"
+                                color="primary"
                                 size="small"
+                                height="36"
                                 :aria-label="t('appointment.calendar.previousMonth')"
                                 @click="previousMonth"
                             />
@@ -83,7 +100,9 @@ const {
                             <v-btn
                                 icon="mdi-chevron-right"
                                 variant="text"
+                                color="primary"
                                 size="small"
+                                height="36"
                                 :aria-label="t('appointment.calendar.nextMonth')"
                                 @click="nextMonth"
                             />
@@ -91,7 +110,9 @@ const {
                             <v-btn
                                 icon="mdi-chevron-double-right"
                                 variant="text"
+                                color="primary"
                                 size="small"
+                                height="36"
                                 :aria-label="t('appointment.calendar.nextYear')"
                                 @click="nextYear"
                             />

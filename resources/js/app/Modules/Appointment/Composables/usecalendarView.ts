@@ -146,6 +146,17 @@ export function useCalendarView(
         return appointmentDates.value.has(date);
     }
 
+    function goToToday(): void {
+        const currentDate = new Date(); 
+
+        selectedDate.value = dateKey(currentDate); 
+        displayedMonth.value = new Date(
+            currentDate.getFullYear(),
+            currentDate.getMonth(),
+            1,
+        ); 
+    }
+
     function previousYear(): void {
         displayedMonth.value = new Date(
             displayedMonth.value.getFullYear() - 1,
@@ -254,6 +265,7 @@ export function useCalendarView(
         previousMonth,
         nextMonth,
         nextYear,
+        goToToday,
         selectCalendarDate,
         toggleCalendar,
         selectAllCalendars,
