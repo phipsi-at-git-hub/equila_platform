@@ -18,6 +18,7 @@
 @import './components/login.css';
 @import './components/navigation-card.css';
 @import './components/status.css';
+@import './components/appointment-calendar.css';
 
 @import './vuetify/overrides.css';
 @import './vuetify/buttons.css';

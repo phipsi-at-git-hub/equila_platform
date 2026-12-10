@@ -1,3 +1,4 @@
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -145,6 +146,14 @@ export function useCalendarView(
         return appointmentDates.value.has(date);
     }
 
+    function previousYear(): void {
+        displayedMonth.value = new Date(
+            displayedMonth.value.getFullYear() - 1,
+            displayedMonth.value.getMonth(),
+            1,
+        );
+    }
+
     function previousMonth(): void {
         displayedMonth.value = new Date(
             displayedMonth.value.getFullYear(),
@@ -157,6 +166,14 @@ export function useCalendarView(
         displayedMonth.value = new Date(
             displayedMonth.value.getFullYear(),
             displayedMonth.value.getMonth() + 1,
+            1,
+        );
+    }
+
+    function nextYear(): void {
+        displayedMonth.value = new Date(
+            displayedMonth.value.getFullYear() + 1,
+            displayedMonth.value.getMonth(),
             1,
         );
     }
@@ -233,8 +250,10 @@ export function useCalendarView(
         calendarDays,
         selectedDayAppointments,
         hasAppointment,
+        previousYear,
         previousMonth,
         nextMonth,
+        nextYear,
         selectCalendarDate,
         toggleCalendar,
         selectAllCalendars,

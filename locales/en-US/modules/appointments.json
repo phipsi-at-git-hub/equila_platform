@@ -42,6 +42,8 @@
             "description": "View your appointments in the monthly calendar.",
             "previousMonth": "Previous month",
             "nextMonth": "Next month",
+            "previousYear": "Previous year", 
+            "nextYear": "Next year",
             "hasAppointments": "Appointments available",
             "today": "Today",
             "selectedDay": "Selected day",

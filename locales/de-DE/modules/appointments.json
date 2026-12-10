@@ -42,6 +42,8 @@
             "description": "Behalte deine Termine in der Monatsübersicht im Blick.",
             "previousMonth": "Vorheriger Monat",
             "nextMonth": "Nächster Monat",
+            "previousYear": "Vorheriges Jahr", 
+            "nextYear": "Nächstes Jahr",
             "hasAppointments": "Termine vorhanden",
             "today": "Heute",
             "selectedDay": "Ausgewählter Tag",

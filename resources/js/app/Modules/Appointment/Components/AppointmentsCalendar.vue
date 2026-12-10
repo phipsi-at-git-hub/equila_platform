@@ -1,3 +1,4 @@
+
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 
@@ -25,8 +26,10 @@ const {
     calendarDays,
     selectedDayAppointments,
     hasAppointment,
+    previousYear,
     previousMonth,
     nextMonth,
+    nextYear,
     selectCalendarDate,
     toggleCalendar,
     selectAllCalendars,
@@ -42,7 +45,7 @@ const {
 </script>
 
 <template>
-    <section class="sm-dashboard-section">
+    <section class="sm-dashboard-section appointment-calendar">
         <div class="sm-section-heading">
             <div>
                 <h2>{{ t('appointment.calendar.title') }}</h2>
@@ -62,6 +65,14 @@ const {
 
                         <div class="d-flex ga-1">
                             <v-btn
+                                icon="mdi-chevron-double-left"
+                                variant="text"
+                                size="small"
+                                :aria-label="t('appointment.calendar.previousYear')"
+                                @click="previousYear"
+                            />
+
+                            <v-btn
                                 icon="mdi-chevron-left"
                                 variant="text"
                                 size="small"
@@ -75,6 +86,14 @@ const {
                                 size="small"
                                 :aria-label="t('appointment.calendar.nextMonth')"
                                 @click="nextMonth"
+                            />
+
+                            <v-btn
+                                icon="mdi-chevron-double-right"
+                                variant="text"
+                                size="small"
+                                :aria-label="t('appointment.calendar.nextYear')"
+                                @click="nextYear"
                             />
                         </div>
                     </div>
@@ -269,93 +288,3 @@ const {
         </v-card>
     </section>
 </template>
-
-<style scoped>
-.appointments-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
-    gap: 1rem;
-    align-items: stretch;
-}
-
-.calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 0.35rem;
-}
-
-.calendar-weekday {
-    text-align: center;
-    color: rgba(var(--v-theme-on-surface), 0.6);
-    font-size: 0.8rem;
-    font-weight: 600;
-    padding: 0.4rem 0;
-}
-
-.calendar-day {
-    min-height: 48px;
-    border-radius: 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    background: rgba(var(--v-theme-on-surface), 0.035);
-    cursor: pointer;
-    border: 1px solid transparent;
-    color: inherit;
-    font: inherit;
-}
-
-.calendar-day:hover {
-    background: rgba(var(--v-theme-primary), 0.1);
-}
-
-.calendar-day--outside {
-    opacity: 0.35;
-}
-
-.calendar-day--selected {
-    background: rgba(var(--v-theme-primary), 0.16);
-    border-color: rgb(var(--v-theme-primary));
-}
-
-.calendar-day--today {
-    font-weight: 700;
-}
-
-.calendar-day__dot {
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: rgb(var(--v-theme-primary));
-}
-
-.calendar-legend {
-    display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-    color: rgba(var(--v-theme-on-surface), 0.65);
-    font-size: 0.8rem;
-}
-
-.calendar-legend span {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-}
-
-.calendar-day__sample-today {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    border: 1px solid rgb(var(--v-theme-primary));
-}
-
-@media (max-width: 900px) {
-    .appointments-layout {
-        grid-template-columns: 1fr;
-    }
-}
-</style>
