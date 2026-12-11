@@ -45,9 +45,9 @@ class EventHorseParticipant extends Model
     }
 
     /**
-     * person
+     * horse
      *
-     * Person participating in this event.
+     * Horse participating in this event.
      *
      * @return BelongsTo
      */

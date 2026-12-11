@@ -1,5 +1,6 @@
 <?php
-// app/Models/Event/Event.php
+
+declare(strict_types=1);
 
 namespace App\Models\Event;
 
@@ -7,7 +8,7 @@ use App\Models\Calendar\Calendar;
 use App\Models\Calendar\CalendarEventReference;
 use App\Models\Concerns\HasAuditUsers;
 use App\Models\Event\EventPermission;
-use App\Models\People\Person;
+use App\Models\Identity\User;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,7 +33,7 @@ class Event extends Model
         'start_at',
         'end_at',
         'location',
-        'author_person_id',
+        'author_user_id',
         'source_calendar_id',
         'visibility',
         'comments_enabled',
@@ -50,6 +51,8 @@ class Event extends Model
 
     /**
      * casts
+     * 
+     * Get the model attribute casts.
      *
      * @return array
      */
@@ -64,25 +67,22 @@ class Event extends Model
 
     /**
      * author
-     *
-     * Person who authored this event.
+     * 
+     * Get the user who authored this event.
      *
      * @return BelongsTo
      */
     public function author(): BelongsTo
     {
         return $this->belongsTo(
-            Person::class,
-            'author_person_id'
+            User::class,
+            'author_user_id',
+            'id'
         );
     }
 
     /**
-     * sourceCalendar
-     *
-     * Calendar in which this event was originally created.
-     *
-     * @return BelongsTo
+     * Get the calendar in which this event was originally created.
      */
     public function sourceCalendar(): BelongsTo
     {
@@ -95,8 +95,8 @@ class Event extends Model
 
     /**
      * permissions
-     *
-     * Permissions assigned to this event.
+     * 
+     * Get the permissions assigned to this event.
      *
      * @return HasMany
      */
@@ -111,8 +111,8 @@ class Event extends Model
 
     /**
      * ownerPermission
-     *
-     * Owner permission assigned to this event.
+     * 
+     * Get the owner permission assigned to this event.
      *
      * @return HasOne
      */
@@ -127,8 +127,8 @@ class Event extends Model
 
     /**
      * calendarReferences
-     *
-     * Calendar references pointing to this event.
+     * 
+     * Get the calendar references pointing to this event.
      *
      * @return HasMany
      */
@@ -140,11 +140,11 @@ class Event extends Model
             'id'
         );
     }
-
+    
     /**
      * personParticipants
-     *
-     * Persons participating in this event.
+     * 
+     * Get the persons participating in this event.
      *
      * @return HasMany
      */
@@ -156,11 +156,11 @@ class Event extends Model
             'id'
         );
     }
-
+    
     /**
      * horseParticipants
-     *
-     * Horses participating in this event.
+     * 
+     * Get the horses participating in this event.
      *
      * @return HasMany
      */
@@ -172,11 +172,11 @@ class Event extends Model
             'id'
         );
     }
-
+    
     /**
      * comments
-     *
-     * Comments associated with this event.
+     * 
+     * Get the comments associated with this event.
      *
      * @return HasMany
      */

@@ -1,10 +1,11 @@
 <?php
-// app/Models/Event/EventComment.php
+
+declare(strict_types=1);
 
 namespace App\Models\Event;
 
 use App\Models\Concerns\HasAuditUsers;
-use App\Models\People\Person;
+use App\Models\Identity\User;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,13 +26,15 @@ class EventComment extends Model
 
     protected $fillable = [
         'event_id',
-        'author_person_id',
+        'author_user_id',
         'content',
         'deleted_by',
     ];
-
+    
     /**
      * casts
+     * 
+     * Get the model attribute casts.
      *
      * @return array
      */
@@ -41,11 +44,11 @@ class EventComment extends Model
             'deleted_at' => 'immutable_datetime',
         ];
     }
-
+    
     /**
      * event
-     *
-     * Event associated with this comment.
+     * 
+     * Get the event associated with this comment.
      *
      * @return BelongsTo
      */
@@ -57,19 +60,20 @@ class EventComment extends Model
             'id'
         );
     }
-
+    
     /**
      * author
-     *
-     * Person who authored this comment.
+     * 
+     * Get the user who authored this comment.
      *
      * @return BelongsTo
      */
     public function author(): BelongsTo
     {
         return $this->belongsTo(
-            Person::class,
-            'author_person_id'
+            User::class,
+            'author_user_id',
+            'id'
         );
     }
 }
