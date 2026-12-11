@@ -8,7 +8,6 @@ use App\Models\Community\CommunityEntity;
 use App\Models\Community\CommunityGroup;
 use App\Models\Community\CommunityMember;
 use App\Models\Community\CommunityPost;
-use App\Models\Identity\User;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

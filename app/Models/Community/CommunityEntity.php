@@ -6,7 +6,6 @@ namespace App\Models\Community;
 
 use App\Models\Club\Club;
 use App\Models\Community\Community;
-use App\Models\Identity\User;
 use App\Models\Stable\Stable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
