@@ -27,7 +27,10 @@
                 "your_sections": "Your Sections", 
                 "directly_to_sections": "Directly to the most important sections.", 
                 "in_sight": "Complete overview ", 
-                "not_specified": "Not specified"
+                "not_specified": "Not specified",
+                "male": "male", 
+                "female": "female", 
+                "non-binary": "non-binary"
             },
             "settings": {
                 "choose_theme": "Choose theme",

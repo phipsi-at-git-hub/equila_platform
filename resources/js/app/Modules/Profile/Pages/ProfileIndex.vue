@@ -145,7 +145,7 @@ const {
 
                             <v-list-item
                                 title="Geschlecht"
-                                :subtitle="person.gender || t('application.general.label.not_specified')"
+                                :subtitle="t('application.general.label.' + person.gender) || t('application.general.label.not_specified')"
                                 prepend-icon="mdi-account-outline"
                             />
                         </v-list>

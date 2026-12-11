@@ -27,7 +27,10 @@
                 "your_sections": "Deine Bereiche", 
                 "directly_to_sections": "Direkteinstieg zu den wichtigsen Bereichen.", 
                 "in_sight": "Alles im Blick",
-                "not_specified": "Nicht angegeben"
+                "not_specified": "Nicht angegeben", 
+                "male": "männlich", 
+                "female": "weiblich", 
+                "non-binary": "divers"
             },
             "settings": {
                 "choose_theme": "Theme auswählen",
