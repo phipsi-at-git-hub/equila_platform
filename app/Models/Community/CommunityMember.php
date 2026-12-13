@@ -1,11 +1,12 @@
 <?php
+// app/Models/Community/CommunityMember.php
 
 declare(strict_types=1);
 
 namespace App\Models\Community;
 
-use App\Models\Community\Community;
 use App\Models\Identity\User;
+use App\Models\People\Person;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,6 +28,7 @@ class CommunityMember extends Model
     protected $fillable = [
         'community_id',
         'user_id',
+        'person_id',
         'status',
         'joined_at',
         'created_by',
@@ -65,5 +67,15 @@ class CommunityMember extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * person
+     *
+     * @return BelongsTo
+     */
+    public function person(): BelongsTo
+    {
+        return $this->belongsTo(Person::class, 'person_id');
     }
 }

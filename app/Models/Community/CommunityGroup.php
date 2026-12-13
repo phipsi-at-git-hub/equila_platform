@@ -1,14 +1,10 @@
 <?php
+// app/Models/Community/CommunityGroup.php
 
 declare(strict_types=1);
 
 namespace App\Models\Community;
 
-use App\Models\Community\Community;
-use App\Models\Community\CommunityGroupMember;
-use App\Models\Community\CommunityPost;
-use App\Models\Identity\User;
-use App\Models\Stable\Stable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,7 +28,6 @@ class CommunityGroup extends Model
 
     protected $fillable = [
         'community_id',
-        'scope_stable_id',
         'name',
         'slug',
         'description',
@@ -63,16 +58,6 @@ class CommunityGroup extends Model
     public function community(): BelongsTo
     {
         return $this->belongsTo(Community::class, 'community_id');
-    }
-
-    /**
-     * scopeStable
-     *
-     * @return BelongsTo
-     */
-    public function scopeStable(): BelongsTo
-    {
-        return $this->belongsTo(Stable::class, 'scope_stable_id');
     }
 
     /**

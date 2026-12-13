@@ -9,14 +9,12 @@ use App\Models\EntityStructures\PersonRole;
 use App\Models\EntityStructures\Role;
 use App\Models\EntityStructures\UserRole;
 use App\Models\Identity\User;
-use App\Models\Club\Club;
-use App\Models\Club\ClubAddress;
-use App\Models\Club\ClubEmail;
-use App\Models\Club\ClubPhoneNumber;
-use App\Models\Stable\Stable;
-use App\Models\Stable\StableAddress;
-use App\Models\Stable\StableEmail;
-use App\Models\Stable\StablePhoneNumber;
+use App\Models\Community\Community;
+use App\Models\Community\CommunityGroup;
+use App\Models\Community\CommunityGroupMember;
+use App\Models\Community\CommunityMember;
+use App\Models\Community\CommunityPost;
+use App\Models\Community\CommunityPostComment;
 use App\Models\People\Person;
 use App\Models\People\PersonAddress;
 use App\Models\People\PersonEmail;
@@ -57,15 +55,12 @@ class AppServiceProvider extends ServiceProvider
             UserRole::class, 
             PersonRole::class,
 
-            Club::class, 
-            ClubAddress::class, 
-            ClubEmail::class, 
-            ClubPhoneNumber::class, 
-
-            Stable::class,
-            StableAddress::class, 
-            StableEmail::class, 
-            StablePhoneNumber::class,
+            Community::class, 
+            CommunityMember::class, 
+            CommunityGroup::class, 
+            CommunityGroupMember::class, 
+            CommunityPost::class, 
+            CommunityPostComment::class, 
         ]; 
 
         $modelsWithUpdatedBy = [

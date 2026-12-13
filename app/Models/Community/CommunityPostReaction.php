@@ -1,10 +1,10 @@
 <?php
+// app/Models/Community/CommunityPostReaction.php
 
 declare(strict_types=1);
 
 namespace App\Models\Community;
 
-use App\Models\Community\CommunityPost;
 use App\Models\Identity\User;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
