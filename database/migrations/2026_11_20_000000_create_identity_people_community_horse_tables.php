@@ -332,26 +332,6 @@ return new class extends Migration
 
         /*
         |--------------------------------------------------------------------------
-        | User Login Email Constraint
-        |--------------------------------------------------------------------------
-        |
-        | A user's login email must also belong to their linked person.
-        |
-        | If person_id is NULL, the composite FK is skipped.
-        | When a person is deleted, only person_id is set to NULL.
-        |
-        */
-
-        DB::statement("
-            ALTER TABLE users
-            ADD CONSTRAINT users_person_login_email_foreign
-            FOREIGN KEY (person_id, login_email_id)
-            REFERENCES person_emails (person_id, email_id)
-            ON DELETE SET NULL (person_id)
-        ");
-
-        /*
-        |--------------------------------------------------------------------------
         | User Statistics
         |--------------------------------------------------------------------------
         */
@@ -380,174 +360,139 @@ return new class extends Migration
 
         /*
         |--------------------------------------------------------------------------
-        | Clubs
+        | Communities and Specialized Community Types
         |--------------------------------------------------------------------------
-        */
-
-        Schema::create('clubs', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-
-            $table->string('name', 150);
-
-            $table->timestampTz('created_at')->useCurrent();
-            $table->uuid('created_by')->nullable();
-
-            $table->timestampTz('updated_at')->useCurrent();
-            $table->uuid('updated_by')->nullable();
-        });
-
-        /*
-        |--------------------------------------------------------------------------
-        | Stables
-        |--------------------------------------------------------------------------
-        |
-        | A stable may belong to a club.
-        | Independent stables are supported through nullable club_id.
-        |
-        */
-
-        Schema::create('stables', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-
-            $table->foreignUuid('club_id')
-                ->nullable()
-                ->constrained('clubs')
-                ->restrictOnDelete();
-
-            $table->string('name', 150);
-
-            $table->timestampTz('created_at')->useCurrent();
-            $table->uuid('created_by')->nullable();
-
-            $table->timestampTz('updated_at')->useCurrent();
-            $table->uuid('updated_by')->nullable();
-
-            $table->index('club_id');
-        });
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Communities
-        |--------------------------------------------------------------------------
-        |
-        | Communities may exist independently or be associated with clubs and
-        | stables through community_entities.
-        |
         */
 
         Schema::create('communities', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->string('type', 20)->default('community');
             $table->string('name', 150);
             $table->string('slug', 180)->unique();
             $table->text('description')->nullable();
             $table->string('visibility', 20)->default('protected');
             $table->string('status', 20)->default('active');
             $table->uuid('merged_into_id')->nullable();
-
             $table->timestampTz('created_at')->useCurrent();
             $table->uuid('created_by')->nullable();
             $table->timestampTz('updated_at')->useCurrent();
             $table->uuid('updated_by')->nullable();
-
             $table->index(['status', 'visibility'], 'communities_status_visibility_index');
         });
 
-        DB::statement("
-            ALTER TABLE communities
-            ADD CONSTRAINT communities_merged_into_id_foreign
-            FOREIGN KEY (merged_into_id)
-            REFERENCES communities (id)
-            ON DELETE SET NULL
-        ");
+        DB::statement("ALTER TABLE communities ADD CONSTRAINT communities_type_check CHECK (type IN ('community', 'club', 'stable'))");
+        DB::statement("ALTER TABLE communities ADD CONSTRAINT communities_visibility_check CHECK (visibility IN ('private', 'protected', 'public'))");
+        DB::statement("ALTER TABLE communities ADD CONSTRAINT communities_status_check CHECK (status IN ('active', 'merged', 'archived'))");
+        DB::statement("ALTER TABLE communities ADD CONSTRAINT communities_merge_state_check CHECK ((status = 'merged' AND merged_into_id IS NOT NULL) OR (status <> 'merged' AND merged_into_id IS NULL))");
+        DB::statement("ALTER TABLE communities ADD CONSTRAINT communities_merged_into_id_foreign FOREIGN KEY (merged_into_id) REFERENCES communities(id) ON DELETE SET NULL");
 
-        DB::statement("
-            ALTER TABLE communities
-            ADD CONSTRAINT communities_visibility_check
-            CHECK (visibility IN ('private', 'protected', 'public'))
-        ");
-
-        DB::statement("
-            ALTER TABLE communities
-            ADD CONSTRAINT communities_status_check
-            CHECK (status IN ('active', 'merged', 'archived'))
-        ");
-
-        DB::statement("
-            ALTER TABLE communities
-            ADD CONSTRAINT communities_merge_state_check
-            CHECK (
-                (status = 'merged' AND merged_into_id IS NOT NULL)
-                OR
-                (status <> 'merged' AND merged_into_id IS NULL)
-            )
-        ");
-
-        Schema::create('community_entities', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->foreignUuid('community_id')
-                ->constrained('communities')
-                ->cascadeOnDelete();
-            $table->string('entity_type', 20);
-            $table->uuid('entity_id');
-            $table->string('relationship', 20)->default('primary');
-            $table->timestampTz('created_at')->useCurrent();
-            $table->uuid('created_by')->nullable();
-
-            $table->unique(['entity_type', 'entity_id'], 'community_entities_entity_unique');
-            $table->unique(
-                ['community_id', 'entity_type', 'entity_id'],
-                'community_entities_link_unique'
-            );
-            $table->index('community_id', 'community_entities_community_index');
+        Schema::create('stables', function (Blueprint $table) {
+            $table->foreignUuid('community_id')->primary()->constrained('communities')->cascadeOnDelete();
+            $table->foreignUuid('club_community_id')->nullable()->constrained('communities')->nullOnDelete();
+            $table->index('club_community_id', 'stables_club_community_index');
         });
 
-        DB::statement("
-            ALTER TABLE community_entities
-            ADD CONSTRAINT community_entities_type_check
-            CHECK (entity_type IN ('club', 'stable'))
-        ");
+        DB::unprepared("
+            CREATE OR REPLACE FUNCTION validate_community_subtype() RETURNS TRIGGER AS $$
+            DECLARE
+                community_type VARCHAR(20);
+                club_type VARCHAR(20);
+            BEGIN
+                SELECT type INTO community_type
+                FROM communities
+                WHERE id = NEW.community_id;
 
-        DB::statement("
-            ALTER TABLE community_entities
-            ADD CONSTRAINT community_entities_relationship_check
-            CHECK (relationship IN ('primary', 'associated'))
+                IF community_type IS DISTINCT FROM 'stable' THEN
+                    RAISE EXCEPTION 'Community % must have type stable', NEW.community_id;
+                END IF;
+
+                IF NEW.club_community_id IS NOT NULL THEN
+                    SELECT type INTO club_type
+                    FROM communities
+                    WHERE id = NEW.club_community_id;
+
+                    IF club_type IS DISTINCT FROM 'club' THEN
+                        RAISE EXCEPTION 'Community % must have type club', NEW.club_community_id;
+                    END IF;
+                END IF;
+
+                RETURN NEW;
+            END; $$ LANGUAGE plpgsql;
         ");
+        DB::unprepared("CREATE TRIGGER stables_validate_community_type BEFORE INSERT OR UPDATE OF community_id, club_community_id ON stables FOR EACH ROW EXECUTE FUNCTION validate_community_subtype()");
+
+        DB::unprepared("
+            CREATE OR REPLACE FUNCTION enforce_community_subtype_integrity() RETURNS TRIGGER AS $$
+            DECLARE
+                target_id UUID;
+                target_type VARCHAR(20);
+                has_stable BOOLEAN;
+                is_linked_to_stable BOOLEAN;
+            BEGIN
+                IF TG_TABLE_NAME = 'communities' THEN
+                    target_id := COALESCE(NEW.id, OLD.id);
+                ELSIF TG_OP = 'DELETE' THEN
+                    target_id := OLD.community_id;
+                ELSE
+                    target_id := NEW.community_id;
+                END IF;
+
+                SELECT type INTO target_type
+                FROM communities
+                WHERE id = target_id;
+
+                IF NOT FOUND THEN
+                    RETURN NULL;
+                END IF;
+
+                SELECT EXISTS(
+                    SELECT 1 FROM stables WHERE community_id = target_id
+                ) INTO has_stable;
+
+                SELECT EXISTS(
+                    SELECT 1 FROM stables WHERE club_community_id = target_id
+                ) INTO is_linked_to_stable;
+
+                IF (target_type = 'community' AND has_stable)
+                    OR (target_type = 'club' AND has_stable)
+                    OR (target_type = 'stable' AND NOT has_stable)
+                    OR (target_type <> 'club' AND is_linked_to_stable) THEN
+                    RAISE EXCEPTION
+                        'Community subtype integrity violation for community % with type %',
+                        target_id,
+                        target_type;
+                END IF;
+
+                RETURN NULL;
+            END; $$ LANGUAGE plpgsql;
+        ");
+        DB::unprepared("CREATE CONSTRAINT TRIGGER communities_subtype_integrity AFTER INSERT OR UPDATE ON communities DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION enforce_community_subtype_integrity()");
+        DB::unprepared("CREATE CONSTRAINT TRIGGER stables_subtype_integrity AFTER INSERT OR UPDATE OR DELETE ON stables DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION enforce_community_subtype_integrity()");
 
         Schema::create('community_members', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('community_id')
-                ->constrained('communities')
-                ->cascadeOnDelete();
-            $table->foreignUuid('user_id')
-                ->constrained('users')
-                ->cascadeOnDelete();
+            $table->foreignUuid('community_id')->constrained('communities')->cascadeOnDelete();
+            $table->foreignUuid('user_id')->nullable()->constrained('users')->cascadeOnDelete();
+            $table->foreignUuid('person_id')->nullable()->constrained('persons')->cascadeOnDelete();
             $table->string('status', 20)->default('active');
             $table->timestampTz('joined_at')->nullable();
             $table->timestampTz('created_at')->useCurrent();
             $table->uuid('created_by')->nullable();
             $table->timestampTz('updated_at')->useCurrent();
             $table->uuid('updated_by')->nullable();
-
-            $table->unique(['community_id', 'user_id'], 'community_members_user_unique');
             $table->index(['user_id', 'status'], 'community_members_user_status_index');
+            $table->index(['person_id', 'status'], 'community_members_person_status_index');
         });
-
-        DB::statement("
-            ALTER TABLE community_members
-            ADD CONSTRAINT community_members_status_check
-            CHECK (status IN ('pending', 'active', 'suspended', 'left'))
-        ");
+        DB::statement("ALTER TABLE community_members ADD CONSTRAINT community_members_member_xor_check CHECK ((user_id IS NOT NULL AND person_id IS NULL) OR (user_id IS NULL AND person_id IS NOT NULL))");
+        DB::statement("ALTER TABLE community_members ADD CONSTRAINT community_members_status_check CHECK (status IN ('pending', 'active', 'suspended', 'left'))");
+        DB::statement("CREATE UNIQUE INDEX community_members_user_unique ON community_members(community_id, user_id) WHERE user_id IS NOT NULL");
+        DB::statement("CREATE UNIQUE INDEX community_members_person_unique ON community_members(community_id, person_id) WHERE person_id IS NOT NULL");
 
         Schema::create('community_groups', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('community_id')
                 ->constrained('communities')
                 ->cascadeOnDelete();
-            $table->foreignUuid('scope_stable_id')
-                ->nullable()
-                ->constrained('stables')
-                ->nullOnDelete();
             $table->string('name', 150);
             $table->string('slug', 180);
             $table->text('description')->nullable();
@@ -559,6 +504,7 @@ return new class extends Migration
             $table->uuid('updated_by')->nullable();
 
             $table->unique(['community_id', 'slug'], 'community_groups_slug_unique');
+            $table->unique(['id', 'community_id'], 'community_groups_id_community_unique');
             $table->index(
                 ['community_id', 'status'],
                 'community_groups_community_status_index'
@@ -608,10 +554,7 @@ return new class extends Migration
             $table->foreignUuid('community_id')
                 ->constrained('communities')
                 ->cascadeOnDelete();
-            $table->foreignUuid('group_id')
-                ->nullable()
-                ->constrained('community_groups')
-                ->nullOnDelete();
+            $table->uuid('group_id')->nullable();
             $table->foreignUuid('author_user_id')
                 ->constrained('users')
                 ->restrictOnDelete();
@@ -630,6 +573,8 @@ return new class extends Migration
             $table->index(['group_id', 'created_at'], 'community_posts_group_created_index');
             $table->index('author_user_id', 'community_posts_author_user_index');
         });
+
+        DB::statement("ALTER TABLE community_posts ADD CONSTRAINT community_posts_group_community_foreign FOREIGN KEY (group_id, community_id) REFERENCES community_groups(id, community_id) ON DELETE CASCADE");
 
         DB::statement("
             ALTER TABLE community_posts
@@ -686,11 +631,6 @@ return new class extends Migration
                 ->references('id')->on('users')->nullOnDelete();
         });
 
-        Schema::table('community_entities', function (Blueprint $table) {
-            $table->foreign('created_by', 'community_entities_created_by_foreign')
-                ->references('id')->on('users')->nullOnDelete();
-        });
-
         Schema::table('community_members', function (Blueprint $table) {
             $table->foreign('created_by', 'community_members_created_by_foreign')
                 ->references('id')->on('users')->nullOnDelete();
@@ -726,67 +666,67 @@ return new class extends Migration
 
         /*
         |--------------------------------------------------------------------------
-        | Club and Stable Contact Associations
+        | Community Contact Associations
         |--------------------------------------------------------------------------
         */
 
-        $organizationContactTables = [
-            'club_addresses' => ['club_id', 'addresses', 'address_id'],
-            'club_emails' => ['club_id', 'emails', 'email_id'],
-            'club_phone_numbers' => ['club_id', 'phone_numbers', 'phone_number_id'],
-            'stable_addresses' => ['stable_id', 'addresses', 'address_id'],
-            'stable_emails' => ['stable_id', 'emails', 'email_id'],
-            'stable_phone_numbers' => ['stable_id', 'phone_numbers', 'phone_number_id'],
+        $communityContactTables = [
+            'community_addresses' => ['address_id', 'addresses'],
+            'community_emails' => ['email_id', 'emails'],
+            'community_phone_numbers' => ['phone_number_id', 'phone_numbers'],
         ];
-
-        foreach ($organizationContactTables as $tableName => [$ownerColumn, $contactTable, $contactColumn]) {
-            Schema::create($tableName, function (Blueprint $table) use ($ownerColumn, $contactTable, $contactColumn) {
-                $ownerTable = $ownerColumn === 'club_id' ? 'clubs' : 'stables';
-
-                $table->foreignUuid($ownerColumn)
-                    ->constrained($ownerTable)
-                    ->cascadeOnDelete();
-
-                $table->foreignUuid($contactColumn)
-                    ->constrained($contactTable)
-                    ->restrictOnDelete();
-
+        foreach ($communityContactTables as $tableName => [$contactColumn, $contactTable]) {
+            Schema::create($tableName, function (Blueprint $table) use ($contactColumn, $contactTable) {
+                $table->foreignUuid('community_id')->constrained('communities')->cascadeOnDelete();
+                $table->foreignUuid($contactColumn)->constrained($contactTable)->restrictOnDelete();
                 $table->boolean('is_primary')->default(false);
-
                 $table->timestampTz('created_at')->useCurrent();
                 $table->uuid('created_by')->nullable();
-
                 $table->timestampTz('updated_at')->useCurrent();
                 $table->uuid('updated_by')->nullable();
-
-                $table->primary([$ownerColumn, $contactColumn]);
+                $table->primary(['community_id', $contactColumn]);
                 $table->index($contactColumn);
             });
-
-            DB::statement("
-                CREATE UNIQUE INDEX {$tableName}_primary_unique
-                ON {$tableName} ({$ownerColumn})
-                WHERE is_primary = TRUE
-            ");
-
+            DB::statement("CREATE UNIQUE INDEX {$tableName}_primary_unique ON {$tableName}(community_id) WHERE is_primary = TRUE");
             Schema::table($tableName, function (Blueprint $table) use ($tableName) {
-                $table->foreign(
-                    'created_by',
-                    "{$tableName}_created_by_foreign"
-                )
-                    ->references('id')
-                    ->on('users')
-                    ->nullOnDelete();
-
-                $table->foreign(
-                    'updated_by',
-                    "{$tableName}_updated_by_foreign"
-                )
-                    ->references('id')
-                    ->on('users')
-                    ->nullOnDelete();
+                $table->foreign('created_by', "{$tableName}_created_by_foreign")->references('id')->on('users')->nullOnDelete();
+                $table->foreign('updated_by', "{$tableName}_updated_by_foreign")->references('id')->on('users')->nullOnDelete();
             });
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Horses
+        |--------------------------------------------------------------------------
+        */
+
+        Schema::create('horses', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('owner_id')->nullable()->constrained('persons')->nullOnDelete();
+            $table->foreignUuid('stable_id')->nullable()->constrained('stables', 'community_id')->nullOnDelete();
+            $table->string('name');
+            $table->date('birthdate');
+            $table->string('gender', 20);
+            $table->string('breed');
+            $table->string('mother_name')->nullable();
+            $table->foreignUuid('mother_id')->nullable();
+            $table->string('father_name')->nullable();
+            $table->foreignUuid('father_id')->nullable();
+            $table->timestampTz('created_at')->nullable();
+            $table->uuid('created_by')->nullable();
+            $table->timestampTz('updated_at')->nullable();
+            $table->uuid('updated_by')->nullable();
+            $table->index('name');
+            $table->index('birthdate');
+            $table->index('gender');
+            $table->index('breed');
+        });
+        Schema::table('horses', function (Blueprint $table) {
+            $table->foreign('mother_id')->references('id')->on('horses')->nullOnDelete();
+            $table->foreign('father_id')->references('id')->on('horses')->nullOnDelete();
+            $table->foreign('created_by')->references('id')->on('users')->nullOnDelete();
+            $table->foreign('updated_by')->references('id')->on('users')->nullOnDelete();
+        });
 
         /*
         |--------------------------------------------------------------------------
@@ -894,169 +834,45 @@ return new class extends Migration
         | User Roles
         |--------------------------------------------------------------------------
         |
-        | Both club_id and stable_id NULL means global scope.
-        | Exactly one populated column means a scoped assignment.
+        | A NULL community_id means a global assignment; otherwise the role is community-scoped.
         |
         */
 
         Schema::create('user_roles', function (Blueprint $table) {
             $table->uuid('id')->primary();
-
-            $table->foreignUuid('user_id')
-                ->constrained('users')
-                ->cascadeOnDelete();
-
-            $table->foreignUuid('role_id')
-                ->constrained('roles')
-                ->restrictOnDelete();
-
-            $table->foreignUuid('club_id')
-                ->nullable()
-                ->constrained('clubs')
-                ->cascadeOnDelete();
-
-            $table->foreignUuid('stable_id')
-                ->nullable()
-                ->constrained('stables')
-                ->cascadeOnDelete();
-
-            $table->foreignUuid('community_id')
-                ->nullable()
-                ->constrained('communities')
-                ->cascadeOnDelete();
-
+            $table->foreignUuid('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignUuid('role_id')->constrained('roles')->restrictOnDelete();
+            $table->foreignUuid('community_id')->nullable()->constrained('communities')->cascadeOnDelete();
             $table->timestampTz('created_at')->useCurrent();
             $table->uuid('created_by')->nullable();
-
             $table->timestampTz('updated_at')->useCurrent();
             $table->uuid('updated_by')->nullable();
-
             $table->index('role_id');
-            $table->index('club_id');
-            $table->index('stable_id');
             $table->index('community_id');
         });
-
-        DB::statement("
-            ALTER TABLE user_roles
-            ADD CONSTRAINT user_roles_scope_check
-            CHECK (
-                (club_id IS NULL OR stable_id IS NULL)
-                AND (club_id IS NULL OR community_id IS NULL)
-                AND (stable_id IS NULL OR community_id IS NULL)
-            )
-        ");
-
-        DB::statement("
-            CREATE UNIQUE INDEX user_roles_global_unique
-            ON user_roles (user_id, role_id)
-            WHERE club_id IS NULL AND stable_id IS NULL
-        ");
-
-        DB::statement("
-            CREATE UNIQUE INDEX user_roles_club_unique
-            ON user_roles (user_id, role_id, club_id)
-            WHERE club_id IS NOT NULL
-        ");
-
-        DB::statement("
-            CREATE UNIQUE INDEX user_roles_stable_unique
-            ON user_roles (user_id, role_id, stable_id)
-            WHERE stable_id IS NOT NULL
-        ");
-
-        DB::statement("
-            CREATE UNIQUE INDEX user_roles_community_unique
-            ON user_roles (user_id, role_id, community_id)
-            WHERE community_id IS NOT NULL
-        ");
-
+        DB::statement("CREATE UNIQUE INDEX user_roles_global_unique ON user_roles(user_id, role_id) WHERE community_id IS NULL");
+        DB::statement("CREATE UNIQUE INDEX user_roles_community_unique ON user_roles(user_id, role_id, community_id) WHERE community_id IS NOT NULL");
         Schema::table('user_roles', function (Blueprint $table) {
-            $table->foreign('created_by')
-                ->references('id')
-                ->on('users')
-                ->nullOnDelete();
-
-            $table->foreign('updated_by')
-                ->references('id')
-                ->on('users')
-                ->nullOnDelete();
+            $table->foreign('created_by')->references('id')->on('users')->nullOnDelete();
+            $table->foreign('updated_by')->references('id')->on('users')->nullOnDelete();
         });
-
-        /*
-        |--------------------------------------------------------------------------
-        | Person Roles
-        |--------------------------------------------------------------------------
-        |
-        | Person roles must always have either a club or stable scope.
-        | Global person roles are not supported.
-        |
-        */
 
         Schema::create('person_roles', function (Blueprint $table) {
             $table->uuid('id')->primary();
-
-            $table->foreignUuid('person_id')
-                ->constrained('persons')
-                ->cascadeOnDelete();
-
-            $table->foreignUuid('role_id')
-                ->constrained('roles')
-                ->restrictOnDelete();
-
-            $table->foreignUuid('club_id')
-                ->nullable()
-                ->constrained('clubs')
-                ->cascadeOnDelete();
-
-            $table->foreignUuid('stable_id')
-                ->nullable()
-                ->constrained('stables')
-                ->cascadeOnDelete();
-
+            $table->foreignUuid('person_id')->constrained('persons')->cascadeOnDelete();
+            $table->foreignUuid('role_id')->constrained('roles')->restrictOnDelete();
+            $table->foreignUuid('community_id')->constrained('communities')->cascadeOnDelete();
             $table->timestampTz('created_at')->useCurrent();
             $table->uuid('created_by')->nullable();
-
             $table->timestampTz('updated_at')->useCurrent();
             $table->uuid('updated_by')->nullable();
-
             $table->index('role_id');
-            $table->index('club_id');
-            $table->index('stable_id');
+            $table->index('community_id');
+            $table->unique(['person_id', 'role_id', 'community_id'], 'person_roles_community_unique');
         });
-
-        DB::statement("
-            ALTER TABLE person_roles
-            ADD CONSTRAINT person_roles_scope_check
-            CHECK (
-                (club_id IS NOT NULL AND stable_id IS NULL)
-                OR
-                (club_id IS NULL AND stable_id IS NOT NULL)
-            )
-        ");
-
-        DB::statement("
-            CREATE UNIQUE INDEX person_roles_club_unique
-            ON person_roles (person_id, role_id, club_id)
-            WHERE club_id IS NOT NULL
-        ");
-
-        DB::statement("
-            CREATE UNIQUE INDEX person_roles_stable_unique
-            ON person_roles (person_id, role_id, stable_id)
-            WHERE stable_id IS NOT NULL
-        ");
-
         Schema::table('person_roles', function (Blueprint $table) {
-            $table->foreign('created_by')
-                ->references('id')
-                ->on('users')
-                ->nullOnDelete();
-
-            $table->foreign('updated_by')
-                ->references('id')
-                ->on('users')
-                ->nullOnDelete();
+            $table->foreign('created_by')->references('id')->on('users')->nullOnDelete();
+            $table->foreign('updated_by')->references('id')->on('users')->nullOnDelete();
         });
 
         /*
@@ -1133,32 +949,6 @@ return new class extends Migration
         ];
 
         foreach ($personTables as $table) {
-            Schema::table($table, function (Blueprint $blueprint) use ($table) {
-                $blueprint->foreign(
-                    'created_by',
-                    "{$table}_created_by_foreign"
-                )
-                    ->references('id')
-                    ->on('users')
-                    ->nullOnDelete();
-
-                $blueprint->foreign(
-                    'updated_by',
-                    "{$table}_updated_by_foreign"
-                )
-                    ->references('id')
-                    ->on('users')
-                    ->nullOnDelete();
-            });
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Audit Foreign Keys for Organization Tables
-        |--------------------------------------------------------------------------
-        */
-
-        foreach (['clubs', 'stables'] as $table) {
             Schema::table($table, function (Blueprint $blueprint) use ($table) {
                 $blueprint->foreign(
                     'created_by',
@@ -1266,24 +1056,24 @@ return new class extends Migration
         Schema::dropIfExists('community_group_members');
         Schema::dropIfExists('community_groups');
         Schema::dropIfExists('community_members');
-        Schema::dropIfExists('community_entities');
-        Schema::dropIfExists('communities');
 
         /*
         |--------------------------------------------------------------------------
-        | Remove Organization Tables
+        | Remove Community Tables
         |--------------------------------------------------------------------------
         */
 
-        Schema::dropIfExists('stable_phone_numbers');
-        Schema::dropIfExists('stable_emails');
-        Schema::dropIfExists('stable_addresses');
-        Schema::dropIfExists('club_phone_numbers');
-        Schema::dropIfExists('club_emails');
-        Schema::dropIfExists('club_addresses');
-
+        Schema::dropIfExists('community_phone_numbers');
+        Schema::dropIfExists('community_emails');
+        Schema::dropIfExists('community_addresses');
+        Schema::dropIfExists('horses');
+        DB::statement('DROP TRIGGER IF EXISTS stables_validate_community_type ON stables');
+        DB::statement('DROP TRIGGER IF EXISTS communities_subtype_integrity ON communities');
+        DB::statement('DROP TRIGGER IF EXISTS stables_subtype_integrity ON stables');
+        DB::statement('DROP FUNCTION IF EXISTS enforce_community_subtype_integrity()');
+        DB::statement('DROP FUNCTION IF EXISTS validate_community_subtype()');
         Schema::dropIfExists('stables');
-        Schema::dropIfExists('clubs');
+        Schema::dropIfExists('communities');
 
         /*
         |--------------------------------------------------------------------------

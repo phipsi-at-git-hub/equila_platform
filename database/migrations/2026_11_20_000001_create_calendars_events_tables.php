@@ -110,7 +110,7 @@ return new class extends Migration
         DB::statement("
             ALTER TABLE calendar_permissions
             ADD CONSTRAINT calendar_permissions_grantee_type_check
-            CHECK (grantee_type IN ('user', 'person', 'club', 'stable', 'horse', 'community'))
+            CHECK (grantee_type IN ('user', 'person', 'horse', 'community'))
         ");
 
         DB::statement("
@@ -139,10 +139,9 @@ return new class extends Migration
                 ->constrained('users')
                 ->restrictOnDelete();
 
-            $table->foreignUuid('source_calendar_id')
-                ->nullable()
+            $table->foreignUuid('calendar_id')
                 ->constrained('calendars')
-                ->nullOnDelete();
+                ->restrictOnDelete();
 
             $table->string('visibility', 20)->default('private');
             $table->boolean('comments_enabled')->default(true);
@@ -154,7 +153,7 @@ return new class extends Migration
 
             $table->index('start_at', 'events_start_at_index');
             $table->index('author_user_id', 'events_author_user_index');
-            $table->index('source_calendar_id', 'events_source_calendar_index');
+            $table->index('calendar_id', 'events_calendar_index');
         });
 
         DB::statement("
@@ -201,7 +200,7 @@ return new class extends Migration
         DB::statement("
             ALTER TABLE event_permissions
             ADD CONSTRAINT event_permissions_grantee_type_check
-            CHECK (grantee_type IN ('user', 'person', 'club', 'stable', 'horse', 'community'))
+            CHECK (grantee_type IN ('user', 'person', 'horse', 'community'))
         ");
 
         DB::statement("
@@ -222,21 +221,21 @@ return new class extends Migration
             CHECK (source IN ('explicit', 'calendar_snapshot', 'participant'))
         ");
 
-        Schema::create('calendar_event_references', function (Blueprint $table) {
-            $table->foreignUuid('calendar_id')
-                ->constrained('calendars')
-                ->cascadeOnDelete();
-
-            $table->foreignUuid('event_id')
-                ->constrained('events')
-                ->cascadeOnDelete();
-
+        Schema::create('event_publications', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('event_id')->constrained('events')->cascadeOnDelete();
+            $table->foreignUuid('community_id')->constrained('communities')->cascadeOnDelete();
+            $table->uuid('group_id')->nullable();
+            $table->timestampTz('published_at')->useCurrent();
+            $table->foreignUuid('published_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestampTz('created_at')->useCurrent();
-            $table->uuid('created_by')->nullable();
-
-            $table->primary(['calendar_id', 'event_id']);
-            $table->index('event_id', 'calendar_event_references_event_index');
+            $table->foreignUuid('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->index(['community_id', 'published_at'], 'event_publications_community_published_index');
+            $table->index(['group_id', 'published_at'], 'event_publications_group_published_index');
         });
+        DB::statement("ALTER TABLE event_publications ADD CONSTRAINT event_publications_group_community_foreign FOREIGN KEY (group_id, community_id) REFERENCES community_groups(id, community_id) ON DELETE CASCADE");
+        DB::statement("CREATE UNIQUE INDEX event_publications_community_unique ON event_publications(event_id, community_id) WHERE group_id IS NULL");
+        DB::statement("CREATE UNIQUE INDEX event_publications_group_unique ON event_publications(event_id, group_id) WHERE group_id IS NOT NULL");
 
         Schema::create('event_person_participants', function (Blueprint $table) {
             $table->foreignUuid('event_id')
@@ -309,7 +308,7 @@ return new class extends Migration
         Schema::dropIfExists('event_comments');
         Schema::dropIfExists('event_horse_participants');
         Schema::dropIfExists('event_person_participants');
-        Schema::dropIfExists('calendar_event_references');
+        Schema::dropIfExists('event_publications');
         Schema::dropIfExists('event_permissions');
         Schema::dropIfExists('events');
         Schema::dropIfExists('calendar_permissions');
