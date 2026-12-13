@@ -1,4 +1,3 @@
-
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -35,9 +34,11 @@ export function useCalendarView(
 
     const today = dateKey(new Date());
     const selectedDate = ref(today);
+
     const displayedMonth = ref(
         new Date(new Date().getFullYear(), new Date().getMonth(), 1),
     );
+
     const selectedCalendarIds = ref<string[]>(
         calendars().map((calendar) => calendar.id),
     );
@@ -68,8 +69,10 @@ export function useCalendarView(
             displayedMonth.value.getMonth(),
             1,
         );
+
         const mondayOffset = (firstDay.getDay() + 6) % 7;
         const gridStart = new Date(firstDay);
+
         gridStart.setDate(firstDay.getDate() - mondayOffset);
 
         return Array.from({ length: 42 }, (_, index) => {
@@ -84,20 +87,20 @@ export function useCalendarView(
         });
     });
 
+    /**
+     * Returns all appointments authorized by the backend.
+     *
+     * Personal calendars can additionally be filtered by selected calendars.
+     * Stable and club calendars display all appointments supplied by the backend.
+     */
     const calendarAppointments = computed(() => {
-        let source = appointments();
+        const source = appointments();
 
         if (context().type !== 'personal') {
-            source = source.filter(
-                (appointment) => appointment.visibility === 'public',
-            );
+            return source;
         }
 
         return source.filter((appointment) => {
-            if (context().type !== 'personal') {
-                return true;
-            }
-
             const appointmentCalendarIds = new Set([
                 ...appointment.calendars.map((calendar) => calendar.id),
                 ...(appointment.sourceCalendar
@@ -147,14 +150,15 @@ export function useCalendarView(
     }
 
     function goToToday(): void {
-        const currentDate = new Date(); 
+        const currentDate = new Date();
 
-        selectedDate.value = dateKey(currentDate); 
+        selectedDate.value = dateKey(currentDate);
+
         displayedMonth.value = new Date(
             currentDate.getFullYear(),
             currentDate.getMonth(),
             1,
-        ); 
+        );
     }
 
     function previousYear(): void {

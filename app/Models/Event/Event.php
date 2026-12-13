@@ -1,19 +1,17 @@
 <?php
+// app/Models/Event/Event.php
 
 declare(strict_types=1);
 
 namespace App\Models\Event;
 
 use App\Models\Calendar\Calendar;
-use App\Models\Calendar\CalendarEventReference;
 use App\Models\Concerns\HasAuditUsers;
-use App\Models\Event\EventPermission;
 use App\Models\Identity\User;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Event
@@ -34,16 +32,10 @@ class Event extends Model
         'end_at',
         'location',
         'author_user_id',
-        'source_calendar_id',
+        'calendar_id',
         'visibility',
         'comments_enabled',
     ];
-
-    /*
-    |--------------------------------------------------------------------------
-    | Constants
-    |--------------------------------------------------------------------------
-    */
 
     public const VISIBILITY_PUBLIC = 'public';
     public const VISIBILITY_PROTECTED = 'protected';
@@ -51,8 +43,6 @@ class Event extends Model
 
     /**
      * casts
-     * 
-     * Get the model attribute casts.
      *
      * @return array
      */
@@ -66,9 +56,25 @@ class Event extends Model
     }
 
     /**
+     * calendar
+     *
+     * The calendar in which the event was originally created.
+     *
+     * @return BelongsTo
+     */
+    public function calendar(): BelongsTo
+    {
+        return $this->belongsTo(
+            Calendar::class,
+            'calendar_id',
+            'id'
+        );
+    }
+
+    /**
      * author
-     * 
-     * Get the user who authored this event.
+     *
+     * The user who created the event.
      *
      * @return BelongsTo
      */
@@ -82,21 +88,9 @@ class Event extends Model
     }
 
     /**
-     * Get the calendar in which this event was originally created.
-     */
-    public function sourceCalendar(): BelongsTo
-    {
-        return $this->belongsTo(
-            Calendar::class,
-            'source_calendar_id',
-            'id'
-        );
-    }
-
-    /**
      * permissions
-     * 
-     * Get the permissions assigned to this event.
+     *
+     * Permissions assigned directly to this event.
      *
      * @return HasMany
      */
@@ -110,41 +104,9 @@ class Event extends Model
     }
 
     /**
-     * ownerPermission
-     * 
-     * Get the owner permission assigned to this event.
-     *
-     * @return HasOne
-     */
-    public function ownerPermission(): HasOne
-    {
-        return $this->hasOne(
-            EventPermission::class,
-            'event_id',
-            'id'
-        )->where('permission', EventPermission::PERMISSION_OWNER);
-    }
-
-    /**
-     * calendarReferences
-     * 
-     * Get the calendar references pointing to this event.
-     *
-     * @return HasMany
-     */
-    public function calendarReferences(): HasMany
-    {
-        return $this->hasMany(
-            CalendarEventReference::class,
-            'event_id',
-            'id'
-        );
-    }
-    
-    /**
      * personParticipants
-     * 
-     * Get the persons participating in this event.
+     *
+     * Persons participating in this event.
      *
      * @return HasMany
      */
@@ -156,11 +118,11 @@ class Event extends Model
             'id'
         );
     }
-    
+
     /**
      * horseParticipants
-     * 
-     * Get the horses participating in this event.
+     *
+     * Horses participating in this event.
      *
      * @return HasMany
      */
@@ -172,11 +134,11 @@ class Event extends Model
             'id'
         );
     }
-    
+
     /**
      * comments
-     * 
-     * Get the comments associated with this event.
+     *
+     * Comments belonging to this event.
      *
      * @return HasMany
      */

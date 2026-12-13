@@ -1,6 +1,8 @@
 <?php
 // app/Models/Calendar/CalendarPermission.php
 
+declare(strict_types=1);
+
 namespace App\Models\Calendar;
 
 use App\Models\Concerns\HasAuditUsers;
@@ -26,24 +28,19 @@ class CalendarPermission extends Model
         'grantee_id',
         'permission',
         'status',
+        'created_by',
+        'updated_by',
     ];
-
-    /*
-    |--------------------------------------------------------------------------
-    | Constants
-    |--------------------------------------------------------------------------
-    */
 
     public const GRANTEE_USER = 'user';
     public const GRANTEE_PERSON = 'person';
-    public const GRANTEE_CLUB = 'club';
-    public const GRANTEE_STABLE = 'stable';
     public const GRANTEE_HORSE = 'horse';
+    public const GRANTEE_COMMUNITY = 'community';
 
     public const PERMISSION_OWNER = 'owner';
     public const PERMISSION_READ = 'read';
     public const PERMISSION_WRITE = 'write';
-    public const PERMISSION_DELETE = 'delete';
+    public const PERMISSION_COMMENT = 'comment';
     public const PERMISSION_MANAGE = 'manage';
     public const PERMISSION_SHARE = 'share';
 
@@ -60,10 +57,6 @@ class CalendarPermission extends Model
      */
     public function calendar(): BelongsTo
     {
-        return $this->belongsTo(
-            Calendar::class,
-            'calendar_id',
-            'id'
-        );
+        return $this->belongsTo(Calendar::class, 'calendar_id', 'id');
     }
 }

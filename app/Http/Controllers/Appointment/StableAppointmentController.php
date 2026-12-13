@@ -44,7 +44,7 @@ class StableAppointmentController extends Controller
 
         $calendars = $this->appointmentAccess->calendarsForStable(
             $user,
-            $stable->id,
+            $stable->getKey(),
         );
 
         $events = $this->appointmentAccess->eventsForCalendars(

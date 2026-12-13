@@ -1,89 +1,101 @@
 <?php
-// app/Services/Identity/RoleAssignmentService.php
-
-declare(strict_types=1);
 
 namespace App\Services\Identity;
 
 use App\Models\Identity\User;
 use App\Models\People\Person;
-use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
-final class RoleAssignmentService
+class RoleAssignmentService
 {
     /**
-     * Returns all entity IDs to which a user is assigned, either directly
-     * or via their linked person.
+     * Get all community IDs accessible through the user's role assignments.
      *
-     * @return Collection<int, string>
+     * Includes role assignments belonging to the linked person.
+     *
+     * @return array<int, string>
      */
     public function entityIdsForUser(
         User $user,
-        string $column,
-    ): Collection {
-        $this->validateAssignmentColumn($column);
+        string $communityType
+    ): array {
+        $this->validateCommunityType($communityType);
 
-        $userEntityIds = $user->roles()
-            ->whereNotNull("user_roles.{$column}")
-            ->pluck("user_roles.{$column}");
-
-        $personEntityIds = collect();
+        $ids = $this->entityIdsForUserAssignments(
+            $user,
+            $communityType
+        );
 
         if ($user->person_id !== null) {
-            $person = $user->person()->firstOrFail();
-
-            $personEntityIds = $this->entityIdsForPerson(
-                $person,
-                $column,
+            $personIds = $this->entityIdsForPerson(
+                $user->person,
+                $communityType
             );
+
+            $ids = array_merge($ids, $personIds);
         }
 
-        return $userEntityIds
-            ->merge($personEntityIds)
-            ->unique()
-            ->values();
+        return array_values(array_unique($ids));
     }
 
     /**
-     * Returns all entity IDs to which a person is assigned.
+     * Get all community IDs accessible through a person's role assignments.
      *
-     * @return Collection<int, string>
+     * @return array<int, string>
      */
     public function entityIdsForPerson(
         Person $person,
-        string $column,
-    ): Collection {
-        $this->validateAssignmentColumn($column);
+        string $communityType
+    ): array {
+        $this->validateCommunityType($communityType);
 
-        return $person->roles()
-            ->whereNotNull("person_roles.{$column}")
-            ->pluck("person_roles.{$column}")
-            ->unique()
-            ->values();
+        return DB::table('person_roles')
+            ->join(
+                'communities',
+                'communities.id',
+                '=',
+                'person_roles.community_id'
+            )
+            ->where('person_roles.person_id', $person->getKey())
+            ->where('communities.type', $communityType)
+            ->pluck('person_roles.community_id')
+            ->all();
     }
 
     /**
-     * Checks whether a user has access to a specific entity.
-     * SuperAdmins have global access and do not require an explicit
-     * entity assignment.
+     * Check whether the user can access a specific community.
      */
     public function userCanAccessEntity(
         User $user,
-        string $column,
-        string $entityId,
+        string $communityType,
+        string $communityId
     ): bool {
-        $this->validateAssignmentColumn($column);
+        $this->validateCommunityType($communityType);
 
         if ($user->isSuperAdmin()) {
             return true;
         }
 
-        $hasUserAssignment = $user->roles()
-            ->where("user_roles.{$column}", $entityId)
+        $hasDirectAssignment = DB::table('user_roles')
+            ->join(
+                'roles',
+                'roles.id',
+                '=',
+                'user_roles.role_id'
+            )
+            ->join(
+                'communities',
+                'communities.id',
+                '=',
+                'user_roles.community_id'
+            )
+            ->where('user_roles.user_id', $user->getKey())
+            ->where('user_roles.community_id', $communityId)
+            ->where('communities.type', $communityType)
             ->exists();
 
-        if ($hasUserAssignment) {
+        if ($hasDirectAssignment) {
             return true;
         }
 
@@ -91,21 +103,49 @@ final class RoleAssignmentService
             return false;
         }
 
-        return $user->person()
-            ->firstOrFail()
-            ->roles()
-            ->where("person_roles.{$column}", $entityId)
+        return DB::table('person_roles')
+            ->join(
+                'communities',
+                'communities.id',
+                '=',
+                'person_roles.community_id'
+            )
+            ->where('person_roles.person_id', $user->person_id)
+            ->where('person_roles.community_id', $communityId)
+            ->where('communities.type', $communityType)
             ->exists();
     }
 
     /**
-     * Allows only the two entity mapping columns.
+     * Get community IDs assigned directly to the user.
+     *
+     * @return array<int, string>
      */
-    public function validateAssignmentColumn(string $column): void
+    protected function entityIdsForUserAssignments(
+        User $user,
+        string $communityType
+    ): array {
+        return DB::table('user_roles')
+            ->join(
+                'communities',
+                'communities.id',
+                '=',
+                'user_roles.community_id'
+            )
+            ->where('user_roles.user_id', $user->getKey())
+            ->where('communities.type', $communityType)
+            ->pluck('user_roles.community_id')
+            ->all();
+    }
+
+    /**
+     * Validate the requested community type.
+     */
+    protected function validateCommunityType(string $communityType): void
     {
-        if (! in_array($column, ['club_id', 'stable_id'], true)) {
+        if (! in_array($communityType, ['club', 'stable'], true)) {
             throw new InvalidArgumentException(
-                sprintf('Invalid assignment column: %s', $column),
+                'Community type must be either club or stable.'
             );
         }
     }

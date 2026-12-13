@@ -31,6 +31,8 @@ class ClubDashboardController extends Controller
 
     /**
      * __invoke
+     * 
+     * Display the club dashboard.
      *
      * @param Request $request
      * @param Club $club
@@ -46,7 +48,7 @@ class ClubDashboardController extends Controller
         abort_unless(
             $this->roleAssignments->userCanAccessEntity(
                 $user,
-                'club_id',
+                'club',
                 $club->id,
             ),
             403,

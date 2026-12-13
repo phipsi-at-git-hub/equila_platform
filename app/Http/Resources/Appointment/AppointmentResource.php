@@ -21,18 +21,12 @@ class AppointmentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $sourceCalendar = $this->sourceCalendar;
+        $calendar = $this->calendar;
 
         $calendarContexts = collect();
 
-        if ($sourceCalendar !== null) {
-            $calendarContexts->push($sourceCalendar);
-        }
-
-        foreach ($this->calendarReferences as $reference) {
-            if ($reference->calendar !== null) {
-                $calendarContexts->push($reference->calendar);
-            }
+        if ($calendar !== null) {
+            $calendarContexts->push($calendar);
         }
 
         return [
@@ -54,11 +48,11 @@ class AppointmentResource extends JsonResource
                     'lastName' => $this->author->last_name,
                 ],
 
-            'sourceCalendar' => $sourceCalendar === null
+            'sourceCalendar' => $calendar === null
                 ? null
                 : [
-                    'id' => $sourceCalendar->id,
-                    'name' => $sourceCalendar->name,
+                    'id' => $calendar->id,
+                    'name' => $calendar->name,
                 ],
 
             'calendars' => $calendarContexts

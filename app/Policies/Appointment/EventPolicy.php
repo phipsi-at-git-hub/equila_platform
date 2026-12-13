@@ -12,19 +12,13 @@ use App\Models\Horse\Horse;
 use App\Models\Identity\User;
 use App\Services\Identity\RoleAssignmentService;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * EventPolicy
  */
 final class EventPolicy
 {
-    /**
-     * __construct
-     *
-     * @param CalendarPolicy $calendarPolicy
-     * @param RoleAssignmentService $roleAssignments
-     * @return void
-     */
     public function __construct(
         private readonly CalendarPolicy $calendarPolicy,
         private readonly RoleAssignmentService $roleAssignments,
@@ -33,7 +27,7 @@ final class EventPolicy
 
     /**
      * view
-     *
+     * 
      * Determine whether the user may view the event.
      *
      * @param User $user
@@ -58,31 +52,26 @@ final class EventPolicy
             return false;
         }
 
-        $calendars = collect();
+        $calendar = $event->calendar;
 
-        if ($event->sourceCalendar !== null) {
-            $calendars->push($event->sourceCalendar);
-        }
-
-        foreach ($event->calendarReferences as $reference) {
-            if ($reference->calendar !== null) {
-                $calendars->push($reference->calendar);
-            }
+        if (
+            $calendar !== null
+            && ($contextCalendars === null
+                || $contextCalendars->contains(
+                    fn (Calendar $contextCalendar): bool =>
+                        $contextCalendar->id === $calendar->id
+                ))
+            && $this->calendarPolicy->view($user, $calendar)
+        ) {
+            return true;
         }
 
         if ($contextCalendars !== null) {
-            $allowedIds = $contextCalendars->pluck('id')->all();
-
-            $calendars = $calendars->filter(
-                fn (Calendar $calendar): bool =>
-                    in_array($calendar->id, $allowedIds, true)
+            return $this->hasVisiblePublication(
+                $user,
+                $event,
+                $contextCalendars,
             );
-        }
-
-        foreach ($calendars->unique('id') as $calendar) {
-            if ($this->calendarPolicy->view($user, $calendar)) {
-                return true;
-            }
         }
 
         return false;
@@ -90,7 +79,7 @@ final class EventPolicy
 
     /**
      * update
-     *
+     * 
      * Determine whether the user may edit the event.
      *
      * @param User $user
@@ -108,7 +97,7 @@ final class EventPolicy
 
     /**
      * manage
-     *
+     * 
      * Determine whether the user may manage event permissions.
      *
      * @param User $user
@@ -126,7 +115,7 @@ final class EventPolicy
 
     /**
      * share
-     *
+     * 
      * Determine whether the user may share the event.
      *
      * @param User $user
@@ -144,7 +133,7 @@ final class EventPolicy
 
     /**
      * comment
-     *
+     * 
      * Determine whether the user may comment on the event.
      *
      * @param User $user
@@ -173,28 +162,22 @@ final class EventPolicy
             return false;
         }
 
-        $calendars = collect();
+        $calendar = $event->calendar;
 
-        if ($event->sourceCalendar !== null) {
-            $calendars->push($event->sourceCalendar);
+        if (
+            $calendar !== null
+            && $calendar->comments_enabled
+            && $this->calendarPolicy->view($user, $calendar)
+        ) {
+            return true;
         }
 
-        foreach ($event->calendarReferences as $reference) {
-            if ($reference->calendar !== null) {
-                $calendars->push($reference->calendar);
-            }
-        }
-
-        return $calendars->contains(
-            fn (Calendar $calendar): bool =>
-                $calendar->comments_enabled
-                && $this->calendarPolicy->view($user, $calendar)
-        );
+        return false;
     }
 
     /**
      * hasEventPermission
-     *
+     * 
      * Check whether the user has an approved event permission.
      *
      * @param User $user
@@ -207,25 +190,21 @@ final class EventPolicy
         Event $event,
         array $permissions,
     ): bool {
-        $matching = $event->permissions->filter(
+        return $event->permissions->contains(
             fn (EventPermission $permission): bool =>
-                in_array($permission->permission, $permissions, true)
+                $permission->status === EventPermission::STATUS_APPROVED
+                && in_array($permission->permission, $permissions, true)
                 && $this->matchesGrantee(
                     $user,
                     $permission->grantee_type,
                     $permission->grantee_id,
-                )
-        );
-
-        return $matching->contains(
-            fn (EventPermission $permission): bool =>
-                $permission->status === 'approved'
+                ),
         );
     }
 
     /**
      * matchesGrantee
-     *
+     * 
      * Determine whether a permission grantee matches the user.
      *
      * @param User $user
@@ -244,17 +223,7 @@ final class EventPolicy
             'person' => $user->person_id !== null
                 && $user->person_id === $id,
 
-            'club' => $this->roleAssignments->userCanAccessEntity(
-                $user,
-                'club_id',
-                $id,
-            ),
-
-            'stable' => $this->roleAssignments->userCanAccessEntity(
-                $user,
-                'stable_id',
-                $id,
-            ),
+            'community' => $this->userCanAccessCommunity($user, $id),
 
             'horse' => $this->userOwnsHorse($user, $id),
 
@@ -264,7 +233,7 @@ final class EventPolicy
 
     /**
      * userOwnsHorse
-     *
+     * 
      * Determine whether the user owns the horse through their person.
      *
      * @param User $user
@@ -280,6 +249,92 @@ final class EventPolicy
         return Horse::query()
             ->whereKey($horseId)
             ->where('owner_id', $user->person_id)
+            ->exists();
+    }
+
+    /**
+     * userCanAccessCommunity
+     * 
+     * Check whether the user can access the specified community.
+     *
+     * @param User $user
+     * @param string $communityId
+     * @return bool
+     */
+    private function userCanAccessCommunity(
+        User $user,
+        string $communityId,
+    ): bool {
+        $communityType = DB::table('communities')
+            ->where('id', $communityId)
+            ->value('type');
+
+        if (! in_array($communityType, ['club', 'stable'], true)) {
+            return false;
+        }
+
+        return $this->roleAssignments->userCanAccessEntity(
+            $user,
+            (string) $communityType,
+            $communityId,
+        );
+    }
+
+    /**
+     * hasVisiblePublication
+     * 
+     * Check whether the event has a visible publication
+     * in one of the supplied community calendars.
+     *
+     * @param User $user
+     * @param Event $event
+     * @param Collection $contextCalendars
+     * @return bool
+     */
+    private function hasVisiblePublication(
+        User $user,
+        Event $event,
+        Collection $contextCalendars,
+    ): bool {
+        $communityIds = $contextCalendars
+            ->where('owner_type', 'community')
+            ->filter(fn (Calendar $calendar): bool =>
+                $this->calendarPolicy->view($user, $calendar)
+            )
+            ->pluck('owner_id')
+            ->unique()
+            ->values();
+
+        if ($communityIds->isEmpty()) {
+            return false;
+        }
+
+        return DB::table('event_publications')
+            ->where('event_id', $event->id)
+            ->whereIn('community_id', $communityIds)
+            ->where(function ($query) use ($user): void {
+                $query
+                    ->whereNull('group_id')
+                    ->orWhereExists(
+                        function ($groupQuery) use ($user): void {
+                            $groupQuery
+                                ->selectRaw('1')
+                                ->from('community_group_members')
+                                ->whereColumn(
+                                    'community_group_members.group_id',
+                                    'event_publications.group_id',
+                                )
+                                ->where(
+                                    'community_group_members.user_id',
+                                    $user->id,
+                                )
+                                ->where(
+                                    'community_group_members.status',
+                                    'active',
+                                );
+                        },
+                    );
+            })
             ->exists();
     }
 }

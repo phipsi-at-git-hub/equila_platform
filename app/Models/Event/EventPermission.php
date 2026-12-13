@@ -1,6 +1,8 @@
 <?php
 // app/Models/Event/EventPermission.php
 
+declare(strict_types=1);
+
 namespace App\Models\Event;
 
 use App\Models\Concerns\HasAuditUsers;
@@ -27,24 +29,18 @@ class EventPermission extends Model
         'permission',
         'status',
         'source',
+        'created_by',
+        'updated_by',
     ];
-
-    /*
-    |--------------------------------------------------------------------------
-    | Constants
-    |--------------------------------------------------------------------------
-    */
 
     public const GRANTEE_USER = 'user';
     public const GRANTEE_PERSON = 'person';
-    public const GRANTEE_CLUB = 'club';
-    public const GRANTEE_STABLE = 'stable';
     public const GRANTEE_HORSE = 'horse';
+    public const GRANTEE_COMMUNITY = 'community';
 
-    public const PERMISSION_OWNER = 'owner';
     public const PERMISSION_READ = 'read';
     public const PERMISSION_WRITE = 'write';
-    public const PERMISSION_DELETE = 'delete';
+    public const PERMISSION_COMMENT = 'comment';
     public const PERMISSION_MANAGE = 'manage';
     public const PERMISSION_SHARE = 'share';
 
@@ -52,8 +48,9 @@ class EventPermission extends Model
     public const STATUS_APPROVED = 'approved';
     public const STATUS_DENIED = 'denied';
 
-    public const SOURCE_CALENDAR_SNAPSHOT = 'calendar_snapshot';
     public const SOURCE_EXPLICIT = 'explicit';
+    public const SOURCE_CALENDAR_SNAPSHOT = 'calendar_snapshot';
+    public const SOURCE_PARTICIPANT = 'participant';
 
     /**
      * event
@@ -64,10 +61,6 @@ class EventPermission extends Model
      */
     public function event(): BelongsTo
     {
-        return $this->belongsTo(
-            Event::class,
-            'event_id',
-            'id'
-        );
+        return $this->belongsTo(Event::class, 'event_id', 'id');
     }
 }

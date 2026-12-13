@@ -29,7 +29,7 @@ final class StableHorsesController extends Controller
 
         $horses = Horse::query()
             ->with(['stable', 'mother', 'father'])
-            ->where('stable_id', $stable->id)
+            ->where('stable_id', $stable->getKey())
             ->orderBy('name')
             ->get();
 

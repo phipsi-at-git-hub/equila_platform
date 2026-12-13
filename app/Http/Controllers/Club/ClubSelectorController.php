@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Club;
 
 use App\Http\Controllers\Controller;
 use App\Models\Club\Club;
+use App\Models\Community\Community;
 use App\Models\Identity\User;
 use App\Services\Identity\RoleAssignmentService;
 use Illuminate\Http\JsonResponse;
@@ -27,7 +28,7 @@ class ClubSelectorController extends Controller
         private readonly RoleAssignmentService $roleAssignments,
     ) {
     }
-    
+
     /**
      * __invoke
      *
@@ -41,7 +42,7 @@ class ClubSelectorController extends Controller
 
         $clubIds = $this->roleAssignments->entityIdsForUser(
             $user,
-            'club_id',
+            Community::TYPE_CLUB,
         );
 
         $clubs = Club::query()

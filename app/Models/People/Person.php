@@ -139,8 +139,7 @@ class Person extends Model
             ->using(PersonRole::class)
             ->withPivot([
                 'id', 
-                'club_id', 
-                'stable_id', 
+                'community_id', 
                 'created_by', 
                 'updated_by',
             ])

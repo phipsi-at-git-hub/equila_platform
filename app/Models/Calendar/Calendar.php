@@ -3,7 +3,6 @@
 
 namespace App\Models\Calendar;
 
-use App\Models\Calendar\CalendarPermission;
 use App\Models\Concerns\HasAuditUsers;
 use App\Models\Event\Event;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -39,6 +38,7 @@ class Calendar extends Model
     {
         return [
             'comments_enabled' => 'boolean',
+            'is_main' => 'boolean',
         ];
     }
 
@@ -85,22 +85,6 @@ class Calendar extends Model
     {
         return $this->hasMany(
             Event::class,
-            'source_calendar_id',
-            'id'
-        );
-    }
-
-    /**
-     * eventReferences
-     *
-     * References to events originating from other calendars.
-     *
-     * @return HasMany
-     */
-    public function eventReferences(): HasMany
-    {
-        return $this->hasMany(
-            CalendarEventReference::class,
             'calendar_id',
             'id'
         );

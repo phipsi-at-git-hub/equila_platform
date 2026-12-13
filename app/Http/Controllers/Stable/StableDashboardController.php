@@ -28,9 +28,11 @@ class StableDashboardController extends Controller
         private readonly RoleAssignmentService $roleAssignments,
     ) {
     }
-
+    
     /**
      * __invoke
+     * 
+     * Display the stable dashboard.
      *
      * @param Request $request
      * @param Stable $stable
@@ -46,14 +48,19 @@ class StableDashboardController extends Controller
         abort_unless(
             $this->roleAssignments->userCanAccessEntity(
                 $user,
-                'stable_id',
-                $stable->id,
+                'stable',
+                $stable->community_id,
             ),
             403,
         );
 
+        $stable->load([
+            'community',
+            'club',
+        ]);
+
         return Inertia::render('Stable/Pages/StableDashboard', [
-            'stable' => $stable->load('club'),
+            'stable' => $stable,
         ]);
     }
 }

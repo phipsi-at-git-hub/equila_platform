@@ -9,21 +9,15 @@ use App\Models\Calendar\Calendar;
 use App\Models\Calendar\CalendarPermission;
 use App\Models\Horse\Horse;
 use App\Models\Identity\User;
-use App\Models\Stable\Stable;
 use App\Services\Identity\RoleAssignmentService;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * CalendarPolicy
  */
 final class CalendarPolicy
 {
-    /**
-     * __construct
-     *
-     * @param RoleAssignmentService $roleAssignments
-     * @return void
-     */
     public function __construct(
         private readonly RoleAssignmentService $roleAssignments,
     ) {
@@ -31,7 +25,7 @@ final class CalendarPolicy
 
     /**
      * view
-     *
+     * 
      * Determine whether the user may view the calendar.
      *
      * @param User $user
@@ -44,44 +38,16 @@ final class CalendarPolicy
             return true;
         }
 
-        if ($this->hasCalendarPermission(
+        return $this->hasCalendarPermission(
             $user,
             $calendar,
             ['read', 'write', 'manage', 'share', 'comment'],
-        )) {
-            return true;
-        }
-
-        $owner = $calendar->ownerPermission;
-
-        if (
-            $owner === null
-            || $owner->status !== 'approved'
-            || $owner->permission !== 'owner'
-        ) {
-            return false;
-        }
-
-        return match ($owner->grantee_type) {
-            'stable' => $this->roleAssignments->userCanAccessEntity(
-                $user,
-                'stable_id',
-                $owner->grantee_id,
-            ),
-
-            'club' => $this->roleAssignments->userCanAccessEntity(
-                $user,
-                'club_id',
-                $owner->grantee_id,
-            ),
-
-            default => false,
-        };
+        );
     }
 
     /**
      * update
-     *
+     * 
      * Determine whether the user may write to the calendar.
      *
      * @param User $user
@@ -102,41 +68,26 @@ final class CalendarPolicy
             return true;
         }
 
-        $owner = $calendar->ownerPermission;
-
-        if (
-            $owner === null
-            || $owner->status !== 'approved'
-            || $owner->permission !== 'owner'
-        ) {
+        if ($calendar->owner_type !== 'community') {
             return false;
         }
 
-        if ($owner->grantee_type === 'stable') {
-            $stable = Stable::query()->find($owner->grantee_id);
+        $communityType = $this->communityType($calendar->owner_id);
 
-            return $stable !== null
-                && $this->hasAdministrativeAccess(
-                    $user,
-                    $stable->id,
-                    $stable->club_id,
-                );
+        if (! in_array($communityType, ['club', 'stable'], true)) {
+            return false;
         }
 
-        if ($owner->grantee_type === 'club') {
-            return $this->hasAdministrativeAccess(
-                $user,
-                null,
-                $owner->grantee_id,
-            );
-        }
-
-        return false;
+        return $this->hasAdministrativeAccess(
+            $user,
+            $calendar->owner_id,
+            $communityType,
+        );
     }
 
     /**
      * manage
-     *
+     * 
      * Determine whether the user may manage calendar permissions.
      *
      * @param User $user
@@ -155,7 +106,7 @@ final class CalendarPolicy
 
     /**
      * share
-     *
+     * 
      * Determine whether the user may share the calendar.
      *
      * @param User $user
@@ -174,8 +125,8 @@ final class CalendarPolicy
 
     /**
      * isOwner
-     *
-     * Determine whether the user is the approved calendar owner.
+     * 
+     * Determine whether the user is the calendar owner.
      *
      * @param User $user
      * @param Calendar $calendar
@@ -183,26 +134,30 @@ final class CalendarPolicy
      */
     private function isOwner(User $user, Calendar $calendar): bool
     {
-        $owner = $calendar->ownerPermission;
+        if ($calendar->owner_type === 'user') {
+            return $calendar->owner_id === $user->id;
+        }
 
-        if (
-            $owner === null
-            || $owner->permission !== 'owner'
-            || $owner->status !== 'approved'
-        ) {
+        if ($calendar->owner_type !== 'community') {
             return false;
         }
 
-        return $this->matchesGrantee(
+        $communityType = $this->communityType($calendar->owner_id);
+
+        if (! in_array($communityType, ['club', 'stable'], true)) {
+            return false;
+        }
+
+        return $this->roleAssignments->userCanAccessEntity(
             $user,
-            $owner->grantee_type,
-            $owner->grantee_id,
+            $communityType,
+            $calendar->owner_id,
         );
     }
 
     /**
      * hasCalendarPermission
-     *
+     * 
      * Check whether the user has an approved calendar permission.
      *
      * @param User $user
@@ -217,19 +172,19 @@ final class CalendarPolicy
     ): bool {
         return $calendar->permissions->contains(
             fn (CalendarPermission $permission): bool =>
-                $permission->status === 'approved'
+                $permission->status === CalendarPermission::STATUS_APPROVED
                 && in_array($permission->permission, $permissions, true)
                 && $this->matchesGrantee(
                     $user,
                     $permission->grantee_type,
                     $permission->grantee_id,
-                )
+                ),
         );
     }
 
     /**
      * matchesGrantee
-     *
+     * 
      * Determine whether a permission grantee matches the user.
      *
      * @param User $user
@@ -248,17 +203,7 @@ final class CalendarPolicy
             'person' => $user->person_id !== null
                 && $user->person_id === $id,
 
-            'club' => $this->roleAssignments->userCanAccessEntity(
-                $user,
-                'club_id',
-                $id,
-            ),
-
-            'stable' => $this->roleAssignments->userCanAccessEntity(
-                $user,
-                'stable_id',
-                $id,
-            ),
+            'community' => $this->userCanAccessCommunity($user, $id),
 
             'horse' => $this->userOwnsHorse($user, $id),
 
@@ -268,8 +213,8 @@ final class CalendarPolicy
 
     /**
      * userOwnsHorse
-     *
-     * Determine whether the user owns the horse through their person.
+     * 
+     * Check whether the user owns the horse through their person.
      *
      * @param User $user
      * @param string $horseId
@@ -289,45 +234,45 @@ final class CalendarPolicy
 
     /**
      * hasAdministrativeAccess
-     *
+     * 
      * Determine whether the user has an administrative role
-     * for the stable or club.
+     * for the specified community.
      *
      * @param User $user
-     * @param ?string $stableId
-     * @param ?string $clubId
+     * @param string $communityId
+     * @param string $communityType
      * @return bool
      */
     private function hasAdministrativeAccess(
         User $user,
-        ?string $stableId,
-        ?string $clubId,
+        string $communityId,
+        string $communityType,
     ): bool {
         return $this->hasAdministrativeUserRole(
             $user,
-            $stableId,
-            $clubId,
+            $communityId,
+            $communityType,
         ) || $this->hasAdministrativePersonRole(
             $user,
-            $stableId,
-            $clubId,
+            $communityId,
+            $communityType,
         );
     }
 
     /**
      * hasAdministrativeUserRole
-     *
+     * 
      * Check administrative roles assigned directly to the user.
      *
      * @param User $user
-     * @param ?string $stableId
-     * @param ?string $clubId
+     * @param string $communityId
+     * @param string $communityType
      * @return bool
      */
     private function hasAdministrativeUserRole(
         User $user,
-        ?string $stableId,
-        ?string $clubId,
+        string $communityId,
+        string $communityType,
     ): bool {
         return $user->getConnection()
             ->table('user_roles')
@@ -337,39 +282,50 @@ final class CalendarPolicy
             ->where('roles.is_active', true)
             ->whereIn('roles.name', ['super_admin', 'admin'])
             ->where(function (QueryBuilder $query) use (
-                $stableId,
-                $clubId,
+                $communityId,
+                $communityType,
             ): void {
-                $query->where(function (QueryBuilder $query): void {
-                    $query->whereNull('user_roles.club_id')
-                        ->whereNull('user_roles.stable_id');
-                });
-
-                if ($stableId !== null) {
-                    $query->orWhere('user_roles.stable_id', $stableId);
-                }
-
-                if ($clubId !== null) {
-                    $query->orWhere('user_roles.club_id', $clubId);
-                }
+                $query
+                    ->whereNull('user_roles.community_id')
+                    ->orWhere(function (QueryBuilder $query) use (
+                        $communityId,
+                        $communityType,
+                    ): void {
+                        $query
+                            ->where('user_roles.community_id', $communityId)
+                            ->whereExists(function (QueryBuilder $communityQuery) use (
+                                $communityId,
+                                $communityType,
+                            ): void {
+                                $communityQuery
+                                    ->selectRaw('1')
+                                    ->from('communities')
+                                    ->whereColumn(
+                                        'communities.id',
+                                        'user_roles.community_id',
+                                    )
+                                    ->where('communities.id', $communityId)
+                                    ->where('communities.type', $communityType);
+                            });
+                    });
             })
             ->exists();
     }
 
     /**
      * hasAdministrativePersonRole
-     *
+     * 
      * Check administrative roles assigned to the user's person.
      *
      * @param User $user
-     * @param ?string $stableId
-     * @param ?string $clubId
+     * @param string $communityId
+     * @param string $communityType
      * @return bool
      */
     private function hasAdministrativePersonRole(
         User $user,
-        ?string $stableId,
-        ?string $clubId,
+        string $communityId,
+        string $communityType,
     ): bool {
         if ($user->person_id === null) {
             return false;
@@ -379,23 +335,67 @@ final class CalendarPolicy
             ->table('person_roles')
             ->join('roles', 'roles.id', '=', 'person_roles.role_id')
             ->where('person_roles.person_id', $user->person_id)
+            ->where('person_roles.community_id', $communityId)
             ->where('roles.entity_type', 'person')
             ->where('roles.is_active', true)
             ->whereIn('roles.name', ['super_admin', 'admin'])
-            ->where(function (QueryBuilder $query) use (
-                $stableId,
-                $clubId,
+            ->whereExists(function (QueryBuilder $communityQuery) use (
+                $communityId,
+                $communityType,
             ): void {
-                if ($stableId !== null) {
-                    $query->where('person_roles.stable_id', $stableId);
-                }
-
-                if ($clubId !== null) {
-                    $method = $stableId !== null ? 'orWhere' : 'where';
-
-                    $query->{$method}('person_roles.club_id', $clubId);
-                }
+                $communityQuery
+                    ->selectRaw('1')
+                    ->from('communities')
+                    ->whereColumn(
+                        'communities.id',
+                        'person_roles.community_id',
+                    )
+                    ->where('communities.id', $communityId)
+                    ->where('communities.type', $communityType);
             })
             ->exists();
+    }
+
+    /**
+     * userCanAccessCommunity
+     * 
+     * Determine whether the user can access the specified community.
+     *
+     * @param User $user
+     * @param string $communityId
+     * @return bool
+     */
+    private function userCanAccessCommunity(
+        User $user,
+        string $communityId,
+    ): bool {
+        $communityType = $this->communityType($communityId);
+
+        if (! in_array($communityType, ['club', 'stable'], true)) {
+            return false;
+        }
+
+        return $this->roleAssignments->userCanAccessEntity(
+            $user,
+            $communityType,
+            $communityId,
+        );
+    }
+
+    /**
+     * communityType
+     * 
+     * Get the type of a community.
+     *
+     * @param string $communityId
+     * @return ?string
+     */
+    private function communityType(string $communityId): ?string
+    {
+        $type = DB::table('communities')
+            ->where('id', $communityId)
+            ->value('type');
+
+        return $type === null ? null : (string) $type;
     }
 }

@@ -44,7 +44,7 @@ class ClubAppointmentController extends Controller
 
         $calendars = $this->appointmentAccess->calendarsForClub(
             $user,
-            $club->id,
+            $club->getKey(),
         );
 
         $events = $this->appointmentAccess->eventsForCalendars(

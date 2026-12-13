@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne; 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
 /**
  * User
@@ -113,8 +114,7 @@ class User extends Authenticatable
             ->using(UserRole::class)
             ->withPivot([
                 'id', 
-                'club_id',
-                'stable_id',
+                'community_id',
                 'created_by',
                 'updated_by',
             ])
@@ -163,8 +163,7 @@ class User extends Authenticatable
     {
         return $this->roles()
             ->where('name', Role::SUPER_ADMIN)
-            ->wherePivotNull('club_id')
-            ->wherePivotNull('stable_id')
+            ->wherePivotNull('community_id')
             ->exists();
     }
 
@@ -179,8 +178,7 @@ class User extends Authenticatable
     {
         return $this->roles()
             ->where('name', Role::ADMIN)
-            ->wherePivotNull('club_id')
-            ->wherePivotNull('stable_id')
+            ->wherePivotNull('community_id')
             ->exists() || $this->isSuperAdmin();
     }
 
@@ -195,11 +193,7 @@ class User extends Authenticatable
     public function isAdminForClub(string $clubId): bool 
     {
         return $this->isSuperAdmin() 
-            || $this->roles()
-                ->where('name', Role::ADMIN)
-                ->wherePivot('club_id', $clubId)
-                ->wherePivotNull('stable_id')
-                ->exists(); 
+            || $this->hasCommunityAdminRole($clubId, 'club');
     }
 
     /**
@@ -213,11 +207,29 @@ class User extends Authenticatable
     public function isAdminForStable(string $stableId): bool 
     {
         return $this->isSuperAdmin() 
-            || $this->roles()
-                ->where('name', Role::ADMIN)
-                ->wherePivot('stable_id', $stableId)
-                ->wherePivotNull('club_id')
-                ->exists(); 
+            || $this->hasCommunityAdminRole($stableId, 'stable');
+    }
+
+    /**
+     * hasCommunityAdminRole
+     *
+     * @param string $communityId
+     * @param string $communityType
+     * @return bool
+     */
+    protected function hasCommunityAdminRole(
+        string $communityId, 
+        string $communityType
+    ): bool {
+        return DB::table('user_roles')
+            ->join('roles', 'roles.id', '=', 'user_roles.role_id')
+            ->join('communities', 'communities.id', '=', 'user_roles.community_id')
+            ->where('user_roles.user_id', $this->getKey())
+            ->where('roles.name', Role::ADMIN)
+            ->where('communities.id', $communityId)
+            ->where('communities.type', $communityType)
+            ->exists();
+
     }
 
     /**

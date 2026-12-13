@@ -58,19 +58,11 @@ final class StablePolicy
             ->where('roles.is_active', true)
             ->whereIn('roles.name', self::ADMINISTRATIVE_ROLES)
             ->where(function (Builder $query) use ($stable) {
-                // Global role
-                $query->where(function (Builder $query) {
-                    $query->whereNull('user_roles.club_id')
-                        ->whereNull('user_roles.stable_id');
-                });
+                // Global administrative role
+                $query->whereNull('user_roles.community_id');
 
-                // Stable-specific role
-                $query->orWhere('user_roles.stable_id', $stable->id);
-
-                // Club-specific role
-                if ($stable->club_id !== null) {
-                    $query->orWhere('user_roles.club_id', $stable->club_id);
-                }
+                // Stable-specific administrative role
+                $query->orWhere('user_roles.community_id', $stable->community_id);
             })
             ->exists();
     }
@@ -98,15 +90,7 @@ final class StablePolicy
             ->where('roles.entity_type', 'person')
             ->where('roles.is_active', true)
             ->whereIn('roles.name', self::ADMINISTRATIVE_ROLES)
-            ->where(function (Builder $query) use ($stable) {
-                // Stable-specific role
-                $query->where('person_roles.stable_id', $stable->id);
-
-                // Club-specific role
-                if ($stable->club_id !== null) {
-                    $query->orWhere('person_roles.club_id', $stable->club_id);
-                }
-            })
+            ->where('person_roles.community_id', $stable->community_id)
             ->exists();
     }
 }
