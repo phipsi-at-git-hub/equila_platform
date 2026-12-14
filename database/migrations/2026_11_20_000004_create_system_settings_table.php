@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -20,15 +22,9 @@ return new class extends Migration
                 ->constrained('users')
                 ->nullOnDelete();
 
-            $table->timestampTz('created_at')->nullable();
-            $table->timestampTz('updated_at')->nullable();
+            $table->timestampTz('created_at')->useCurrent();
+            $table->timestampTz('updated_at')->useCurrent();
         });
-
-        /*
-        |--------------------------------------------------------------------------
-        | Value Constraints
-        |--------------------------------------------------------------------------
-        */
 
         DB::statement("
             ALTER TABLE system_settings
@@ -74,12 +70,6 @@ return new class extends Migration
                 OR value IN ('true', 'false')
             )
         ");
-
-        /*
-        |--------------------------------------------------------------------------
-        | Initial System Settings
-        |--------------------------------------------------------------------------
-        */
 
         DB::table('system_settings')->insert([
             [

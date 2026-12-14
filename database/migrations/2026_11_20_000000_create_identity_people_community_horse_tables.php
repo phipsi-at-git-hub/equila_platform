@@ -384,7 +384,8 @@ return new class extends Migration
         DB::statement("ALTER TABLE communities ADD CONSTRAINT communities_visibility_check CHECK (visibility IN ('private', 'protected', 'public'))");
         DB::statement("ALTER TABLE communities ADD CONSTRAINT communities_status_check CHECK (status IN ('active', 'merged', 'archived'))");
         DB::statement("ALTER TABLE communities ADD CONSTRAINT communities_merge_state_check CHECK ((status = 'merged' AND merged_into_id IS NOT NULL) OR (status <> 'merged' AND merged_into_id IS NULL))");
-        DB::statement("ALTER TABLE communities ADD CONSTRAINT communities_merged_into_id_foreign FOREIGN KEY (merged_into_id) REFERENCES communities(id) ON DELETE SET NULL");
+        DB::statement("ALTER TABLE communities ADD CONSTRAINT communities_merge_target_not_self_check CHECK (merged_into_id IS NULL OR merged_into_id <> id)");
+        DB::statement("ALTER TABLE communities ADD CONSTRAINT communities_merged_into_id_foreign FOREIGN KEY (merged_into_id) REFERENCES communities(id) ON DELETE RESTRICT");
 
         Schema::create('stables', function (Blueprint $table) {
             $table->foreignUuid('community_id')->primary()->constrained('communities')->cascadeOnDelete();

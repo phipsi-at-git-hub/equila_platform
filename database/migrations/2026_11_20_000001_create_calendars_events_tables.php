@@ -11,8 +11,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        $this->dropCalendarAndEventTables();
-
         Schema::create('calendars', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name', 150);
@@ -42,7 +40,7 @@ return new class extends Migration
             ADD CONSTRAINT calendars_merged_into_id_foreign
             FOREIGN KEY (merged_into_id)
             REFERENCES calendars (id)
-            ON DELETE SET NULL
+            ON DELETE RESTRICT
         ");
 
         DB::statement("
@@ -71,6 +69,12 @@ return new class extends Migration
                 OR
                 (status <> 'merged' AND merged_into_id IS NULL)
             )
+        ");
+
+        DB::statement("
+            ALTER TABLE calendars
+            ADD CONSTRAINT calendars_merge_target_not_self_check
+            CHECK (merged_into_id IS NULL OR merged_into_id <> id)
         ");
 
         DB::statement("
@@ -238,6 +242,8 @@ return new class extends Migration
         DB::statement("CREATE UNIQUE INDEX event_publications_group_unique ON event_publications(event_id, group_id) WHERE group_id IS NOT NULL");
 
         Schema::create('event_person_participants', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            
             $table->foreignUuid('event_id')
                 ->constrained('events')
                 ->cascadeOnDelete();
@@ -247,12 +253,17 @@ return new class extends Migration
                 ->cascadeOnDelete();
 
             $table->timestampTz('created_at')->useCurrent();
+            $table->uuid('created_by')->nullable();
+            $table->timestampTz('updated_at')->useCurrent();
+            $table->uuid('updated_by')->nullable();
 
-            $table->primary(['event_id', 'person_id']);
+            $table->unique(['event_id', 'person_id'], 'event_person_participants_event_person_unique');
             $table->index('person_id', 'event_person_participants_person_index');
         });
 
         Schema::create('event_horse_participants', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+
             $table->foreignUuid('event_id')
                 ->constrained('events')
                 ->cascadeOnDelete();
@@ -262,8 +273,11 @@ return new class extends Migration
                 ->cascadeOnDelete();
 
             $table->timestampTz('created_at')->useCurrent();
+            $table->uuid('created_by')->nullable();
+            $table->timestampTz('updated_at')->useCurrent();
+            $table->uuid('updated_by')->nullable();
 
-            $table->primary(['event_id', 'horse_id']);
+            $table->unique(['event_id', 'horse_id'], 'event_horse_participants_event_horse_unique');
             $table->index('horse_id', 'event_horse_participants_horse_index');
         });
 
@@ -296,6 +310,33 @@ return new class extends Migration
                 'event_comments_author_user_index'
             );
         });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Foreign Keys
+        |--------------------------------------------------------------------------
+        */
+
+        $auditTables = [
+            'calendars' => ['created_by', 'updated_by'],
+            'calendar_permissions' => ['created_by', 'updated_by'],
+            'events' => ['created_by', 'updated_by'],
+            'event_permissions' => ['created_by', 'updated_by'],
+            'event_person_participants' => ['created_by', 'updated_by'],
+            'event_horse_participants' => ['created_by', 'updated_by'],
+            'event_comments' => ['created_by', 'deleted_by'],
+        ];
+
+        foreach ($auditTables as $tableName => $columns) {
+            Schema::table($tableName, function (Blueprint $table) use ($tableName, $columns) {
+                foreach ($columns as $column) {
+                    $table->foreign($column, "{$tableName}_{$column}_foreign")
+                        ->references('id')
+                        ->on('users')
+                        ->nullOnDelete();
+                }
+            });
+        }
     }
 
     public function down(): void
