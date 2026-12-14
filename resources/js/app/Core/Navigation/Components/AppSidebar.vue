@@ -161,11 +161,6 @@ const stableItems = computed<NavigationItem[]>(() => {
             href: basePath,
         },
         {
-            title: t('navigation.section.stable.category.people.title'),
-            icon: 'mdi-account-multiple-outline',
-            href: `${basePath}/people`,
-        },
-        {
             title: t('navigation.section.community.category.feed.title'),
             icon: 'mdi-newspaper-variant-outline',
             href: `${basePath}/feed`,
@@ -174,6 +169,11 @@ const stableItems = computed<NavigationItem[]>(() => {
             title: t('navigation.section.community.category.groups.title'),
             icon: 'mdi-account-group-outline',
             href: `${basePath}/groups`,
+        },
+        {
+            title: t('navigation.section.stable.category.people.title'),
+            icon: 'mdi-account-multiple-outline',
+            href: `${basePath}/people`,
         },
         {
             title: t('navigation.section.stable.category.horses.title'),
