@@ -115,6 +115,16 @@ const clubItems = computed<NavigationItem[]>(() => {
             href: basePath,
         },
         {
+            title: t('navigation.section.community.category.feed.title'),
+            icon: 'mdi-newspaper-variant-outline',
+            href: '/community/feed',
+        },
+        {
+            title: t('navigation.section.community.category.groups.title'),
+            icon: 'mdi-account-group-outline',
+            href: '/community/groups',
+        },
+        {
             title: t('navigation.section.club.category.people.title'),
             icon: 'mdi-account-multiple-outline',
             href: `${basePath}/people`,
@@ -154,6 +164,16 @@ const stableItems = computed<NavigationItem[]>(() => {
             title: t('navigation.section.stable.category.people.title'),
             icon: 'mdi-account-multiple-outline',
             href: `${basePath}/people`,
+        },
+        {
+            title: t('navigation.section.community.category.feed.title'),
+            icon: 'mdi-newspaper-variant-outline',
+            href: '/community/feed',
+        },
+        {
+            title: t('navigation.section.community.category.groups.title'),
+            icon: 'mdi-account-group-outline',
+            href: '/community/groups',
         },
         {
             title: t('navigation.section.stable.category.horses.title'),
