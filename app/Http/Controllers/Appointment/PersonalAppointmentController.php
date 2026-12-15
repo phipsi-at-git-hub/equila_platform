@@ -59,7 +59,8 @@ class PersonalAppointmentController extends Controller
             );
         }
 
-        return Inertia::render('Appointment/Pages/AppointmentsIndex', [
+        //return Inertia::render('Appointment/Pages/AppointmentsIndex', [
+        return Inertia::render('Appointment/Pages/AppointmentLayoutClickdummy', [
             'context' => [
                 'type' => 'personal',
                 'id' => $user->person_id,

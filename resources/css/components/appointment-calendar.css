@@ -112,3 +112,24 @@
         transition: none;
     }
 }
+
+/*
+* Calendar management
+*/
+.appointment-calendar-management {
+    &__item {
+        min-height: 88px;
+        padding-inline: 20px;
+    }
+
+    &__empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 220px;
+        text-align: center;
+        padding: 32px 20px;
+    }
+}
+

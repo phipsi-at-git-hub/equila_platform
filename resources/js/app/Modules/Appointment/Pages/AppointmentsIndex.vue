@@ -3,7 +3,8 @@ import { computed, ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 
-import AppointmentCalendar from '../Components/AppointmentsCalendar.vue';
+import AppointmentCalendar from '../Components/AppointmentCalendar.vue';
+import AppointmentCalendarManagement from '../Components/AppointmentCalendarManagement.vue';
 
 import AppLayout from '@Core/Layouts/AppLayout.vue';
 
@@ -137,6 +138,7 @@ const hasActiveFilters = computed(() =>
     search.value.trim() !== '' || selectedPeriod.value !== 'all',
 );
 
+/*
 const writableCalendarCount = computed(() =>
     props.calendars.filter((calendar) => calendar.canWrite).length,
 );
@@ -144,6 +146,7 @@ const writableCalendarCount = computed(() =>
 const manageableCalendarCount = computed(() =>
     props.calendars.filter((calendar) => calendar.canManage).length,
 );
+*/
 
 function resetFilters(): void {
     search.value = '';
@@ -186,6 +189,11 @@ function resetFilters(): void {
                 :context="context"
                 :calendars="calendars"
                 :appointments="appointments"
+            />
+
+            <AppointmentCalendarManagement
+                :context="context" 
+                :calendars="calendars"
             />
 
             <!-- Existing overview -->
