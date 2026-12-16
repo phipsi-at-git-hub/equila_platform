@@ -1,6 +1,6 @@
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import AppLayout from '@Core/Layouts/AppLayout.vue';
 
@@ -192,6 +192,25 @@ const monthLabel = computed(() =>
 );
 
 const weekdayLabels = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const hours = Array.from({ length: 24 }, (_, index) => index);
+const hourHeight = 40;
+const timeViewScrollContainer = ref<HTMLElement | null>(null);
+
+watch([calendarView, displayedDate], async ([view]) => {
+    if (view !== 'day' && view !== 'week') {
+        return;
+    }
+
+    await nextTick();
+
+    if (timeViewScrollContainer.value) {
+        const header = timeViewScrollContainer.value.querySelector<HTMLElement>(
+            '.calendar-time-view__header',
+        );
+        timeViewScrollContainer.value.scrollTop =
+            (header?.offsetHeight ?? 0) + 5 * hourHeight;
+    }
+});
 
 const viewDays = computed<CalendarDay[]>(() => {
     const displayed = new Date(displayedDate.value);
@@ -241,6 +260,21 @@ const viewDays = computed<CalendarDay[]>(() => {
     });
 });
 
+function getIsoWeekInfo(date: Date): { number: number; year: number } {
+    const value = new Date(Date.UTC(
+        date.getFullYear(),
+        date.getMonth(),
+        date.getDate(),
+    ));
+    const day = value.getUTCDay() || 7;
+    value.setUTCDate(value.getUTCDate() + 4 - day);
+    const year = value.getUTCFullYear();
+    const yearStart = new Date(Date.UTC(year, 0, 1));
+    const number = Math.ceil((((value.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+
+    return { number, year };
+}
+
 const periodLabel = computed(() => {
     if (calendarView.value === 'day') {
         return formatDate(displayedDate.value, {
@@ -259,14 +293,19 @@ const periodLabel = computed(() => {
             return '';
         }
 
-        return `${formatDate(first, {
-            day: 'numeric',
-            month: 'short',
-        })} – ${formatDate(last, {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-        })}`;
+        const sameMonth =
+            first.getMonth() === last.getMonth()
+            && first.getFullYear() === last.getFullYear();
+        const firstMonth = formatDate(first, {
+            month: sameMonth ? 'long' : 'short',
+        });
+        const lastMonth = formatDate(last, { month: 'short' });
+        const monthLabel = sameMonth
+            ? firstMonth
+            : `${firstMonth} – ${lastMonth}`;
+        const weekInfo = getIsoWeekInfo(first);
+
+        return `${monthLabel} ${weekInfo.year} · Woche ${weekInfo.number}`;
     }
 
     return monthLabel.value;
@@ -276,6 +315,92 @@ function appointmentsForDay(key: string): Appointment[] {
     return visibleAppointments.value
         .filter(appointment => appointment.date === key)
         .sort((a, b) => a.time.localeCompare(b.time));
+}
+
+function timeToMinutes(time: string): number {
+    const [hours, minutes] = time.split(':').map(Number);
+    return hours * 60 + minutes;
+}
+
+function appointmentTimelineStyle(
+    appointment: Appointment,
+    dayAppointments: Appointment[],
+): Record<string, string> {
+    const start = timeToMinutes(appointment.time);
+    const end = Math.max(start + 15, timeToMinutes(appointment.endTime));
+
+    // Build the connected overlap group so only appointments that collide
+    // share the available horizontal space.
+    const sorted = [...dayAppointments].sort((a, b) =>
+        timeToMinutes(a.time) - timeToMinutes(b.time)
+        || timeToMinutes(a.endTime) - timeToMinutes(b.endTime),
+    );
+    const groups: Appointment[][] = [];
+    let currentGroup: Appointment[] = [];
+    let groupEnd = -1;
+
+    for (const item of sorted) {
+        const itemStart = timeToMinutes(item.time);
+        const itemEnd = Math.max(itemStart + 15, timeToMinutes(item.endTime));
+
+        if (currentGroup.length && itemStart >= groupEnd) {
+            groups.push(currentGroup);
+            currentGroup = [];
+            groupEnd = -1;
+        }
+
+        currentGroup.push(item);
+        groupEnd = Math.max(groupEnd, itemEnd);
+    }
+
+    if (currentGroup.length) {
+        groups.push(currentGroup);
+    }
+
+    const group = groups.find(items => items.some(item => item.id === appointment.id)) ?? [appointment];
+    const lanes: Array<{ end: number; items: Appointment[] }> = [];
+    const laneById = new Map<number, number>();
+
+    for (const item of group) {
+        const itemStart = timeToMinutes(item.time);
+        const itemEnd = Math.max(itemStart + 15, timeToMinutes(item.endTime));
+        let laneIndex = lanes.findIndex(lane => lane.end <= itemStart);
+
+        if (laneIndex === -1) {
+            laneIndex = lanes.length;
+            lanes.push({ end: itemEnd, items: [] });
+        }
+
+        lanes[laneIndex].end = itemEnd;
+        lanes[laneIndex].items.push(item);
+        laneById.set(item.id, laneIndex);
+    }
+
+    const laneCount = Math.max(1, lanes.length);
+    const width = 100 / laneCount;
+    const lane = laneById.get(appointment.id) ?? 0;
+    const duration = Math.max(15, end - start);
+
+    return {
+        top: `${(start / 60) * hourHeight}px`,
+        height: `${Math.max(22, (duration / 60) * hourHeight - 2)}px`,
+        left: `calc(${lane * width}% + 3px)`,
+        width: `calc(${width}% - 6px)`,
+        borderLeftColor: calendarFor(appointment.calendarId)?.color ?? '#5276B8',
+    };
+}
+
+function appointmentDuration(start: string, end: string): number {
+    return Math.max(1, timeToMinutes(end) - timeToMinutes(start));
+}
+
+function addMinutesToTime(time: string, minutes: number): string {
+    const total = (timeToMinutes(time) + minutes) % (24 * 60);
+    const normalized = (total + 24 * 60) % (24 * 60);
+    const hours = String(Math.floor(normalized / 60)).padStart(2, '0');
+    const remainingMinutes = String(normalized % 60).padStart(2, '0');
+
+    return `${hours}:${remainingMinutes}`;
 }
 
 function calendarFor(id: string): Calendar | undefined {
@@ -329,15 +454,25 @@ function nextYear(): void {
 
 function goToToday(): void {
     selectedDate.value = todayKey;
-    displayedDate.value = new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        1,
-    );
+
+    // Month view is anchored to the first day of the current month.
+    // Day and week views must be anchored to the actual current date,
+    // otherwise their visible period remains at the first of the month.
+    displayedDate.value = calendarView.value === 'month'
+        ? new Date(today.getFullYear(), today.getMonth(), 1)
+        : new Date(today.getFullYear(), today.getMonth(), today.getDate());
 }
 
 function changeView(view: CalendarView): void {
+    // Keep every view focused on the selected date. If there is no selection,
+    // fall back to today. Month view is anchored to the first of that month;
+    // day and week views are anchored to the exact date.
+    const anchorDate = parseDate(selectedDate.value || todayKey);
+
     calendarView.value = view;
+    displayedDate.value = view === 'month'
+        ? new Date(anchorDate.getFullYear(), anchorDate.getMonth(), 1)
+        : new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate());
 }
 
 function toggleCalendar(id: string): void {
@@ -428,6 +563,8 @@ function removeCalendar(): void {
 // Appointment creation and details
 
 const appointmentDialogOpen = ref(false);
+const editingAppointmentId = ref<number | null>(null);
+const appointmentDurationMinutes = ref(60);
 const appointmentTitle = ref('');
 const appointmentDate = ref(todayKey);
 const appointmentTime = ref('09:00');
@@ -444,7 +581,52 @@ function openAppointmentDetails(appointment: Appointment): void {
     detailDialogOpen.value = true;
 }
 
+function openEditAppointmentDialog(appointment: Appointment): void {
+    editingAppointmentId.value = appointment.id;
+    appointmentTitle.value = appointment.title;
+    appointmentDate.value = appointment.date;
+    appointmentTime.value = appointment.time;
+    appointmentEndTime.value = appointment.endTime;
+    appointmentDurationMinutes.value = appointmentDuration(
+        appointment.time,
+        appointment.endTime,
+    );
+    appointmentCalendarId.value = appointment.calendarId;
+    appointmentLocation.value = appointment.location;
+    appointmentDescription.value = appointment.description ?? '';
+
+    detailDialogOpen.value = false;
+    appointmentDialogOpen.value = true;
+}
+
+function updateAppointmentStartTime(value: string | null): void {
+    if (!value) {
+        return;
+    }
+
+    appointmentTime.value = value;
+    appointmentEndTime.value = addMinutesToTime(
+        value,
+        appointmentDurationMinutes.value,
+    );
+}
+
+function updateAppointmentEndTime(value: string | null): void {
+    if (!value) {
+        return;
+    }
+
+    appointmentEndTime.value = value;
+    const duration = timeToMinutes(value) - timeToMinutes(appointmentTime.value);
+
+    if (duration > 0) {
+        appointmentDurationMinutes.value = duration;
+    }
+}
+
 function openAppointmentDialog(): void {
+    editingAppointmentId.value = null;
+    appointmentDurationMinutes.value = 60;
     appointmentTitle.value = '';
     appointmentDate.value = selectedDate.value;
     appointmentTime.value = '09:00';
@@ -466,12 +648,12 @@ function saveAppointment(): void {
         !appointmentTitle.value.trim()
         || !appointmentCalendarId.value
         || !appointmentDate.value
+        || timeToMinutes(appointmentEndTime.value) <= timeToMinutes(appointmentTime.value)
     ) {
         return;
     }
 
-    appointments.value.push({
-        id: Date.now(),
+    const appointmentData = {
         title: appointmentTitle.value.trim(),
         date: appointmentDate.value,
         time: appointmentTime.value,
@@ -479,7 +661,22 @@ function saveAppointment(): void {
         calendarId: appointmentCalendarId.value,
         location: appointmentLocation.value.trim(),
         description: appointmentDescription.value.trim(),
-    });
+    };
+
+    if (editingAppointmentId.value !== null) {
+        const existingAppointment = appointments.value.find(
+            appointment => appointment.id === editingAppointmentId.value,
+        );
+
+        if (existingAppointment) {
+            Object.assign(existingAppointment, appointmentData);
+        }
+    } else {
+        appointments.value.push({
+            id: Date.now(),
+            ...appointmentData,
+        });
+    }
 
     const date = parseDate(appointmentDate.value);
 
@@ -622,56 +819,36 @@ function deleteAppointment(id: number): void {
                             </div>
                         </div>
 
-                        <div
-                            class="calendar-grid"
-                            :class="`calendar-grid--${calendarView}`"
-                        >
-                            <template v-if="calendarView !== 'day'">
-                                <div
-                                    v-for="weekday in weekdayLabels"
-                                    :key="weekday"
-                                    class="calendar-weekday"
-                                >
-                                    {{ weekday }}
-                                </div>
-                            </template>
+                        <div v-if="calendarView === 'month'" class="calendar-grid calendar-grid--month">
+                            <div
+                                v-for="weekday in weekdayLabels"
+                                :key="weekday"
+                                class="calendar-weekday"
+                            >
+                                {{ weekday }}
+                            </div>
 
                             <section
                                 v-for="day in viewDays"
                                 :key="day.key"
                                 class="calendar-day"
                                 :class="{
-                                    'calendar-day--outside':
-                                        calendarView === 'month' && !day.inCurrentMonth,
+                                    'calendar-day--outside': !day.inCurrentMonth,
                                     'calendar-day--today': day.isToday,
-                                    'calendar-day--selected':
-                                        day.isSelected
-                                        && (calendarView !== 'month' || day.inCurrentMonth),
+                                    'calendar-day--selected': day.isSelected && day.inCurrentMonth,
                                 }"
                                 role="button"
                                 tabindex="0"
                                 :aria-label="formatDate(day.date, {
-                                    weekday: 'long',
-                                    day: 'numeric',
-                                    month: 'long',
-                                    year: 'numeric',
+                                    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
                                 })"
                                 @click="handleDayClick(day)"
                                 @keydown.enter.prevent="handleDayClick(day)"
                                 @keydown.space.prevent="handleDayClick(day)"
                             >
                                 <div class="calendar-day__header">
-                                    <span class="calendar-day__weekday">
-                                        {{ formatDate(day.date, {
-                                            weekday: 'short',
-                                        }) }}
-                                    </span>
-
-                                    <span class="calendar-day__number">
-                                        {{ day.day }}
-                                    </span>
+                                    <span class="calendar-day__number">{{ day.day }}</span>
                                 </div>
-
                                 <div class="calendar-day__appointments">
                                     <button
                                         v-for="appointment in appointmentsForDay(day.key)"
@@ -679,29 +856,84 @@ function deleteAppointment(id: number): void {
                                         type="button"
                                         class="calendar-event"
                                         @click.stop="openAppointmentDetails(appointment)"
-                                        @keydown.enter.stop="openAppointmentDetails(appointment)"
                                     >
                                         <span
                                             class="calendar-event__dot"
-                                            :style="{
-                                                backgroundColor:
-                                                    calendarFor(appointment.calendarId)?.color
-                                                    ?? 'currentColor',
-                                            }"
+                                            :style="{ backgroundColor: calendarFor(appointment.calendarId)?.color ?? 'currentColor' }"
                                         />
-
                                         <span class="calendar-event__content">
-                                            <span class="calendar-event__time">
-                                                {{ appointment.time }}
-                                            </span>
-
-                                            <span class="calendar-event__title">
-                                                {{ appointment.title }}
-                                            </span>
+                                            <span class="calendar-event__time">{{ appointment.time }}</span>
+                                            <span class="calendar-event__title">{{ appointment.title }}</span>
                                         </span>
                                     </button>
                                 </div>
                             </section>
+                        </div>
+
+                        <div
+                            v-else
+                            ref="timeViewScrollContainer"
+                            class="calendar-time-view"
+                            :class="`calendar-time-view--${calendarView}`"
+                        >
+                            <div class="calendar-time-view__header">
+                                <div class="calendar-time-view__axis-spacer" />
+                                <button
+                                    v-for="day in viewDays"
+                                    :key="day.key"
+                                    type="button"
+                                    class="calendar-time-view__day-heading"
+                                    :class="{
+                                        'calendar-time-view__day-heading--today': day.isToday,
+                                        'calendar-time-view__day-heading--selected': day.isSelected,
+                                    }"
+                                    @click="handleDayClick(day)"
+                                >
+                                    <span>{{ formatDate(day.date, { weekday: 'short' }) }}</span>
+                                    <strong>{{ day.day }}</strong>
+                                </button>
+                            </div>
+
+                            <div class="calendar-time-view__body">
+                                <div class="calendar-time-view__axis">
+                                    <div
+                                        v-for="hour in hours"
+                                        :key="hour"
+                                        class="calendar-time-view__hour-label"
+                                    >
+                                        {{ String(hour).padStart(2, '0') }}:00
+                                    </div>
+                                </div>
+
+                                <section
+                                    v-for="day in viewDays"
+                                    :key="day.key"
+                                    class="calendar-time-view__day calendar-day"
+                                    :class="{
+                                        'calendar-day--today': day.isToday,
+                                        'calendar-day--selected': day.isSelected,
+                                    }"
+                                    :aria-label="formatDate(day.date, {
+                                        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+                                    })"
+                                    @click="handleDayClick(day)"
+                                >
+                                    <button
+                                        v-for="appointment in appointmentsForDay(day.key)"
+                                        :key="appointment.id"
+                                        type="button"
+                                        class="calendar-time-view__event"
+                                        :style="appointmentTimelineStyle(appointment, appointmentsForDay(day.key))"
+                                        @click.stop="openAppointmentDetails(appointment)"
+                                    >
+                                        <span class="calendar-time-view__event-time">
+                                            {{ appointment.time }} – {{ appointment.endTime }}
+                                        </span>
+                                        <strong>{{ appointment.title }}</strong>
+                                        <small>{{ calendarFor(appointment.calendarId)?.name }}</small>
+                                    </button>
+                                </section>
+                            </div>
                         </div>
                     </v-card>
                 </main>
@@ -858,7 +1090,7 @@ function deleteAppointment(id: number): void {
 
             <v-dialog v-model="appointmentDialogOpen" max-width="520">
                 <v-card>
-                    <v-card-title>Neuer Termin</v-card-title>
+                    <v-card-title>{{ editingAppointmentId !== null ? 'Termin bearbeiten' : 'Neuer Termin' }}</v-card-title>
 
                     <v-card-text>
                         <v-text-field
@@ -873,21 +1105,26 @@ function deleteAppointment(id: number): void {
                             label="Datum"
                             type="date"
                             variant="outlined"
+                            append-inner-icon="mdi-calendar"
                         />
 
                         <div class="dialog-time-fields">
                             <v-text-field
-                                v-model="appointmentTime"
+                                :model-value="appointmentTime"
                                 label="Beginn"
                                 type="time"
                                 variant="outlined"
+                                append-inner-icon="mdi-clock-outline"
+                                @update:model-value="updateAppointmentStartTime"
                             />
 
                             <v-text-field
-                                v-model="appointmentEndTime"
+                                :model-value="appointmentEndTime"
                                 label="Ende"
                                 type="time"
                                 variant="outlined"
+                                append-inner-icon="mdi-clock-outline"
+                                @update:model-value="updateAppointmentEndTime"
                             />
                         </div>
 
@@ -924,10 +1161,10 @@ function deleteAppointment(id: number): void {
                         </v-btn>
                         <v-btn
                             color="primary"
-                            :disabled="!appointmentTitle.trim() || !appointmentCalendarId"
+                            :disabled="!appointmentTitle.trim() || !appointmentCalendarId || !appointmentDate || timeToMinutes(appointmentEndTime) <= timeToMinutes(appointmentTime)"
                             @click="saveAppointment"
                         >
-                            Speichern
+                            {{ editingAppointmentId !== null ? 'Änderungen speichern' : 'Speichern' }}
                         </v-btn>
                     </v-card-actions>
                 </v-card>
@@ -987,6 +1224,15 @@ function deleteAppointment(id: number): void {
                     </v-card-text>
 
                     <v-card-actions>
+                        <v-btn
+                            color="primary"
+                            variant="text"
+                            prepend-icon="mdi-pencil-outline"
+                            @click="openEditAppointmentDialog(selectedAppointment)"
+                        >
+                            Bearbeiten
+                        </v-btn>
+
                         <v-btn
                             color="error"
                             variant="text"
@@ -1153,14 +1399,14 @@ function deleteAppointment(id: number): void {
 
 .appointments-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) 280px;
     grid-template-areas: "calendar sidebar";
     align-items: start;
     gap: 20px;
 }
 
 .appointments-layout--left {
-    grid-template-columns: 340px minmax(0, 1fr);
+    grid-template-columns: 280px minmax(0, 1fr);
     grid-template-areas: "sidebar calendar";
 }
 
@@ -1411,6 +1657,182 @@ function deleteAppointment(id: number): void {
     display: inline;
 }
 
+.calendar-grid--month {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calendar-time-view {
+    max-height: 570px;
+    overflow: auto;
+    padding: 0 16px 16px;
+}
+
+.calendar-time-view__header,
+.calendar-time-view__body {
+    display: grid;
+    grid-template-columns: 48px repeat(var(--time-view-columns), minmax(0, 1fr));
+    column-gap: 6px;
+}
+
+.calendar-time-view--day {
+    --time-view-columns: 1;
+}
+
+.calendar-time-view--week {
+    --time-view-columns: 7;
+}
+
+.calendar-time-view__header {
+    position: sticky;
+    z-index: 4;
+    top: 0;
+    padding-bottom: 8px;
+    background: rgb(var(--v-theme-surface));
+}
+
+.calendar-time-view__day-heading {
+    display: flex;
+    min-width: 0;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 0;
+    border-radius: var(--sm-radius-control);
+    background: var(--sm-theme-surface-soft);
+    color: inherit;
+    cursor: pointer;
+}
+
+.calendar-time-view__day-heading:hover {
+    background: rgba(var(--v-theme-on-surface), 0.045);
+    box-shadow: inset 0 0 0 1px rgba(var(--v-theme-primary), 0.22);
+}
+
+.calendar-time-view__day-heading span {
+    color: rgb(var(--v-theme-secondary));
+    font-size: 12px;
+}
+
+.calendar-time-view__day-heading strong {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    font-size: 13px;
+}
+
+.calendar-time-view__day-heading--today strong {
+    border-color: rgb(var(--v-theme-primary));
+    color: rgb(var(--v-theme-primary));
+}
+
+.calendar-time-view__day-heading--selected strong {
+    background: rgb(var(--v-theme-primary));
+    color: white;
+}
+
+.calendar-time-view__axis,
+.calendar-time-view__day {
+    position: relative;
+    min-width: 0;
+    height: calc(24 * var(--time-view-hour-height));
+}
+
+.calendar-time-view__axis {
+    --time-view-hour-height: 40px;
+}
+
+.calendar-time-view__hour-label {
+    height: var(--time-view-hour-height);
+    padding-right: 7px;
+    color: rgb(var(--v-theme-secondary));
+    font-size: 10px;
+    text-align: right;
+    transform: translateY(-6px);
+}
+
+.calendar-time-view__day {
+    --time-view-hour-height: 40px;
+    display: block;
+    min-height: 0;
+    height: calc(24 * var(--time-view-hour-height));
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--sm-radius-control);
+    background: var(--sm-theme-surface-soft);
+    cursor: default;
+}
+
+.calendar-time-view__day:hover {
+    box-shadow: none;
+}
+
+.calendar-time-view--week .calendar-time-view__day {
+    cursor: pointer;
+    transition: box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.calendar-time-view--week .calendar-time-view__day:hover {
+    box-shadow: inset 0 0 0 1px rgba(var(--v-theme-primary), 0.22);
+}
+
+/* Reuse the month-view state classes without a separate time-view treatment. */
+.calendar-time-view__day.calendar-day--today {
+    box-shadow: inset 0 0 0 1px rgba(var(--v-theme-primary), 0.45);
+}
+
+.calendar-time-view__day.calendar-day--selected {
+    box-shadow: inset 0 0 0 2px rgb(var(--v-theme-primary));
+}
+
+.calendar-time-view--week .calendar-time-view__day.calendar-day--selected {
+    box-shadow: inset 0 0 0 2px rgb(var(--v-theme-primary));
+}
+
+.calendar-time-view__event {
+    position: absolute;
+    z-index: 2;
+    right: 3px;
+    left: 3px;
+    display: flex;
+    min-width: 0;
+    min-height: 20px;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 4px 6px;
+    border: 0;
+    border-left: 3px solid;
+    border-radius: 4px;
+    background: rgba(var(--v-theme-primary), 0.10);
+    color: rgb(var(--v-theme-on-surface));
+    cursor: pointer;
+    text-align: left;
+}
+
+.calendar-time-view__event:hover {
+    filter: brightness(0.96);
+}
+
+.calendar-time-view__event-time,
+.calendar-time-view__event small {
+    overflow: hidden;
+    color: rgb(var(--v-theme-secondary));
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.calendar-time-view__event strong {
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+}
+
 .sidebar-section {
     padding: 20px;
 }
@@ -1643,11 +2065,11 @@ function deleteAppointment(id: number): void {
 
 @media (max-width: 1100px) {
     .appointments-layout {
-        grid-template-columns: minmax(0, 1fr) 300px;
+        grid-template-columns: minmax(0, 1fr) 260px;
     }
 
     .appointments-layout--left {
-        grid-template-columns: 300px minmax(0, 1fr);
+        grid-template-columns: 260px minmax(0, 1fr);
     }
 
     .calendar-day {
@@ -1764,6 +2186,16 @@ function deleteAppointment(id: number): void {
     .calendar-grid--week {
         overflow-x: auto;
         grid-template-columns: repeat(7, minmax(115px, 1fr));
+    }
+
+    .calendar-time-view {
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+
+    .calendar-time-view--week .calendar-time-view__header,
+    .calendar-time-view--week .calendar-time-view__body {
+        min-width: 820px;
     }
 
     .calendar-grid--week .calendar-day {
