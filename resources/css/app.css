@@ -6,6 +6,7 @@
 @import './abstracts/themes.css';
 
 @import './base/reset.css';
+@import './base/scrollbar.css';
 @import './base/typography.css';
 @import './base/global.css';
 
