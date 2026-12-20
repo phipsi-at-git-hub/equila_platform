@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
 import { Head } from '@inertiajs/vue3';
@@ -313,8 +312,14 @@ const viewDays = computed<CalendarDay[]>(() => {
         count = 7;
     } else {
         const offset = (firstOfMonth.getDay() + 6) % 7;
+        const daysInMonth = new Date(
+            displayed.getFullYear(),
+            displayed.getMonth() + 1,
+            0,
+        ).getDate();
+
         start = addDays(firstOfMonth, -offset);
-        count = 42;
+        count = Math.ceil((offset + daysInMonth) / 7) * 7;
     }
 
     return Array.from({ length: count }, (_, index) => {
@@ -950,9 +955,10 @@ function deleteAppointment(id: number): void {
                                 <div class="calendar-day__header">
                                     <span class="calendar-day__number">{{ day.day }}</span>
                                 </div>
+
                                 <div class="calendar-day__appointments">
                                     <button
-                                        v-for="appointment in appointmentsForDay(day.key)"
+                                        v-for="appointment in appointmentsForDay(day.key).slice(0, 2)"
                                         :key="appointment.id"
                                         type="button"
                                         class="calendar-event"
@@ -960,13 +966,32 @@ function deleteAppointment(id: number): void {
                                     >
                                         <span
                                             class="calendar-event__dot"
-                                            :style="{ backgroundColor: calendarFor(appointment.calendarId)?.color ?? 'currentColor' }"
+                                            :style="{
+                                                backgroundColor:
+                                                    calendarFor(appointment.calendarId)?.color
+                                                    ?? 'currentColor',
+                                            }"
                                         />
+
                                         <span class="calendar-event__content">
-                                            <span class="calendar-event__time">{{ appointment.time }}</span>
-                                            <span class="calendar-event__title">{{ appointment.title }}</span>
+                                            <span class="calendar-event__time">
+                                                {{ appointment.time }}
+                                            </span>
+                                            <span class="calendar-event__title">
+                                                {{ appointment.title }}
+                                            </span>
                                         </span>
                                     </button>
+
+                                    <div
+                                        v-if="appointmentsForDay(day.key).length > 2"
+                                        class="calendar-day__more"
+                                        :aria-label="`${appointmentsForDay(day.key).length - 2} weitere Termine`"
+                                        :title="`${appointmentsForDay(day.key).length - 2} weitere Termine`"
+                                    >
+                                        <v-icon size="14">mdi-dots-horizontal</v-icon>
+                                        <span>+{{ appointmentsForDay(day.key).length - 2 }}</span>
+                                    </div>
                                 </div>
                             </section>
                         </div>
@@ -2691,5 +2716,58 @@ List view specific
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 22px;
+}
+
+
+
+.calendar-grid--month {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: auto;
+    grid-auto-rows: 132px;
+}
+
+.calendar-grid--month .calendar-day {
+    min-height: 0;
+    height: 132px;
+}
+
+.calendar-grid--month .calendar-day__appointments {
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+    gap: 2px;
+    padding: 2px 5px 5px;
+}
+
+.calendar-grid--month .calendar-event {
+    min-height: 0;
+    padding: 3px 5px;
+    gap: 5px;
+}
+
+.calendar-grid--month .calendar-event__content {
+    gap: 1px;
+}
+
+.calendar-grid--month .calendar-event__time {
+    font-size: 10px;
+    line-height: 1.2;
+}
+
+.calendar-grid--month .calendar-event__title {
+    font-size: 11px;
+    line-height: 1.2;
+}
+
+.calendar-day__more {
+    display: flex;
+    min-height: 18px;
+    align-items: center;
+    gap: 3px;
+    padding: 0 5px;
+    color: rgb(var(--v-theme-secondary));
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
 }
 </style>
