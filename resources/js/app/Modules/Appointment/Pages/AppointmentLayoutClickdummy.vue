@@ -4,7 +4,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import AppLayout from '@Core/Layouts/AppLayout.vue';
 
-type CalendarView = 'day' | 'week' | 'month';
+type CalendarView = 'day' | 'week' | 'month' | 'list';
 
 interface Calendar {
     id: string;
@@ -165,6 +165,56 @@ const visibleAppointments = computed(() =>
     ),
 );
 
+interface AppointmentGroup {
+    key: string;
+    date: Date;
+    appointments: Appointment[];
+}
+
+const listAppointmentGroups = computed<AppointmentGroup[]>(() => {
+    const start = new Date(
+        displayedDate.value.getFullYear(),
+        displayedDate.value.getMonth(),
+        displayedDate.value.getDate(),
+    );
+
+    const end = addDays(start, 28);
+
+    const appointmentsInPeriod = visibleAppointments.value
+        .filter(appointment => {
+            const date = parseDate(appointment.date);
+
+            return date >= start && date < end;
+        })
+        .sort((a, b) => {
+            const dateComparison = a.date.localeCompare(b.date);
+
+            return dateComparison !== 0
+                ? dateComparison
+                : a.time.localeCompare(b.time);
+        });
+
+    const groups = new Map<string, AppointmentGroup>();
+
+    for (const appointment of appointmentsInPeriod) {
+        let group = groups.get(appointment.date);
+
+        if (!group) {
+            group = {
+                key: appointment.date,
+                date: parseDate(appointment.date),
+                appointments: [],
+            };
+
+            groups.set(appointment.date, group);
+        }
+
+        group.appointments.push(appointment);
+    }
+
+    return Array.from(groups.values());
+});
+
 const selectedDateObject = computed(() =>
     parseDate(selectedDate.value),
 );
@@ -283,6 +333,24 @@ const periodLabel = computed(() => {
             month: 'long',
             year: 'numeric',
         });
+    }
+
+    if (calendarView.value === 'list') {
+        const first = new Date(
+            displayedDate.value.getFullYear(),
+            displayedDate.value.getMonth(),
+            displayedDate.value.getDate(),
+        );
+        const last = addDays(first, 27);
+
+        return `${formatDate(first, {
+            day: 'numeric',
+            month: 'long',
+        })} – ${formatDate(last, {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+        })}`;
     }
 
     if (calendarView.value === 'week') {
@@ -432,6 +500,8 @@ function shiftPeriod(direction: number): void {
         date.setDate(date.getDate() + direction);
     } else if (calendarView.value === 'week') {
         date.setDate(date.getDate() + direction * 7);
+    } else if (calendarView.value === 'list') {
+        date.setDate(date.getDate() + direction * 28);
     } else {
         date.setMonth(date.getMonth() + direction);
     }
@@ -815,6 +885,7 @@ function deleteAppointment(id: number): void {
                                     <v-btn value="day">Tag</v-btn>
                                     <v-btn value="week">Woche</v-btn>
                                     <v-btn value="month">Monat</v-btn>
+                                    <v-btn value="list">Liste</v-btn>
                                 </v-btn-toggle>
                             </div>
                         </div>
@@ -868,6 +939,103 @@ function deleteAppointment(id: number): void {
                                     </button>
                                 </div>
                             </section>
+                        </div>
+
+                        <div
+                            v-else-if="calendarView === 'list'"
+                            class="calendar-list"
+                        >
+                            <div
+                                v-if="listAppointmentGroups.length"
+                                class="calendar-list__groups"
+                            >
+                                <section
+                                    v-for="group in listAppointmentGroups"
+                                    :key="group.key"
+                                    class="calendar-list__day"
+                                >
+                                    <header class="calendar-list__day-header">
+                                        <div class="calendar-list__weekday">
+                                            {{ formatDate(group.date, { weekday: 'long' }) }}
+                                        </div>
+
+                                        <div class="calendar-list__date">
+                                            {{ formatDate(group.date, {
+                                                day: 'numeric',
+                                                month: 'long',
+                                                year: 'numeric',
+                                            }) }}
+                                        </div>
+
+                                        <span class="calendar-list__count">
+                                            {{ group.appointments.length }}
+                                            {{ group.appointments.length === 1 ? 'Termin' : 'Termine' }}
+                                        </span>
+                                    </header>
+
+                                    <div class="calendar-list__appointments">
+                                        <button
+                                            v-for="appointment in group.appointments"
+                                            :key="appointment.id"
+                                            type="button"
+                                            class="calendar-list__appointment"
+                                            @click="openAppointmentDetails(appointment)"
+                                        >
+                                            <span class="calendar-list__time">
+                                                {{ appointment.time }}
+                                                <span>– {{ appointment.endTime }}</span>
+                                            </span>
+
+                                            <span
+                                                class="calendar-list__color"
+                                                :style="{
+                                                    backgroundColor:
+                                                        calendarFor(appointment.calendarId)?.color
+                                                        ?? 'currentColor',
+                                                }"
+                                            />
+
+                                            <span class="calendar-list__content">
+                                                <strong class="calendar-list__title">
+                                                    {{ appointment.title }}
+                                                </strong>
+
+                                                <span class="calendar-list__meta">
+                                                    {{ calendarFor(appointment.calendarId)?.name }}
+
+                                                    <template v-if="appointment.location">
+                                                        <span class="calendar-list__separator">·</span>
+                                                        {{ appointment.location }}
+                                                    </template>
+                                                </span>
+                                            </span>
+
+                                            <v-icon
+                                                class="calendar-list__arrow"
+                                                size="18"
+                                            >
+                                                mdi-chevron-right
+                                            </v-icon>
+                                        </button>
+                                    </div>
+                                </section>
+                            </div>
+
+                            <div
+                                v-else
+                                class="calendar-list__empty"
+                            >
+                                <v-icon size="36" color="secondary">
+                                    mdi-calendar-blank-outline
+                                </v-icon>
+
+                                <strong>Keine Termine in diesem Zeitraum</strong>
+
+                                <span>
+                                    Für die kommenden vier Wochen sind in den ausgewählten Kalendern
+                                    keine Termine eingetragen.
+                                </span>
+                            </div>
                         </div>
 
                         <div
@@ -2205,6 +2373,183 @@ function deleteAppointment(id: number): void {
     .dialog-time-fields {
         grid-template-columns: 1fr;
         gap: 0;
+    }
+}
+
+
+/************************************************
+List view specific
+*************************************************/
+/* Four-week appointment list */
+.calendar-list {
+    min-height: 420px;
+    padding: 8px 24px 24px;
+    overflow-y: auto;
+}
+
+.calendar-list__groups {
+    display: flex;
+    flex-direction: column;
+}
+
+.calendar-list__day {
+    padding: 20px 0 16px;
+}
+
+.calendar-list__day + .calendar-list__day {
+    border-top: 1px solid var(--sm-border-color, rgba(128, 128, 128, 0.18));
+}
+
+.calendar-list__day-header {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin-bottom: 10px;
+}
+
+.calendar-list__weekday {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sm-text-primary, inherit);
+}
+
+.calendar-list__date {
+    font-size: 13px;
+    color: var(--sm-text-secondary, #777);
+}
+
+.calendar-list__count {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--sm-text-secondary, #888);
+}
+
+.calendar-list__appointments {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.calendar-list__appointment {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 58px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.calendar-list__appointment:hover {
+    background: rgba(128, 128, 128, 0.08);
+}
+
+.calendar-list__time {
+    flex: 0 0 105px;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.calendar-list__time span {
+    font-weight: 400;
+    color: var(--sm-text-secondary, #888);
+}
+
+.calendar-list__color {
+    flex: 0 0 3px;
+    align-self: stretch;
+    min-height: 32px;
+    border-radius: 3px;
+}
+
+.calendar-list__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    gap: 4px;
+}
+
+.calendar-list__title {
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.calendar-list__meta {
+    overflow: hidden;
+    font-size: 11px;
+    color: var(--sm-text-secondary, #888);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.calendar-list__separator {
+    padding: 0 4px;
+}
+
+.calendar-list__arrow {
+    flex: 0 0 auto;
+    color: var(--sm-text-secondary, #999);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.calendar-list__appointment:hover .calendar-list__arrow {
+    opacity: 1;
+}
+
+.calendar-list__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 360px;
+    padding: 32px;
+    text-align: center;
+}
+
+.calendar-list__empty strong {
+    font-size: 14px;
+}
+
+.calendar-list__empty span {
+    max-width: 320px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--sm-text-secondary, #888);
+}
+
+@media (max-width: 700px) {
+    .calendar-list {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .calendar-list__appointment {
+        gap: 9px;
+        padding-right: 6px;
+        padding-left: 6px;
+    }
+
+    .calendar-list__time {
+        flex-basis: 88px;
+        font-size: 11px;
+    }
+
+    .calendar-list__arrow {
+        opacity: 1;
     }
 }
 </style>
