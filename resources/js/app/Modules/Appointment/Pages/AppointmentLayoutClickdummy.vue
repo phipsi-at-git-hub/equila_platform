@@ -13,6 +13,8 @@ interface Calendar {
     enabled: boolean;
 }
 
+type AppointmentVisibility = 'public' | 'protected' | 'private';
+
 interface Appointment {
     id: number;
     title: string;
@@ -22,6 +24,10 @@ interface Appointment {
     calendarId: string;
     location: string;
     description?: string;
+    participants: string[];
+    visibility: AppointmentVisibility;
+    canEdit: boolean;
+    canComment: boolean;
 }
 
 interface CalendarDay {
@@ -102,6 +108,10 @@ const appointments = ref<Appointment[]>([
         calendarId: 'stable',
         location: 'Gestüt Sonnenhof',
         description: 'Regelmäßige Untersuchung und Impfkontrolle.',
+        participants: ['Anna Müller', 'Thomas Weber'],
+        visibility: 'protected',
+        canEdit: true,
+        canComment: true,
     },
     {
         id: 2,
@@ -112,6 +122,10 @@ const appointments = ref<Appointment[]>([
         calendarId: 'personal',
         location: 'Reithalle',
         description: 'Trainingseinheit mit anschließendem Feedback.',
+        participants: ['Anna Müller', 'Thomas Weber'],
+        visibility: 'protected',
+        canEdit: true,
+        canComment: true,
     },
     {
         id: 3,
@@ -122,6 +136,10 @@ const appointments = ref<Appointment[]>([
         calendarId: 'club',
         location: 'Vereinsheim',
         description: 'Reguläre Mitgliederversammlung des Reitvereins.',
+        participants: ['Anna Müller', 'Thomas Weber'],
+        visibility: 'protected',
+        canEdit: true,
+        canComment: true,
     },
     {
         id: 4,
@@ -132,6 +150,10 @@ const appointments = ref<Appointment[]>([
         calendarId: 'stable',
         location: 'Gestüt Sonnenhof',
         description: 'Besprechung der aktuellen Stallorganisation.',
+        participants: ['Anna Müller', 'Thomas Weber'],
+        visibility: 'protected',
+        canEdit: true,
+        canComment: true,
     },
     {
         id: 5,
@@ -141,6 +163,10 @@ const appointments = ref<Appointment[]>([
         endTime: '16:30',
         calendarId: 'personal',
         location: 'Außenplatz',
+        participants: ['Anna Müller', 'Thomas Weber'],
+        visibility: 'protected',
+        canEdit: true,
+        canComment: true,
     },
     {
         id: 6,
@@ -150,6 +176,10 @@ const appointments = ref<Appointment[]>([
         endTime: '17:00',
         calendarId: 'club',
         location: 'Turniergelände',
+        participants: ['Anna Müller', 'Thomas Weber'],
+        visibility: 'protected',
+        canEdit: true,
+        canComment: true,
     },
 ]);
 
@@ -1001,12 +1031,53 @@ function deleteAppointment(id: number): void {
                                                 </strong>
 
                                                 <span class="calendar-list__meta">
-                                                    {{ calendarFor(appointment.calendarId)?.name }}
+                                                    <span class="calendar-list__meta-item">
+                                                        <v-icon size="14">mdi-calendar-blank-outline</v-icon>
+                                                        {{ calendarFor(appointment.calendarId)?.name }}
+                                                    </span>
 
-                                                    <template v-if="appointment.location">
-                                                        <span class="calendar-list__separator">·</span>
+                                                    <span
+                                                        v-if="appointment.location"
+                                                        class="calendar-list__meta-item"
+                                                    >
+                                                        <v-icon size="14">mdi-map-marker-outline</v-icon>
                                                         {{ appointment.location }}
-                                                    </template>
+                                                    </span>
+
+                                                    <span class="calendar-list__meta-item">
+                                                        <v-icon size="14">mdi-account-group-outline</v-icon>
+                                                        {{ appointment.participants.join(', ') }}
+                                                    </span>
+                                                </span>
+
+                                                <span class="calendar-list__chips">
+                                                    <v-chip
+                                                        :color="appointment.visibility === 'public'
+                                                            ? 'success'
+                                                            : appointment.visibility === 'protected'
+                                                                ? 'info'
+                                                                : 'warning'"
+                                                        size="x-small"
+                                                        variant="tonal"
+                                                    >
+                                                        {{ appointment.visibility }}
+                                                    </v-chip>
+
+                                                    <v-chip
+                                                        :color="appointment.canEdit ? 'primary' : 'warning'"
+                                                        size="x-small"
+                                                        variant="tonal"
+                                                    >
+                                                        {{ appointment.canEdit ? 'Bearbeiten erlaubt' : 'Bearbeiten nicht erlaubt' }}
+                                                    </v-chip>
+
+                                                    <v-chip
+                                                        :color="appointment.canComment ? 'info' : 'warning'"
+                                                        size="x-small"
+                                                        variant="tonal"
+                                                    >
+                                                        {{ appointment.canComment ? 'Kommentieren erlaubt' : 'Kommentieren nicht erlaubt' }}
+                                                    </v-chip>
                                                 </span>
                                             </span>
 
@@ -1380,6 +1451,41 @@ function deleteAppointment(id: number): void {
                         >
                             <v-icon>mdi-map-marker-outline</v-icon>
                             <span>{{ selectedAppointment.location }}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <v-icon>mdi-account-group-outline</v-icon>
+                            <span>{{ selectedAppointment.participants.join(', ') }}</span>
+                        </div>
+
+                        <div class="detail-permissions">
+                            <v-chip
+                                :color="selectedAppointment.visibility === 'public'
+                                    ? 'success'
+                                    : selectedAppointment.visibility === 'protected'
+                                        ? 'info'
+                                        : 'warning'"
+                                size="small"
+                                variant="tonal"
+                            >
+                                {{ selectedAppointment.visibility }}
+                            </v-chip>
+
+                            <v-chip
+                                :color="selectedAppointment.canEdit ? 'primary' : 'warning'"
+                                size="small"
+                                variant="tonal"
+                            >
+                                {{ selectedAppointment.canEdit ? 'Bearbeiten erlaubt' : 'Bearbeiten nicht erlaubt' }}
+                            </v-chip>
+
+                            <v-chip
+                                :color="selectedAppointment.canComment ? 'info' : 'warning'"
+                                size="small"
+                                variant="tonal"
+                            >
+                                {{ selectedAppointment.canComment ? 'Kommentieren erlaubt' : 'Kommentieren nicht erlaubt' }}
+                            </v-chip>
                         </div>
 
                         <div
@@ -2551,5 +2657,39 @@ List view specific
     .calendar-list__arrow {
         opacity: 1;
     }
+}
+.calendar-list__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 16px;
+    overflow: visible;
+    white-space: normal;
+}
+
+.calendar-list__meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.calendar-list__meta-item .v-icon {
+    flex: 0 0 auto;
+}
+
+.calendar-list__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 5px;
+}
+
+.detail-permissions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
 }
 </style>
