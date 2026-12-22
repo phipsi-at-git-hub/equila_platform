@@ -42,7 +42,7 @@
             "description": "View your appointments in the monthly calendar.",
             "previousMonth": "Previous month",
             "nextMonth": "Next month",
-            "previousYear": "Previous year", 
+            "previousYear": "Previous year",
             "nextYear": "Next year",
             "hasAppointments": "Appointments available",
             "today": "Today",
@@ -60,15 +60,20 @@
             "manageable": "Manageable"
         },
         "list": {
-        "title": "Appointments",
-            "description": "All appointments you have access to.",
-            "search": "Search appointments",
-            "resetFilters": "Reset filters", 
+            "more": "{count} more appointments",
+            "emptyPeriodTitle": "No appointments in this period",
+            "emptyPeriodDescription": "There are no appointments in the selected calendars for the next four weeks.",
+            "countOne": "appointment",
+            "countOther": "appointments",
             "noResults": {
                 "title": "No matching appointments found",
                 "description": "Adjust your search or filters.",
                 "resetFilters": "Reset filters"
-            }
+            },
+            "title": "Appointments",
+            "description": "All appointments you have access to.",
+            "search": "Search appointments",
+            "resetFilters": "Reset filters"
         },
         "filters": {
             "all": "All",
@@ -91,7 +96,79 @@
         },
         "permissions": {
             "write": "Editing allowed",
-            "comment": "Commenting allowed"
+            "comment": "Commenting allowed",
+            "writeDenied": "Editing not allowed",
+            "commentDenied": "Commenting not allowed"
+        },
+        "page": {
+            "title": "Appointments",
+            "eyebrow": "APPOINTMENT MANAGEMENT",
+            "description": "All appointments and calendars at a glance.",
+            "new": "New appointment",
+            "overview": "Appointment overview",
+            "sidebarPosition": "Sidebar position"
+        },
+        "views": {
+            "day": "Day",
+            "week": "Week",
+            "month": "Month",
+            "list": "List",
+            "dayLabel": "Day view",
+            "weekLabel": "Week view",
+            "monthLabel": "Month overview"
+        },
+        "navigation": {
+            "previousPeriod": "Previous period",
+            "nextPeriod": "Next period",
+            "previousYear": "Previous year",
+            "nextYear": "Next year"
+        },
+        "sidebar": {
+            "dayOverview": "DAY OVERVIEW",
+            "calendar": "CALENDAR",
+            "myCalendars": "My calendars",
+            "addAppointment": "Add appointment",
+            "addCalendar": "Add calendar",
+            "noneToday": "No appointments on this day",
+            "selectNone": "Select none"
+        },
+        "dialog": {
+            "createTitle": "New appointment",
+            "editTitle": "Edit appointment",
+            "title": "Title",
+            "date": "Date",
+            "start": "Start",
+            "end": "End",
+            "calendar": "Calendar",
+            "location": "Location",
+            "description": "Description",
+            "cancel": "Cancel",
+            "save": "Save",
+            "delete": "Delete",
+            "close": "Close",
+            "visibility": "Visibility",
+            "permissions": "Permissions",
+            "notSpecified": "Not specified",
+            "calendarCreateTitle": "Add calendar",
+            "calendarEditTitle": "Edit calendar",
+            "calendarName": "Calendar name",
+            "calendarColor": "Calendar color",
+            "removeCalendar": "Delete calendar",
+            "saveChanges": "Save changes",
+            "chooseColor": "Select color {color}"
+        },
+        "actions": {
+            "edit": "Edit",
+            "delete": "Delete",
+            "add": "Add",
+            "reset": "Reset"
+        },
+        "calendarManagement": {
+            "title": "Calendar management",
+            "confirmDelete": "Delete this calendar? Appointments assigned to it will also be removed."
+        },
+        "period": {
+            "week": "Week {number}"
         }
     }
 }

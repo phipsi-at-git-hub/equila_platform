@@ -1,311 +1,367 @@
-
 <script setup lang="ts">
+import { nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-
-import { useCalendarView } from '../Composables/useCalendarView';
+import AppointmentCalendarToolbar from './AppointmentCalendarToolbar.vue';
 import type {
     Appointment,
-    AppointmentCalendarAccess,
-    AppointmentContext,
-} from '../Composables/useAppointments';
-
-const props = defineProps<{
-    context: AppointmentContext;
-    calendars: AppointmentCalendarAccess[];
-    appointments: Appointment[];
-}>();
+    AppointmentGroup,
+    Calendar,
+    CalendarDay,
+    CalendarView,
+} from '../Types/appointment';
 
 const { t } = useI18n();
 
-const {
-    today,
-    selectedDate,
-    selectedCalendarIds,
-    calendarWeekdays,
-    displayedMonthLabel,
-    calendarDays,
-    selectedDayAppointments,
-    hasAppointment,
-    previousYear,
-    previousMonth,
-    nextMonth,
-    nextYear,
-    goToToday,
-    selectCalendarDate,
-    toggleCalendar,
-    selectAllCalendars,
-    deselectAllCalendars,
-    selectedDateLabel,
-    appointmentTime,
-    visibilityLabel,
-} = useCalendarView(
-    () => props.appointments,
-    () => props.calendars,
-    () => props.context,
+const props = defineProps<{
+    calendarView: CalendarView;
+    periodLabel: string;
+    weekdayLabels: string[];
+    viewDays: CalendarDay[];
+    listAppointmentGroups: AppointmentGroup[];
+    displayedDate: Date;
+    hourHeight: number;
+    appointmentsForDay: (key: string) => Appointment[];
+    appointmentTimelineStyle: (
+        appointment: Appointment,
+        dayAppointments: Appointment[],
+    ) => Record<string, string>;
+    calendarFor: (id: string) => Calendar | undefined;
+    formatDate: (date: Date, options: Intl.DateTimeFormatOptions) => string;
+    handleDayClick: (day: CalendarDay) => void;
+    openAppointmentDetails: (appointment: Appointment) => void;
+    goToToday: () => void;
+    previousYear: () => void;
+    nextYear: () => void;
+    shiftPeriod: (direction: number) => void;
+}>();
+
+const emit = defineEmits<{
+    (event: 'change-view', view: CalendarView): void;
+}>();
+
+const timeViewScrollContainer = ref<HTMLElement | null>(null);
+const hours = Array.from({ length: 24 }, (_, index) => index);
+
+watch(
+    () => [props.calendarView, props.displayedDate] as const,
+    async ([view]) => {
+        if (view !== 'day' && view !== 'week') {
+            return;
+        }
+
+        await nextTick();
+
+        if (timeViewScrollContainer.value) {
+            const header = timeViewScrollContainer.value.querySelector<HTMLElement>(
+                '.calendar-time-view__header',
+            );
+
+            timeViewScrollContainer.value.scrollTop =
+                (header?.offsetHeight ?? 0) + 5 * props.hourHeight;
+        }
+    },
 );
 </script>
 
 <template>
-    <section class="sm-dashboard-section appointment-calendar">
-        <div class="sm-section-heading">
-            <div>
-                <h2>{{ t('appointment.calendar.title') }}</h2>
-                <p>{{ t('appointment.calendar.description') }}</p>
-            </div>
-
-            <v-icon icon="mdi-calendar-month-outline" size="24" />
-        </div>
-
-        <div class="appointments-layout">
-            <v-card variant="outlined">
-                <v-card-text>
-                    
-                    <div class="d-flex align-center justify-space-between mb-4">
-                        <div class="text-h6 font-weight-medium">
-                            {{ displayedMonthLabel }}
-                        </div>
-
-                        <div class="d-flex align-center ga-1">
-                            <v-btn
-                                variant="text"
-                                color="primary"
-                                size="small"
-                                height="36"
-                                prepend-icon="mdi-calendar-today"
-                                @click="goToToday"
-                            >
-                                {{ t('appointment.calendar.today') }}
-                            </v-btn>
-
-                            <v-btn
-                                icon="mdi-chevron-double-left"
-                                variant="text"
-                                color="primary"
-                                size="small"
-                                height="36"
-                                :aria-label="t('appointment.calendar.previousYear')"
-                                @click="previousYear"
-                            />
-
-                            <v-btn
-                                icon="mdi-chevron-left"
-                                variant="text"
-                                color="primary"
-                                size="small"
-                                height="36"
-                                :aria-label="t('appointment.calendar.previousMonth')"
-                                @click="previousMonth"
-                            />
-
-                            <v-btn
-                                icon="mdi-chevron-right"
-                                variant="text"
-                                color="primary"
-                                size="small"
-                                height="36"
-                                :aria-label="t('appointment.calendar.nextMonth')"
-                                @click="nextMonth"
-                            />
-
-                            <v-btn
-                                icon="mdi-chevron-double-right"
-                                variant="text"
-                                color="primary"
-                                size="small"
-                                height="36"
-                                :aria-label="t('appointment.calendar.nextYear')"
-                                @click="nextYear"
-                            />
-                        </div>
+        <main class="calendar-main">
+            <v-card class="calendar-card" variant="outlined">
+                <div class="calendar-card__header">
+                    <div>
+                        <h3>{{ periodLabel }}</h3>
+                        <p>
+                            {{ calendarView === 'day'
+                                ? t('appointment.views.dayLabel')
+                                : calendarView === 'week'
+                                    ? t('appointment.views.weekLabel')
+                                    : t('appointment.views.monthLabel')
+                            }}
+                        </p>
                     </div>
 
-                    <div class="calendar-grid">
-                        <div
-                            v-for="weekday in calendarWeekdays"
-                            :key="weekday"
-                            class="calendar-weekday"
-                        >
-                            {{ weekday }}
+                    <AppointmentCalendarToolbar
+                        :calendar-view="calendarView"
+                        :go-to-today="goToToday"
+                        :previous-year="previousYear"
+                        :next-year="nextYear"
+                        :shift-period="shiftPeriod"
+                        @change-view="emit('change-view', $event)"
+                    />
+                </div>
+
+                <div v-if="calendarView === 'month'" class="calendar-grid calendar-grid--month">
+                    <div
+                        v-for="weekday in weekdayLabels"
+                        :key="weekday"
+                        class="calendar-weekday"
+                    >
+                        {{ weekday }}
+                    </div>
+
+                    <section
+                        v-for="day in viewDays"
+                        :key="day.key"
+                        class="calendar-day"
+                        :class="{
+                            'calendar-day--outside': !day.inCurrentMonth,
+                            'calendar-day--today': day.isToday,
+                            'calendar-day--selected': day.isSelected && day.inCurrentMonth,
+                        }"
+                        role="button"
+                        tabindex="0"
+                        :aria-label="formatDate(day.date, {
+                            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+                        })"
+                        @click="handleDayClick(day)"
+                        @keydown.enter.prevent="handleDayClick(day)"
+                        @keydown.space.prevent="handleDayClick(day)"
+                    >
+                        <div class="calendar-day__header">
+                            <span class="calendar-day__number">{{ day.day }}</span>
                         </div>
 
-                        <button
-                            v-for="day in calendarDays"
-                            :key="day.date"
-                            type="button"
-                            class="calendar-day"
-                            :class="{
-                                'calendar-day--outside': day.outside,
-                                'calendar-day--selected': selectedDate === day.date,
-                                'calendar-day--today': today === day.date,
-                            }"
-                            @click="selectCalendarDate(day.date)"
-                        >
-                            <span>{{ day.day }}</span>
+                        <div class="calendar-day__appointments">
+                            <button
+                                v-for="appointment in appointmentsForDay(day.key).slice(0, 2)"
+                                :key="appointment.id"
+                                type="button"
+                                class="calendar-event"
+                                @click.stop="openAppointmentDetails(appointment)"
+                            >
+                                <span
+                                    class="calendar-event__dot"
+                                    :style="{
+                                        backgroundColor:
+                                            calendarFor(appointment.calendarId)?.color
+                                            ?? 'currentColor',
+                                    }"
+                                />
 
-                            <span
-                                v-if="hasAppointment(day.date)"
-                                class="calendar-day__dot"
-                            />
+                                <span class="calendar-event__content">
+                                    <span class="calendar-event__time">
+                                        {{ appointment.time }}
+                                    </span>
+                                    <span class="calendar-event__title">
+                                        {{ appointment.title }}
+                                    </span>
+                                </span>
+                            </button>
+
+                            <div
+                                v-if="appointmentsForDay(day.key).length > 2"
+                                class="calendar-day__more"
+                                :aria-label="t('appointment.list.more', { count: appointmentsForDay(day.key).length - 2 })"
+                                :title="t('appointment.list.more', { count: appointmentsForDay(day.key).length - 2 })"
+                            >
+                                <v-icon size="14">mdi-dots-horizontal</v-icon>
+                                <span>+{{ appointmentsForDay(day.key).length - 2 }}</span>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div
+                    v-else-if="calendarView === 'list'"
+                    class="calendar-list"
+                >
+                    <div
+                        v-if="listAppointmentGroups.length"
+                        class="calendar-list__groups"
+                    >
+                        <section
+                            v-for="group in listAppointmentGroups"
+                            :key="group.key"
+                            class="calendar-list__day"
+                        >
+                            <header class="calendar-list__day-header">
+                                <div class="calendar-list__weekday">
+                                    {{ formatDate(group.date, { weekday: 'long' }) }}
+                                </div>
+
+                                <div class="calendar-list__date">
+                                    {{ formatDate(group.date, {
+                                        day: 'numeric',
+                                        month: 'long',
+                                        year: 'numeric',
+                                    }) }}
+                                </div>
+
+                                <span class="calendar-list__count">
+                                    {{ group.appointments.length }}
+                                    {{ group.appointments.length === 1 ? t('appointment.list.countOne') : t('appointment.list.countOther') }}
+                                </span>
+                            </header>
+
+                            <div class="calendar-list__appointments">
+                                <button
+                                    v-for="appointment in group.appointments"
+                                    :key="appointment.id"
+                                    type="button"
+                                    class="calendar-list__appointment"
+                                    @click="openAppointmentDetails(appointment)"
+                                >
+                                    <span class="calendar-list__time">
+                                        {{ appointment.time }}
+                                        <span>– {{ appointment.endTime }}</span>
+                                    </span>
+
+                                    <span
+                                        class="calendar-list__color"
+                                        :style="{
+                                            backgroundColor:
+                                                calendarFor(appointment.calendarId)?.color
+                                                ?? 'currentColor',
+                                        }"
+                                    />
+
+                                    <span class="calendar-list__content">
+                                        <strong class="calendar-list__title">
+                                            {{ appointment.title }}
+                                        </strong>
+
+                                        <span class="calendar-list__meta">
+                                            <span class="calendar-list__meta-item">
+                                                <v-icon size="14">mdi-calendar-blank-outline</v-icon>
+                                                {{ calendarFor(appointment.calendarId)?.name }}
+                                            </span>
+
+                                            <span
+                                                v-if="appointment.location"
+                                                class="calendar-list__meta-item"
+                                            >
+                                                <v-icon size="14">mdi-map-marker-outline</v-icon>
+                                                {{ appointment.location }}
+                                            </span>
+
+                                            <span class="calendar-list__meta-item">
+                                                <v-icon size="14">mdi-account-group-outline</v-icon>
+                                                {{ appointment.participants.join(', ') }}
+                                            </span>
+                                        </span>
+
+                                        <span class="calendar-list__chips">
+                                            <v-chip
+                                                :color="appointment.visibility === 'public'
+                                                    ? 'success'
+                                                    : appointment.visibility === 'protected'
+                                                        ? 'info'
+                                                        : 'warning'"
+                                                size="x-small"
+                                                variant="tonal"
+                                            >
+                                                {{ t(`appointment.visibility.${appointment.visibility}`) }}
+                                            </v-chip>
+
+                                            <v-chip
+                                                :color="appointment.canEdit ? 'primary' : 'warning'"
+                                                size="x-small"
+                                                variant="tonal"
+                                            >
+                                                {{ t(appointment.canEdit ? 'appointment.permissions.write' : 'appointment.permissions.writeDenied') }}
+                                            </v-chip>
+
+                                            <v-chip
+                                                :color="appointment.canComment ? 'info' : 'warning'"
+                                                size="x-small"
+                                                variant="tonal"
+                                            >
+                                                {{ t(appointment.canComment ? 'appointment.permissions.comment' : 'appointment.permissions.commentDenied') }}
+                                            </v-chip>
+                                        </span>
+                                    </span>
+
+                                    <v-icon
+                                        class="calendar-list__arrow"
+                                        size="18"
+                                    >
+                                        mdi-chevron-right
+                                    </v-icon>
+                                </button>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div
+                        v-else
+                        class="calendar-list__empty"
+                    >
+                        <v-icon size="36" color="secondary">
+                            mdi-calendar-blank-outline
+                        </v-icon>
+
+                        <strong>{{ t('appointment.list.emptyPeriodTitle') }}</strong>
+
+                        <span>
+                            {{ t('appointment.list.emptyPeriodDescription') }}
+                        </span>
+                    </div>
+                </div>
+
+                <div
+                    v-else
+                    ref="timeViewScrollContainer"
+                    class="calendar-time-view"
+                    :class="`calendar-time-view--${calendarView}`"
+                >
+                    <div class="calendar-time-view__header">
+                        <div class="calendar-time-view__axis-spacer" />
+                        <button
+                            v-for="day in viewDays"
+                            :key="day.key"
+                            type="button"
+                            class="calendar-time-view__day-heading"
+                            :class="{
+                                'calendar-time-view__day-heading--today': day.isToday,
+                                'calendar-time-view__day-heading--selected': day.isSelected,
+                            }"
+                            @click="handleDayClick(day)"
+                        >
+                            <span>{{ formatDate(day.date, { weekday: 'short' }) }}</span>
+                            <strong>{{ day.day }}</strong>
                         </button>
                     </div>
 
-                    <div class="calendar-legend mt-4">
-                        <span>
-                            <i class="calendar-day__dot" />
-                            {{ t('appointment.calendar.hasAppointments') }}
-                        </span>
-
-                        <span>
-                            <i class="calendar-day__sample-today" />
-                            {{ t('appointment.calendar.today') }}
-                        </span>
-                    </div>
-                </v-card-text>
-            </v-card>
-
-            <v-card variant="outlined">
-                <v-card-text class="pb-2">
-                    <div class="d-flex align-center justify-space-between">
-                        <div>
-                            <div class="text-h6 font-weight-medium">
-                                {{ t('appointment.calendar.selectedDay') }}
-                            </div>
-
-                            <div class="text-body-2 text-medium-emphasis">
-                                {{ selectedDateLabel }}
+                    <div class="calendar-time-view__body">
+                        <div class="calendar-time-view__axis">
+                            <div
+                                v-for="hour in hours"
+                                :key="hour"
+                                class="calendar-time-view__hour-label"
+                            >
+                                {{ String(hour).padStart(2, '0') }}:00
                             </div>
                         </div>
 
-                        <v-avatar color="primary" variant="tonal">
-                            <v-icon icon="mdi-calendar-check-outline" />
-                        </v-avatar>
+                        <section
+                            v-for="day in viewDays"
+                            :key="day.key"
+                            class="calendar-time-view__day calendar-day"
+                            :class="{
+                                'calendar-day--today': day.isToday,
+                                'calendar-day--selected': day.isSelected,
+                            }"
+                            :aria-label="formatDate(day.date, {
+                                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+                            })"
+                            @click="handleDayClick(day)"
+                        >
+                            <button
+                                v-for="appointment in appointmentsForDay(day.key)"
+                                :key="appointment.id"
+                                type="button"
+                                class="calendar-time-view__event"
+                                :style="appointmentTimelineStyle(appointment, appointmentsForDay(day.key))"
+                                @click.stop="openAppointmentDetails(appointment)"
+                            >
+                                <span class="calendar-time-view__event-time">
+                                    {{ appointment.time }} – {{ appointment.endTime }}
+                                </span>
+                                <strong>{{ appointment.title }}</strong>
+                                <small>{{ calendarFor(appointment.calendarId)?.name }}</small>
+                            </button>
+                        </section>
                     </div>
-                </v-card-text>
-
-                <v-divider />
-
-                <v-list
-                    v-if="selectedDayAppointments.length"
-                    bg-color="transparent"
-                    lines="three"
-                >
-                    <v-list-item
-                        v-for="appointment in selectedDayAppointments"
-                        :key="appointment.id"
-                    >
-                        <template #prepend>
-                            <v-avatar color="primary" variant="tonal" size="40">
-                                <v-icon icon="mdi-calendar-clock-outline" />
-                            </v-avatar>
-                        </template>
-
-                        <v-list-item-title class="font-weight-medium">
-                            {{ appointment.title }}
-                        </v-list-item-title>
-
-                        <v-list-item-subtitle class="mt-1">
-                            {{ appointmentTime(appointment) }} Uhr
-
-                            <template v-if="appointment.location">
-                                · {{ appointment.location }}
-                            </template>
-                        </v-list-item-subtitle>
-
-                        <template #append>
-                            <v-chip
-                                size="x-small"
-                                variant="tonal"
-                                :color="
-                                    appointment.visibility === 'public'
-                                        ? 'success'
-                                        : appointment.visibility === 'protected'
-                                            ? 'warning'
-                                            : 'secondary'
-                                "
-                            >
-                                {{ visibilityLabel(appointment.visibility) }}
-                            </v-chip>
-                        </template>
-
-                        <div
-                            v-if="appointment.horseParticipants.length"
-                            class="d-flex flex-wrap ga-2 mt-2"
-                        >
-                            <span
-                                v-for="horse in appointment.horseParticipants"
-                                :key="`calendar-horse-${horse.id}`"
-                                class="text-body-2 text-medium-emphasis"
-                            >
-                                <v-icon icon="mdi-horse-variant" size="small" />
-                                {{ horse.name }}
-                            </span>
-                        </div>
-
-                        <div
-                            v-if="appointment.sourceCalendar"
-                            class="text-body-2 text-medium-emphasis mt-2"
-                        >
-                            <v-icon icon="mdi-calendar-text-outline" size="small" />
-                            {{ appointment.sourceCalendar.name }}
-                        </div>
-                    </v-list-item>
-                </v-list>
-
-                <v-card-text
-                    v-else
-                    class="text-body-2 text-medium-emphasis py-8 text-center"
-                >
-                    {{ t('appointment.calendar.noAppointments') }}
-                </v-card-text>
+                </div>
             </v-card>
-        </div>
-
-        <v-card
-            v-if="context.type === 'personal' && calendars.length"
-            variant="outlined"
-            class="mt-4"
-        >
-            <v-card-text>
-                <div class="d-flex flex-wrap align-center ga-2 mb-3">
-                    <div class="text-body-2 font-weight-medium">
-                        {{ t('appointment.calendar.filters.title') }}
-                    </div>
-
-                    <v-spacer />
-
-                    <v-btn
-                        size="small"
-                        variant="text"
-                        color="primary"
-                        @click="selectAllCalendars"
-                    >
-                        {{ t('appointment.calendar.filters.selectAll') }}
-                    </v-btn>
-
-                    <v-btn
-                        size="small"
-                        variant="text"
-                        color="secondary"
-                        @click="deselectAllCalendars"
-                    >
-                        {{ t('appointment.calendar.filters.deselectAll') }}
-                    </v-btn>
-                </div>
-
-                <div class="d-flex flex-wrap ga-2">
-                    <v-chip
-                        v-for="calendar in calendars"
-                        :key="calendar.id"
-                        :color="selectedCalendarIds.includes(calendar.id) ? 'primary' : 'default'"
-                        :variant="selectedCalendarIds.includes(calendar.id) ? 'tonal' : 'outlined'"
-                        prepend-icon="mdi-calendar-text"
-                        class="cursor-pointer"
-                        @click="toggleCalendar(calendar.id)"
-                    >
-                        {{ calendar.name }}
-                    </v-chip>
-                </div>
-            </v-card-text>
-        </v-card>
-    </section>
+        </main>
 </template>

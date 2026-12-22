@@ -1,281 +1,307 @@
-import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
-
+import { computed } from 'vue';
+import type { ComputedRef, Ref } from 'vue';
 import type {
     Appointment,
-    AppointmentCalendarAccess,
-    AppointmentContext,
-} from './useAppointments';
+    AppointmentGroup,
+    Calendar,
+    CalendarDay,
+    CalendarView,
+} from '../Types/appointment';
+import { addDays, dateKey, parseDate, timeToMinutes } from './appointmentDate';
 
-export function useCalendarView(
-    appointments: () => Appointment[],
-    calendars: () => AppointmentCalendarAccess[],
-    context: () => AppointmentContext,
-) {
-    const { t, locale } = useI18n();
+interface CalendarViewOptions {
+    calendarView: Ref<CalendarView>;
+    displayedDate: Ref<Date>;
+    selectedDate: Ref<string>;
+    visibleAppointments: ComputedRef<Appointment[]>;
+    todayKey: string;
+    weekLabel: (number: number) => string;
+    formatDate: (date: Date, options: Intl.DateTimeFormatOptions) => string;
+    calendarFor: (id: string) => Calendar | undefined;
+}
 
-    function dateKey(date: Date): string {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
+export function useCalendarView(options: CalendarViewOptions) {
+    const {
+        calendarView,
+        displayedDate,
+        selectedDate,
+        visibleAppointments,
+        weekLabel,
+        todayKey,
+        formatDate,
+        calendarFor,
+    } = options;
 
-        return `${year}-${month}-${day}`;
-    }
+    const hourHeight = 40;
 
-    function parseAppointmentDate(appointment: Appointment): Date | null {
-        if (!appointment.startAt) {
-            return null;
-        }
+    const selectedDateObject = computed(() => parseDate(selectedDate.value));
+    const selectedDateLabel = computed(() => formatDate(selectedDateObject.value, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    }));
 
-        const date = new Date(appointment.startAt);
-
-        return Number.isNaN(date.getTime()) ? null : date;
-    }
-
-    const today = dateKey(new Date());
-    const selectedDate = ref(today);
-
-    const displayedMonth = ref(
-        new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+    const selectedDayAppointments = computed(() =>
+        visibleAppointments.value
+            .filter(appointment => appointment.date === selectedDate.value)
+            .sort((a, b) => a.time.localeCompare(b.time)),
     );
 
-    const selectedCalendarIds = ref<string[]>(
-        calendars().map((calendar) => calendar.id),
-    );
+    const monthLabel = computed(() => formatDate(displayedDate.value, {
+        month: 'long',
+        year: 'numeric',
+    }));
 
-    const calendarWeekdays = computed(() => {
+    const weekdayLabels = computed(() => {
         const monday = new Date(2024, 0, 1);
-
-        return Array.from({ length: 7 }, (_, index) => {
-            const date = new Date(monday);
-            date.setDate(monday.getDate() + index);
-
-            return new Intl.DateTimeFormat(locale.value, {
-                weekday: 'short',
-            }).format(date);
-        });
+        return Array.from({ length: 7 }, (_, index) =>
+            formatDate(addDays(monday, index), { weekday: 'short' }),
+        );
     });
 
-    const displayedMonthLabel = computed(() =>
-        new Intl.DateTimeFormat(locale.value, {
-            month: 'long',
-            year: 'numeric',
-        }).format(displayedMonth.value),
-    );
-
-    const calendarDays = computed(() => {
-        const firstDay = new Date(
-            displayedMonth.value.getFullYear(),
-            displayedMonth.value.getMonth(),
+    const viewDays = computed<CalendarDay[]>(() => {
+        const displayed = new Date(displayedDate.value);
+        const firstOfMonth = new Date(
+            displayed.getFullYear(),
+            displayed.getMonth(),
             1,
         );
 
-        const mondayOffset = (firstDay.getDay() + 6) % 7;
-        const gridStart = new Date(firstDay);
+        let start: Date;
+        let count: number;
 
-        gridStart.setDate(firstDay.getDate() - mondayOffset);
+        if (calendarView.value === 'day') {
+            start = displayed;
+            count = 1;
+        } else if (calendarView.value === 'week') {
+            const offset = (displayed.getDay() + 6) % 7;
+            start = addDays(displayed, -offset);
+            count = 7;
+        } else {
+            const offset = (firstOfMonth.getDay() + 6) % 7;
+            const daysInMonth = new Date(
+                displayed.getFullYear(),
+                displayed.getMonth() + 1,
+                0,
+            ).getDate();
 
-        return Array.from({ length: 42 }, (_, index) => {
-            const date = new Date(gridStart);
-            date.setDate(gridStart.getDate() + index);
+            start = addDays(firstOfMonth, -offset);
+            count = Math.ceil((offset + daysInMonth) / 7) * 7;
+        }
+
+        return Array.from({ length: count }, (_, index) => {
+            const date = addDays(start, index);
+            const key = dateKey(date);
+            const inCurrentMonth =
+                date.getMonth() === displayed.getMonth()
+                && date.getFullYear() === displayed.getFullYear();
 
             return {
-                date: dateKey(date),
+                date,
+                key,
                 day: date.getDate(),
-                outside: date.getMonth() !== displayedMonth.value.getMonth(),
+                inCurrentMonth,
+                isToday: key === todayKey
+                    && (calendarView.value !== 'month' || inCurrentMonth),
+                isSelected: key === selectedDate.value,
             };
         });
     });
 
-    /**
-     * Returns all appointments authorized by the backend.
-     *
-     * Personal calendars can additionally be filtered by selected calendars.
-     * Stable and club calendars display all appointments supplied by the backend.
-     */
-    const calendarAppointments = computed(() => {
-        const source = appointments();
+    function getIsoWeekInfo(date: Date): { number: number; year: number } {
+        const value = new Date(Date.UTC(
+            date.getFullYear(),
+            date.getMonth(),
+            date.getDate(),
+        ));
+        const day = value.getUTCDay() || 7;
+        value.setUTCDate(value.getUTCDate() + 4 - day);
+        const year = value.getUTCFullYear();
+        const yearStart = new Date(Date.UTC(year, 0, 1));
+        const number = Math.ceil(
+            (((value.getTime() - yearStart.getTime()) / 86400000) + 1) / 7,
+        );
 
-        if (context().type !== 'personal') {
-            return source;
+        return { number, year };
+    }
+
+    const periodLabel = computed(() => {
+        if (calendarView.value === 'day') {
+            return formatDate(displayedDate.value, {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+            });
         }
 
-        return source.filter((appointment) => {
-            const appointmentCalendarIds = new Set([
-                ...appointment.calendars.map((calendar) => calendar.id),
-                ...(appointment.sourceCalendar
-                    ? [appointment.sourceCalendar.id]
-                    : []),
-            ]);
+        if (calendarView.value === 'list') {
+            const first = new Date(
+                displayedDate.value.getFullYear(),
+                displayedDate.value.getMonth(),
+                displayedDate.value.getDate(),
+            );
+            const last = addDays(first, 27);
 
-            if (appointmentCalendarIds.size === 0) {
-                return true;
+            return `${formatDate(first, {
+                day: 'numeric',
+                month: 'long',
+            })} – ${formatDate(last, {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+            })}`;
+        }
+
+        if (calendarView.value === 'week') {
+            const first = viewDays.value[0]?.date;
+            const last = viewDays.value[6]?.date;
+
+            if (!first || !last) {
+                return '';
             }
 
-            return [...appointmentCalendarIds].some((id) =>
-                selectedCalendarIds.value.includes(id),
-            );
-        });
+            const sameMonth = first.getMonth() === last.getMonth()
+                && first.getFullYear() === last.getFullYear();
+            const firstMonth = formatDate(first, {
+                month: sameMonth ? 'long' : 'short',
+            });
+            const lastMonth = formatDate(last, { month: 'short' });
+            const monthRange = sameMonth
+                ? firstMonth
+                : `${firstMonth} – ${lastMonth}`;
+            const weekInfo = getIsoWeekInfo(first);
+
+            return `${monthRange} ${weekInfo.year} · ${weekLabel(weekInfo.number)}`;
+        }
+
+        return monthLabel.value;
     });
 
-    const selectedDayAppointments = computed(() =>
-        calendarAppointments.value
-            .filter((appointment) => {
-                const date = parseAppointmentDate(appointment);
+    const listAppointmentGroups = computed<AppointmentGroup[]>(() => {
+        const start = new Date(
+            displayedDate.value.getFullYear(),
+            displayedDate.value.getMonth(),
+            displayedDate.value.getDate(),
+        );
+        const end = addDays(start, 28);
 
-                return date !== null && dateKey(date) === selectedDate.value;
+        const appointmentsInPeriod = visibleAppointments.value
+            .filter(appointment => {
+                const date = parseDate(appointment.date);
+                return date >= start && date < end;
             })
-            .sort((a, b) =>
-                new Date(a.startAt ?? '').getTime() -
-                new Date(b.startAt ?? '').getTime(),
-            ),
-    );
+            .sort((a, b) => {
+                const dateComparison = a.date.localeCompare(b.date);
+                return dateComparison !== 0
+                    ? dateComparison
+                    : a.time.localeCompare(b.time);
+            });
 
-    const appointmentDates = computed(() => {
-        const dates = new Set<string>();
+        const groups = new Map<string, AppointmentGroup>();
 
-        calendarAppointments.value.forEach((appointment) => {
-            const date = parseAppointmentDate(appointment);
+        for (const appointment of appointmentsInPeriod) {
+            let group = groups.get(appointment.date);
 
-            if (date) {
-                dates.add(dateKey(date));
+            if (!group) {
+                group = {
+                    key: appointment.date,
+                    date: parseDate(appointment.date),
+                    appointments: [],
+                };
+                groups.set(appointment.date, group);
             }
-        });
 
-        return dates;
+            group.appointments.push(appointment);
+        }
+
+        return Array.from(groups.values());
     });
 
-    function hasAppointment(date: string): boolean {
-        return appointmentDates.value.has(date);
+    function appointmentsForDay(key: string): Appointment[] {
+        return visibleAppointments.value
+            .filter(appointment => appointment.date === key)
+            .sort((a, b) => a.time.localeCompare(b.time));
     }
 
-    function goToToday(): void {
-        const currentDate = new Date();
-
-        selectedDate.value = dateKey(currentDate);
-
-        displayedMonth.value = new Date(
-            currentDate.getFullYear(),
-            currentDate.getMonth(),
-            1,
+    function appointmentTimelineStyle(
+        appointment: Appointment,
+        dayAppointments: Appointment[],
+    ): Record<string, string> {
+        const start = timeToMinutes(appointment.time);
+        const end = Math.max(start + 15, timeToMinutes(appointment.endTime));
+        const sorted = [...dayAppointments].sort((a, b) =>
+            timeToMinutes(a.time) - timeToMinutes(b.time)
+            || timeToMinutes(a.endTime) - timeToMinutes(b.endTime),
         );
-    }
+        const groups: Appointment[][] = [];
+        let currentGroup: Appointment[] = [];
+        let groupEnd = -1;
 
-    function previousYear(): void {
-        displayedMonth.value = new Date(
-            displayedMonth.value.getFullYear() - 1,
-            displayedMonth.value.getMonth(),
-            1,
-        );
-    }
+        for (const item of sorted) {
+            const itemStart = timeToMinutes(item.time);
+            const itemEnd = Math.max(itemStart + 15, timeToMinutes(item.endTime));
 
-    function previousMonth(): void {
-        displayedMonth.value = new Date(
-            displayedMonth.value.getFullYear(),
-            displayedMonth.value.getMonth() - 1,
-            1,
-        );
-    }
+            if (currentGroup.length && itemStart >= groupEnd) {
+                groups.push(currentGroup);
+                currentGroup = [];
+                groupEnd = -1;
+            }
 
-    function nextMonth(): void {
-        displayedMonth.value = new Date(
-            displayedMonth.value.getFullYear(),
-            displayedMonth.value.getMonth() + 1,
-            1,
-        );
-    }
-
-    function nextYear(): void {
-        displayedMonth.value = new Date(
-            displayedMonth.value.getFullYear() + 1,
-            displayedMonth.value.getMonth(),
-            1,
-        );
-    }
-
-    function selectCalendarDate(date: string): void {
-        selectedDate.value = date;
-    }
-
-    function toggleCalendar(calendarId: string): void {
-        if (selectedCalendarIds.value.includes(calendarId)) {
-            selectedCalendarIds.value = selectedCalendarIds.value.filter(
-                (id) => id !== calendarId,
-            );
-
-            return;
+            currentGroup.push(item);
+            groupEnd = Math.max(groupEnd, itemEnd);
         }
 
-        selectedCalendarIds.value = [...selectedCalendarIds.value, calendarId];
-    }
-
-    function selectAllCalendars(): void {
-        selectedCalendarIds.value = calendars().map((calendar) => calendar.id);
-    }
-
-    function deselectAllCalendars(): void {
-        selectedCalendarIds.value = [];
-    }
-
-    const selectedDateLabel = computed(() => {
-        const [year, month, day] = selectedDate.value.split('-').map(Number);
-
-        return new Intl.DateTimeFormat(locale.value, {
-            weekday: 'long',
-            day: '2-digit',
-            month: 'long',
-            year: 'numeric',
-        }).format(new Date(year, month - 1, day));
-    });
-
-    function appointmentTime(appointment: Appointment): string {
-        if (!appointment.startAt) {
-            return t('appointment.general.notSpecified');
+        if (currentGroup.length) {
+            groups.push(currentGroup);
         }
 
-        const date = new Date(appointment.startAt);
+        const group = groups.find(items =>
+            items.some(item => item.id === appointment.id),
+        ) ?? [appointment];
+        const lanes: Array<{ end: number }> = [];
+        const laneById = new Map<string, number>();
 
-        if (Number.isNaN(date.getTime())) {
-            return t('appointment.general.notSpecified');
+        for (const item of group) {
+            const itemStart = timeToMinutes(item.time);
+            const itemEnd = Math.max(itemStart + 15, timeToMinutes(item.endTime));
+            let laneIndex = lanes.findIndex(lane => lane.end <= itemStart);
+
+            if (laneIndex === -1) {
+                laneIndex = lanes.length;
+                lanes.push({ end: itemEnd });
+            }
+
+            lanes[laneIndex].end = itemEnd;
+            laneById.set(item.id, laneIndex);
         }
 
-        return new Intl.DateTimeFormat(locale.value, {
-            hour: '2-digit',
-            minute: '2-digit',
-        }).format(date);
-    }
+        const laneCount = Math.max(1, lanes.length);
+        const width = 100 / laneCount;
+        const lane = laneById.get(appointment.id) ?? 0;
+        const duration = Math.max(15, end - start);
 
-    function visibilityLabel(visibility: Appointment['visibility']): string {
-        const keys: Record<Appointment['visibility'], string> = {
-            public: 'appointment.visibility.public',
-            protected: 'appointment.visibility.protected',
-            private: 'appointment.visibility.private',
+        return {
+            top: `${(start / 60) * hourHeight}px`,
+            height: `${Math.max(22, (duration / 60) * hourHeight - 2)}px`,
+            left: `calc(${lane * width}% + 3px)`,
+            width: `calc(${width}% - 6px)`,
+            borderLeftColor: calendarFor(appointment.calendarId)?.color ?? '#5276B8',
         };
-
-        return t(keys[visibility]);
     }
 
     return {
-        today,
-        selectedDate,
-        displayedMonth,
-        selectedCalendarIds,
-        calendarWeekdays,
-        displayedMonthLabel,
-        calendarDays,
-        selectedDayAppointments,
-        hasAppointment,
-        previousYear,
-        previousMonth,
-        nextMonth,
-        nextYear,
-        goToToday,
-        selectCalendarDate,
-        toggleCalendar,
-        selectAllCalendars,
-        deselectAllCalendars,
+        hourHeight,
+        selectedDateObject,
         selectedDateLabel,
-        appointmentTime,
-        visibilityLabel,
+        selectedDayAppointments,
+        monthLabel,
+        weekdayLabels,
+        viewDays,
+        periodLabel,
+        listAppointmentGroups,
+        appointmentsForDay,
+        appointmentTimelineStyle,
     };
 }

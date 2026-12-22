@@ -42,7 +42,7 @@
             "description": "Behalte deine Termine in der Monatsübersicht im Blick.",
             "previousMonth": "Vorheriger Monat",
             "nextMonth": "Nächster Monat",
-            "previousYear": "Vorheriges Jahr", 
+            "previousYear": "Vorheriges Jahr",
             "nextYear": "Nächstes Jahr",
             "hasAppointments": "Termine vorhanden",
             "today": "Heute",
@@ -60,15 +60,20 @@
             "manageable": "Verwaltbar"
         },
         "list": {
-            "title": "Termine",
-            "description": "Alle Termine, auf die du Zugriff hast.",
-            "search": "Termine durchsuchen",
-            "resetFilters": "Filter zurücksetzen",
+            "more": "{count} weitere Termine",
+            "emptyPeriodTitle": "Keine Termine in diesem Zeitraum",
+            "emptyPeriodDescription": "Für die kommenden vier Wochen sind in den ausgewählten Kalendern keine Termine eingetragen.",
+            "countOne": "Termin",
+            "countOther": "Termine",
             "noResults": {
                 "title": "Keine passenden Termine gefunden",
                 "description": "Passe deine Suche oder Filter an.",
                 "resetFilters": "Filter zurücksetzen"
-            }
+            },
+            "title": "Termine",
+            "description": "Alle Termine, auf die du Zugriff hast.",
+            "search": "Termine durchsuchen",
+            "resetFilters": "Filter zurücksetzen"
         },
         "filters": {
             "all": "Alle",
@@ -91,7 +96,79 @@
         },
         "permissions": {
             "write": "Bearbeiten erlaubt",
-            "comment": "Kommentieren erlaubt"
+            "comment": "Kommentieren erlaubt",
+            "writeDenied": "Bearbeiten nicht erlaubt",
+            "commentDenied": "Kommentieren nicht erlaubt"
+        },
+        "page": {
+            "title": "Termine",
+            "eyebrow": "TERMINVERWALTUNG",
+            "description": "Alle Termine und Kalender im Überblick.",
+            "new": "Neuer Termin",
+            "overview": "Kalenderübersicht",
+            "sidebarPosition": "Sidebar-Position"
+        },
+        "views": {
+            "day": "Tag",
+            "week": "Woche",
+            "month": "Monat",
+            "list": "Liste",
+            "dayLabel": "Tagesansicht",
+            "weekLabel": "Wochenansicht",
+            "monthLabel": "Monatsübersicht"
+        },
+        "navigation": {
+            "previousPeriod": "Vorheriger Zeitraum",
+            "nextPeriod": "Nächster Zeitraum",
+            "previousYear": "Vorheriges Jahr",
+            "nextYear": "Nächstes Jahr"
+        },
+        "sidebar": {
+            "dayOverview": "TAGESÜBERSICHT",
+            "calendar": "KALENDER",
+            "myCalendars": "Meine Kalender",
+            "addAppointment": "Termin hinzufügen",
+            "addCalendar": "Kalender hinzufügen",
+            "noneToday": "Keine Termine an diesem Tag",
+            "selectNone": "Keine auswählen"
+        },
+        "dialog": {
+            "createTitle": "Neuer Termin",
+            "editTitle": "Termin bearbeiten",
+            "title": "Titel",
+            "date": "Datum",
+            "start": "Beginn",
+            "end": "Ende",
+            "calendar": "Kalender",
+            "location": "Ort",
+            "description": "Beschreibung",
+            "cancel": "Abbrechen",
+            "save": "Speichern",
+            "delete": "Löschen",
+            "close": "Schließen",
+            "visibility": "Sichtbarkeit",
+            "permissions": "Berechtigungen",
+            "notSpecified": "Keine Angabe",
+            "calendarCreateTitle": "Kalender hinzufügen",
+            "calendarEditTitle": "Kalender bearbeiten",
+            "calendarName": "Kalendername",
+            "calendarColor": "Kalenderfarbe",
+            "removeCalendar": "Kalender löschen",
+            "saveChanges": "Änderungen speichern",
+            "chooseColor": "Farbe {color} auswählen"
+        },
+        "actions": {
+            "edit": "Bearbeiten",
+            "delete": "Löschen",
+            "add": "Hinzufügen",
+            "reset": "Zurücksetzen"
+        },
+        "calendarManagement": {
+            "title": "Kalenderverwaltung",
+            "confirmDelete": "Diesen Kalender löschen? Zugeordnete Termine werden ebenfalls entfernt."
+        },
+        "period": {
+            "week": "Woche {number}"
         }
     }
 }
