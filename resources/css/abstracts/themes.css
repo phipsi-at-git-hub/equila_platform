@@ -159,32 +159,37 @@
 .v-theme--vice-light {
     color-scheme: light;
 
-    --sm-theme-background-rgb: 255, 249, 247;
-    --sm-theme-surface-rgb: 255, 255, 255;
+    --sm-theme-background-rgb: 255, 239, 246;
+    --sm-theme-surface-rgb: 255, 250, 252;
     --sm-theme-surface-raised-rgb: 255, 255, 255;
-    --sm-theme-surface-soft-rgb: 252, 234, 241;
+    --sm-theme-surface-soft-rgb: 250, 218, 237;
 
-    --sm-theme-text-rgb: 52, 35, 56;
-    --sm-theme-text-muted-rgb: 128, 109, 131;
-    --sm-theme-border-rgb: 240, 220, 232;
+    --sm-theme-text-rgb: 55, 29, 59;
+    --sm-theme-text-muted-rgb: 128, 91, 128;
+    --sm-theme-border-rgb: 236, 190, 219;
 
-    --sm-theme-primary-rgb: 230, 79, 145;
-    --sm-theme-secondary-rgb: 18, 174, 187;
-    --sm-theme-accent-rgb: 242, 163, 74;
+    --sm-theme-primary-rgb: 232, 61, 145;
+    --sm-theme-secondary-rgb: 135, 80, 200;
+    --sm-theme-accent-rgb: 242, 138, 69;
 
-    --sm-theme-success-rgb: 35, 138, 114;
-    --sm-theme-warning-rgb: 216, 137, 46;
-    --sm-theme-error-rgb: 217, 75, 91;
-    --sm-theme-info-rgb: 21, 155, 174;
+    --sm-theme-success-rgb: 35, 151, 115;
+    --sm-theme-warning-rgb: 220, 163, 48;
+    --sm-theme-error-rgb: 218, 63, 91;
+    --sm-theme-info-rgb: 67, 143, 208;
 
     --sm-theme-on-primary-rgb: 255, 255, 255;
     --sm-theme-on-secondary-rgb: 255, 255, 255;
-    --sm-theme-on-accent-rgb: 52, 35, 56;
+    --sm-theme-on-accent-rgb: 55, 29, 59;
     --sm-theme-on-error-rgb: 255, 255, 255;
     --sm-theme-on-info-rgb: 255, 255, 255;
 
-    --sm-theme-shadow: 0 8px 24px rgba(137, 63, 112, 0.08);
-    --sm-theme-shadow-hover: 0 14px 34px rgba(137, 63, 112, 0.18);
+    --sm-theme-shadow:
+        0 8px 24px rgba(211, 69, 145, 0.13),
+        0 3px 10px rgba(112, 67, 175, 0.10);
+
+    --sm-theme-shadow-hover:
+        0 14px 34px rgba(232, 61, 145, 0.22),
+        0 5px 16px rgba(135, 80, 200, 0.18);
 
     --sm-theme-overlay-multiplier: 1;
 }
@@ -193,32 +198,37 @@
 .v-theme--vice-dark {
     color-scheme: dark;
 
-    --sm-theme-background-rgb: 29, 23, 36;
-    --sm-theme-surface-rgb: 42, 32, 50;
-    --sm-theme-surface-raised-rgb: 51, 38, 61;
-    --sm-theme-surface-soft-rgb: 58, 42, 67;
+    --sm-theme-background-rgb: 32, 20, 45;
+    --sm-theme-surface-rgb: 49, 30, 65;
+    --sm-theme-surface-raised-rgb: 62, 37, 79;
+    --sm-theme-surface-soft-rgb: 79, 44, 91;
 
-    --sm-theme-text-rgb: 255, 240, 247;
-    --sm-theme-text-muted-rgb: 208, 184, 202;
-    --sm-theme-border-rgb: 87, 64, 92;
+    --sm-theme-text-rgb: 255, 241, 250;
+    --sm-theme-text-muted-rgb: 211, 176, 213;
+    --sm-theme-border-rgb: 105, 66, 111;
 
-    --sm-theme-primary-rgb: 255, 128, 181;
-    --sm-theme-secondary-rgb: 98, 220, 228;
-    --sm-theme-accent-rgb: 255, 192, 120;
+    --sm-theme-primary-rgb: 240, 75, 157;
+    --sm-theme-secondary-rgb: 163, 106, 228;
+    --sm-theme-accent-rgb: 255, 153, 94;
 
-    --sm-theme-success-rgb: 107, 208, 174;
-    --sm-theme-warning-rgb: 244, 189, 115;
-    --sm-theme-error-rgb: 241, 138, 153;
-    --sm-theme-info-rgb: 112, 213, 226;
+    --sm-theme-success-rgb: 92, 207, 165;
+    --sm-theme-warning-rgb: 245, 209, 107;
+    --sm-theme-error-rgb: 255, 112, 139;
+    --sm-theme-info-rgb: 101, 181, 240;
 
-    --sm-theme-on-primary-rgb: 29, 23, 36;
-    --sm-theme-on-secondary-rgb: 29, 23, 36;
-    --sm-theme-on-accent-rgb: 29, 23, 36;
-    --sm-theme-on-error-rgb: 255, 255, 255;
-    --sm-theme-on-info-rgb: 255, 255, 255;
+    --sm-theme-on-primary-rgb: 48, 21, 47;
+    --sm-theme-on-secondary-rgb: 36, 21, 51;
+    --sm-theme-on-accent-rgb: 57, 32, 44;
+    --sm-theme-on-error-rgb: 48, 21, 47;
+    --sm-theme-on-info-rgb: 25, 40, 60;
 
-    --sm-theme-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-    --sm-theme-shadow-hover: 0 14px 34px rgba(0, 0, 0, 0.4);
+    --sm-theme-shadow:
+        0 8px 24px rgba(240, 75, 157, 0.17),
+        0 4px 14px rgba(163, 106, 228, 0.17);
+
+    --sm-theme-shadow-hover:
+        0 14px 34px rgba(240, 75, 157, 0.27),
+        0 6px 20px rgba(163, 106, 228, 0.25);
 
     --sm-theme-overlay-multiplier: 2;
 }
