@@ -2,14 +2,25 @@ import { computed, ref } from 'vue';
 import type { Ref } from 'vue';
 import type { Appointment, Calendar } from '../Types/appointment';
 
-export function useCalendarManagement(
+export const CALENDAR_COLORS = [
+    '#5276B8',
+    '#4C957A',
+    '#C58B45',
+    '#8873B7',
+    '#B56C79',
+    '#568F9E',
+] as const;
+
+export const DEFAULT_CALENDAR_COLOR = CALENDAR_COLORS[0];
+
+export function useCalendarForm(
     calendars: Ref<Calendar[]>,
     calendarFor: (id: string) => Calendar | undefined,
     appointments: Ref<Appointment[]>,
 ) {
     const calendarDialogOpen = ref(false);
     const calendarName = ref('');
-    const calendarColor = ref('#8873B7');
+    const calendarColor = ref<string>(CALENDAR_COLORS[3]);
     const editingCalendarId = ref<string | null>(null);
 
     const editingCalendar = computed(() =>
@@ -21,7 +32,7 @@ export function useCalendarManagement(
     function openAddCalendarDialog(): void {
         editingCalendarId.value = null;
         calendarName.value = '';
-        calendarColor.value = '#8873B7';
+        calendarColor.value = CALENDAR_COLORS[3];
         calendarDialogOpen.value = true;
     }
 
@@ -70,6 +81,7 @@ export function useCalendarManagement(
 
     return {
         calendarDialogOpen,
+        calendarColors: CALENDAR_COLORS,
         calendarName,
         calendarColor,
         editingCalendarId,

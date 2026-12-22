@@ -8,6 +8,7 @@ import type {
     CalendarView,
 } from '../Types/appointment';
 import { addDays, dateKey, parseDate, timeToMinutes } from './appointmentDate';
+import { DEFAULT_CALENDAR_COLOR } from './useCalendarForm';
 
 interface CalendarViewOptions {
     calendarView: Ref<CalendarView>;
@@ -287,7 +288,7 @@ export function useCalendarView(options: CalendarViewOptions) {
             height: `${Math.max(22, (duration / 60) * hourHeight - 2)}px`,
             left: `calc(${lane * width}% + 3px)`,
             width: `calc(${width}% - 6px)`,
-            borderLeftColor: calendarFor(appointment.calendarId)?.color ?? '#5276B8',
+            borderLeftColor: calendarFor(appointment.calendarId)?.color ?? DEFAULT_CALENDAR_COLOR,
         };
     }
 
