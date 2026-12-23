@@ -1,3 +1,4 @@
+
 .appointment-demo {
     width: 100%;
     max-width: var(--sm-content-max-width);
@@ -155,11 +156,15 @@
     border-radius: var(--sm-radius-control);
     background: var(--sm-theme-surface-soft);
     cursor: pointer;
-    transition: background-color 120ms ease, box-shadow 120ms ease;
+    transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
 }
 
 .calendar-day:hover {
-    box-shadow: inset 0 0 0 1px rgba(var(--v-theme-primary), 0.22);
+    transform: translateY(-2px);
+    box-shadow:
+        inset 0 0 0 1px rgba(var(--v-theme-primary), 0.4),
+        0 6px 18px rgba(var(--sm-theme-primary-rgb), 0.20),
+        0 3px 9px rgba(var(--sm-theme-secondary-rgb), 0.14);
 }
 
 /* Days outside the displayed month blend into the calendar card. */
@@ -177,7 +182,11 @@
 }
 
 .calendar-day--selected:hover {
-    box-shadow: inset 0 0 0 2px rgb(var(--v-theme-primary));
+    transform: translateY(-2px);
+    box-shadow:
+        inset 0 0 0 2px rgb(var(--v-theme-primary)),
+        0 6px 18px rgba(var(--sm-theme-primary-rgb), 0.24),
+        0 3px 9px rgba(var(--sm-theme-secondary-rgb), 0.16);
 }
 
 .calendar-day--today {
@@ -325,6 +334,41 @@
 
 .calendar-grid--month {
     grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: auto;
+    grid-auto-rows: 132px;
+}
+
+.calendar-grid--month .calendar-day {
+    min-height: 0;
+    height: 132px;
+}
+
+.calendar-grid--month .calendar-day__appointments {
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+    gap: 2px;
+    padding: 2px 5px 5px;
+}
+
+.calendar-grid--month .calendar-event {
+    min-height: 0;
+    padding: 3px 5px;
+    gap: 5px;
+}
+
+.calendar-grid--month .calendar-event__content {
+    gap: 1px;
+}
+
+.calendar-grid--month .calendar-event__time {
+    font-size: 10px;
+    line-height: 1.2;
+}
+
+.calendar-grid--month .calendar-event__title {
+    font-size: 11px;
+    line-height: 1.2;
 }
 
 .calendar-time-view {
@@ -1044,11 +1088,14 @@ List view specific
 }
 
 .calendar-list__meta {
-    overflow: hidden;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 16px;
+    overflow: visible;
     font-size: 11px;
     color: var(--sm-text-secondary, #888);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
 }
 
 .calendar-list__separator {
@@ -1109,14 +1156,6 @@ List view specific
         opacity: 1;
     }
 }
-.calendar-list__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 5px 16px;
-    overflow: visible;
-    white-space: normal;
-}
 
 .calendar-list__meta-item {
     display: inline-flex;
@@ -1142,47 +1181,6 @@ List view specific
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 22px;
-}
-
-
-
-.calendar-grid--month {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    grid-template-rows: auto;
-    grid-auto-rows: 132px;
-}
-
-.calendar-grid--month .calendar-day {
-    min-height: 0;
-    height: 132px;
-}
-
-.calendar-grid--month .calendar-day__appointments {
-    min-height: 0;
-    flex: 1;
-    overflow: hidden;
-    gap: 2px;
-    padding: 2px 5px 5px;
-}
-
-.calendar-grid--month .calendar-event {
-    min-height: 0;
-    padding: 3px 5px;
-    gap: 5px;
-}
-
-.calendar-grid--month .calendar-event__content {
-    gap: 1px;
-}
-
-.calendar-grid--month .calendar-event__time {
-    font-size: 10px;
-    line-height: 1.2;
-}
-
-.calendar-grid--month .calendar-event__title {
-    font-size: 11px;
-    line-height: 1.2;
 }
 
 .calendar-day__more {
