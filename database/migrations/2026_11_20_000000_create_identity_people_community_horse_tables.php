@@ -329,6 +329,40 @@ return new class extends Migration
 
         /*
         |--------------------------------------------------------------------------
+        | System Themes
+        |--------------------------------------------------------------------------
+        */
+
+        Schema::create('system_themes', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+
+            $table->string('name', 50)->unique();
+            $table->string('description', 255);
+
+            $table->timestampTz('created_at')->useCurrent();
+            $table->timestampTz('updated_at')->useCurrent();
+        });
+
+        DB::table('system_themes')->insert([
+            [
+                'id' => (string) Str::uuid(),
+                'name' => 'meadow',
+                'description' => 'Classic Equila Theme',
+            ],
+            [
+                'id' => (string) Str::uuid(),
+                'name' => 'pulse',
+                'description' => 'Modern Theme',
+            ],
+            [
+                'id' => (string) Str::uuid(),
+                'name' => 'vice',
+                'description' => 'GTA 6 inspired Theme',
+            ],
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
         | User Settings
         |--------------------------------------------------------------------------
         */
@@ -345,7 +379,7 @@ return new class extends Migration
             $table->string('locale_number_format', 10)->default('de-DE');
 
             // Theme
-            $table->string('preferred_theme', 20)->nullable();
+            $table->string('preferred_theme', 50)->nullable();
             $table->string('preferred_theme_mode', 10)->default('system');
 
             // Notifications
@@ -386,12 +420,6 @@ return new class extends Migration
 
         DB::statement("
             ALTER TABLE user_settings
-            ADD CONSTRAINT user_settings_preferred_theme_check
-            CHECK (preferred_theme IS NULL OR preferred_theme IN ('theme-1', 'theme-2', 'theme-3', 'vice'))
-        ");
-
-        DB::statement("
-            ALTER TABLE user_settings
             ADD CONSTRAINT user_settings_preferred_theme_mode_check
             CHECK (preferred_theme_mode IN ('system', 'light', 'dark'))
         ");
@@ -415,6 +443,14 @@ return new class extends Migration
         ");
 
         Schema::table('user_settings', function (Blueprint $table) {
+            $table->foreign(
+                'preferred_theme',
+                'user_settings_preferred_theme_foreign'
+            )
+                ->references('name')
+                ->on('system_themes')
+                ->nullOnDelete();
+
             $table->foreign('created_by', 'user_settings_created_by_foreign')
                 ->references('id')
                 ->on('users')
@@ -516,6 +552,7 @@ return new class extends Migration
                 RETURN NEW;
             END; $$ LANGUAGE plpgsql;
         ");
+
         DB::unprepared("CREATE TRIGGER stables_validate_community_type BEFORE INSERT OR UPDATE OF community_id, club_community_id ON stables FOR EACH ROW EXECUTE FUNCTION validate_community_subtype()");
 
         DB::unprepared("
@@ -563,6 +600,7 @@ return new class extends Migration
                 RETURN NULL;
             END; $$ LANGUAGE plpgsql;
         ");
+
         DB::unprepared("CREATE CONSTRAINT TRIGGER communities_subtype_integrity AFTER INSERT OR UPDATE ON communities DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION enforce_community_subtype_integrity()");
         DB::unprepared("CREATE CONSTRAINT TRIGGER stables_subtype_integrity AFTER INSERT OR UPDATE OR DELETE ON stables DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION enforce_community_subtype_integrity()");
 
@@ -580,6 +618,7 @@ return new class extends Migration
             $table->index(['user_id', 'status'], 'community_members_user_status_index');
             $table->index(['person_id', 'status'], 'community_members_person_status_index');
         });
+
         DB::statement("ALTER TABLE community_members ADD CONSTRAINT community_members_member_xor_check CHECK ((user_id IS NOT NULL AND person_id IS NULL) OR (user_id IS NULL AND person_id IS NOT NULL))");
         DB::statement("ALTER TABLE community_members ADD CONSTRAINT community_members_status_check CHECK (status IN ('pending', 'active', 'suspended', 'left'))");
         DB::statement("CREATE UNIQUE INDEX community_members_user_unique ON community_members(community_id, user_id) WHERE user_id IS NOT NULL");
@@ -772,6 +811,7 @@ return new class extends Migration
             'community_emails' => ['email_id', 'emails'],
             'community_phone_numbers' => ['phone_number_id', 'phone_numbers'],
         ];
+
         foreach ($communityContactTables as $tableName => [$contactColumn, $contactTable]) {
             Schema::create($tableName, function (Blueprint $table) use ($contactColumn, $contactTable) {
                 $table->foreignUuid('community_id')->constrained('communities')->cascadeOnDelete();
@@ -784,7 +824,9 @@ return new class extends Migration
                 $table->primary(['community_id', $contactColumn]);
                 $table->index($contactColumn);
             });
+
             DB::statement("CREATE UNIQUE INDEX {$tableName}_primary_unique ON {$tableName}(community_id) WHERE is_primary = TRUE");
+
             Schema::table($tableName, function (Blueprint $table) use ($tableName) {
                 $table->foreign('created_by', "{$tableName}_created_by_foreign")->references('id')->on('users')->nullOnDelete();
                 $table->foreign('updated_by', "{$tableName}_updated_by_foreign")->references('id')->on('users')->nullOnDelete();
@@ -818,6 +860,7 @@ return new class extends Migration
             $table->index('gender');
             $table->index('breed');
         });
+
         Schema::table('horses', function (Blueprint $table) {
             $table->foreign('mother_id')->references('id')->on('horses')->nullOnDelete();
             $table->foreign('father_id')->references('id')->on('horses')->nullOnDelete();
@@ -947,8 +990,10 @@ return new class extends Migration
             $table->index('role_id');
             $table->index('community_id');
         });
+
         DB::statement("CREATE UNIQUE INDEX user_roles_global_unique ON user_roles(user_id, role_id) WHERE community_id IS NULL");
         DB::statement("CREATE UNIQUE INDEX user_roles_community_unique ON user_roles(user_id, role_id, community_id) WHERE community_id IS NOT NULL");
+
         Schema::table('user_roles', function (Blueprint $table) {
             $table->foreign('created_by')->references('id')->on('users')->nullOnDelete();
             $table->foreign('updated_by')->references('id')->on('users')->nullOnDelete();
@@ -967,6 +1012,7 @@ return new class extends Migration
             $table->index('community_id');
             $table->unique(['person_id', 'role_id', 'community_id'], 'person_roles_community_unique');
         });
+
         Schema::table('person_roles', function (Blueprint $table) {
             $table->foreign('created_by')->references('id')->on('users')->nullOnDelete();
             $table->foreign('updated_by')->references('id')->on('users')->nullOnDelete();
@@ -1201,19 +1247,23 @@ return new class extends Migration
 
         /*
         |--------------------------------------------------------------------------
-        | Remove Community Tables
+        | Remove Community Associations and Horses
         |--------------------------------------------------------------------------
         */
 
         Schema::dropIfExists('community_phone_numbers');
         Schema::dropIfExists('community_emails');
         Schema::dropIfExists('community_addresses');
+
         Schema::dropIfExists('horses');
+
         DB::statement('DROP TRIGGER IF EXISTS stables_validate_community_type ON stables');
         DB::statement('DROP TRIGGER IF EXISTS communities_subtype_integrity ON communities');
         DB::statement('DROP TRIGGER IF EXISTS stables_subtype_integrity ON stables');
+
         DB::statement('DROP FUNCTION IF EXISTS enforce_community_subtype_integrity()');
         DB::statement('DROP FUNCTION IF EXISTS validate_community_subtype()');
+
         Schema::dropIfExists('stables');
         Schema::dropIfExists('communities');
 
@@ -1225,6 +1275,7 @@ return new class extends Migration
 
         Schema::dropIfExists('user_statistics');
         Schema::dropIfExists('user_settings');
+        Schema::dropIfExists('system_themes');
         Schema::dropIfExists('users');
 
         DB::statement('DROP TYPE IF EXISTS user_status');
