@@ -1,11 +1,7 @@
-import {
-    onBeforeUnmount,
-    reactive,
-    ref,
-    watch,
-} from 'vue';
-
+import { reactive, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
+
+import { useAppFeedback } from '@Core/Feedback/Composables/useAppFeedback';
 
 export type LocaleValue = 'de-DE' | 'en-US';
 
@@ -37,6 +33,11 @@ export interface UserSettings {
     default_privacy_calendar: PrivacyValue;
 }
 
+export interface AuthUserSettings {
+    id: string;
+    settings: UserSettings | null;
+}
+
 export type NotificationSetting =
     | 'notification_in_app'
     | 'notification_email'
@@ -49,140 +50,225 @@ export type SavingState =
     | 'error';
 
 type ValidationErrors = Record<string, string>;
+type Translate = (key: string) => string;
 
 const SAVE_DEBOUNCE_MS = 500;
-
 const SETTINGS_URL = '/personal/settings';
 
-function createSettingsSnapshot(settings: UserSettings): UserSettings {
-    return {
-        locale_language: settings.locale_language,
-        locale_date_format: settings.locale_date_format,
-        locale_number_format: settings.locale_number_format,
+const EMPTY_SETTINGS: UserSettings = {
+    locale_language: 'de-DE',
+    locale_date_format: 'de-DE',
+    locale_number_format: 'de-DE',
 
-        preferred_theme: settings.preferred_theme,
-        preferred_theme_mode: settings.preferred_theme_mode,
+    preferred_theme: null,
+    preferred_theme_mode: 'system',
 
-        notification_in_app: settings.notification_in_app,
-        notification_email: settings.notification_email,
-        notification_push: settings.notification_push,
+    notification_in_app: true,
+    notification_email: true,
+    notification_push: false,
 
-        privacy_profile: settings.privacy_profile,
-        privacy_profile_data: settings.privacy_profile_data,
-        default_privacy_calendar: settings.default_privacy_calendar,
-    };
+    privacy_profile: 'protected',
+    privacy_profile_data: 'protected',
+    default_privacy_calendar: 'protected',
+};
+
+const settings = reactive<UserSettings>({
+    ...EMPTY_SETTINGS,
+});
+
+const active = ref(false);
+const savingState = ref<SavingState>('idle');
+const validationErrors = ref<ValidationErrors>({});
+
+const { show, update, dismiss } = useAppFeedback();
+
+let activeUserId: string | null = null;
+let savedSnapshot = '';
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let isSaving = false;
+let changedDuringRequest = false;
+let feedbackId: number | null = null;
+let requestGeneration = 0;
+let suppressWatch = false;
+let initialized = false;
+let translate: Translate = key => key;
+
+function createSettingsSnapshot(source: UserSettings): UserSettings {
+    return { ...source };
 }
 
-function serializeSettings(settings: UserSettings): string {
-    return JSON.stringify(createSettingsSnapshot(settings));
+function serializeSettings(source: UserSettings): string {
+    return JSON.stringify(createSettingsSnapshot(source));
 }
 
-export function useUserSettings(initialSettings: UserSettings) {
-    const settings = reactive<UserSettings>(
-        createSettingsSnapshot(initialSettings),
-    );
+function clearSaveTimer(): void {
+    if (saveTimer !== null) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+    }
+}
 
-    const savingState = ref<SavingState>('idle');
+function clearFeedback(): void {
+    if (feedbackId !== null) {
+        dismiss(feedbackId);
+        feedbackId = null;
+    }
+}
 
-    const validationErrors = ref<ValidationErrors>({});
+function resetState(): void {
+    requestGeneration++;
 
-    let savedSnapshot = serializeSettings(settings);
-    let saveTimer: ReturnType<typeof setTimeout> | null = null;
+    clearSaveTimer();
+    clearFeedback();
 
-    let isSaving = false;
-    let changedDuringRequest = false;
+    active.value = false;
+    activeUserId = null;
+    savingState.value = 'idle';
+    validationErrors.value = {};
 
-    function clearSaveTimer(): void {
-        if (saveTimer !== null) {
-            clearTimeout(saveTimer);
-            saveTimer = null;
-        }
+    isSaving = false;
+    changedDuringRequest = false;
+
+    suppressWatch = true;
+    Object.assign(settings, EMPTY_SETTINGS);
+    suppressWatch = false;
+
+    savedSnapshot = serializeSettings(settings);
+}
+
+function hasUnsavedChanges(): boolean {
+    return serializeSettings(settings) !== savedSnapshot;
+}
+
+function scheduleSave(): void {
+    clearSaveTimer();
+
+    if (!active.value || !hasUnsavedChanges()) {
+        return;
     }
 
-    function hasUnsavedChanges(): boolean {
-        return serializeSettings(settings) !== savedSnapshot;
+    if (isSaving) {
+        changedDuringRequest = true;
+        return;
     }
 
-    function scheduleSave(): void {
-        clearSaveTimer();
+    saveTimer = setTimeout(() => {
+        saveTimer = null;
+        save();
+    }, SAVE_DEBOUNCE_MS);
+}
 
-        if (!hasUnsavedChanges()) {
-            return;
-        }
+function showSavingFeedback(): number {
+    return show(translate('identity.settings.status.saving'), {
+        status: 'idle',
+        duration: 0,
+    });
+}
 
-        if (isSaving) {
-            changedDuringRequest = true;
-            return;
-        }
+function updateFeedback(
+    id: number,
+    key: string,
+    status: 'success' | 'fail',
+): void {
+    update(id, translate(key), {
+        status,
+        duration: 1800,
+    });
+}
 
-        saveTimer = setTimeout(() => {
-            saveTimer = null;
-            save();
-        }, SAVE_DEBOUNCE_MS);
+function save(): void {
+    if (
+        !active.value
+        || activeUserId === null
+        || isSaving
+        || !hasUnsavedChanges()
+    ) {
+        return;
     }
 
-    function save(): void {
-        if (isSaving || !hasUnsavedChanges()) {
-            return;
-        }
+    const requestSnapshot = createSettingsSnapshot(settings);
+    const userId = activeUserId;
+    const generation = requestGeneration;
 
-        const requestSnapshot = createSettingsSnapshot(settings);
+    isSaving = true;
+    changedDuringRequest = false;
 
-        isSaving = true;
-        changedDuringRequest = false;
+    savingState.value = 'saving';
+    validationErrors.value = {};
 
-        savingState.value = 'saving';
-        validationErrors.value = {};
+    feedbackId = showSavingFeedback();
 
-        router.put(SETTINGS_URL, requestSnapshot, {
-            preserveScroll: true,
-            preserveState: true,
+    const currentFeedbackId = feedbackId;
 
-            onSuccess: () => {
-                savedSnapshot = serializeSettings(requestSnapshot);
+    router.put(SETTINGS_URL, requestSnapshot, {
+        preserveScroll: true,
+        preserveState: true,
 
-                savingState.value = 'saved';
-                validationErrors.value = {};
-            },
+        onSuccess: () => {
+            if (generation !== requestGeneration || userId !== activeUserId) {
+                return;
+            }
 
-            onError: (errors) => {
-                validationErrors.value = errors as ValidationErrors;
-                savingState.value = 'error';
-            },
+            savedSnapshot = serializeSettings(requestSnapshot);
 
-            onFinish: () => {
-                isSaving = false;
+            savingState.value = 'saved';
+            validationErrors.value = {};
 
-                /*
-                 * Während des Requests vorgenommene Änderungen
-                 * werden anschließend als eigener Request übertragen.
-                 *
-                 * Bei einem fehlgeschlagenen Request ohne weitere
-                 * Änderungen wird dagegen nicht endlos erneut versucht,
-                 * dieselben ungültigen Daten zu speichern.
-                 */
-                if (
-                    changedDuringRequest
-                    && hasUnsavedChanges()
-                ) {
-                    scheduleSave();
-                }
-            },
-        });
+            if (currentFeedbackId !== null) {
+                updateFeedback(
+                    currentFeedbackId,
+                    'identity.settings.status.saved',
+                    'success',
+                );
+            }
+        },
+
+        onError: errors => {
+            if (generation !== requestGeneration || userId !== activeUserId) {
+                return;
+            }
+
+            validationErrors.value = errors as ValidationErrors;
+            savingState.value = 'error';
+
+            if (currentFeedbackId !== null) {
+                updateFeedback(
+                    currentFeedbackId,
+                    'identity.settings.status.error',
+                    'fail',
+                );
+            }
+        },
+
+        onFinish: () => {
+            if (generation !== requestGeneration || userId !== activeUserId) {
+                return;
+            }
+
+            isSaving = false;
+            feedbackId = null;
+
+            if (changedDuringRequest && hasUnsavedChanges()) {
+                scheduleSave();
+            }
+        },
+    });
+}
+
+function initializeWatcher(): void {
+    if (initialized) {
+        return;
     }
 
-    function toggleNotification(
-        key: NotificationSetting,
-        value?: boolean,
-    ): void {
-        settings[key] = typeof value === 'boolean'
-            ? value
-            : !settings[key];
-    }
+    initialized = true;
 
     watch(
         settings,
         () => {
+            if (suppressWatch || !active.value) {
+                return;
+            }
+
             validationErrors.value = {};
 
             if (!isSaving) {
@@ -193,12 +279,58 @@ export function useUserSettings(initialSettings: UserSettings) {
         },
         {
             deep: true,
+            flush: 'sync',
         },
     );
+}
 
-    onBeforeUnmount(() => {
-        clearSaveTimer();
-    });
+export function initializeUserSettings(
+    user: AuthUserSettings | null,
+    translator: Translate,
+): void {
+    translate = translator;
+    initializeWatcher();
+
+    if (!user) {
+        resetState();
+        return;
+    }
+
+    if (activeUserId === user.id && active.value) {
+        return;
+    }
+
+    resetState();
+
+    if (!user.settings) {
+        return;
+    }
+
+    activeUserId = user.id;
+
+    suppressWatch = true;
+    Object.assign(settings, createSettingsSnapshot(user.settings));
+    suppressWatch = false;
+
+    savedSnapshot = serializeSettings(settings);
+    active.value = true;
+}
+
+export function useUserSettings() {
+    if (!active.value || activeUserId === null) {
+        throw new Error(
+            'User settings are not available for the current user.',
+        );
+    }
+
+    function toggleNotification(
+        key: NotificationSetting,
+        value?: boolean,
+    ): void {
+        settings[key] = typeof value === 'boolean'
+            ? value
+            : !settings[key];
+    }
 
     return {
         settings,

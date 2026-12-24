@@ -3,23 +3,15 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import AppLayout from '@Core/Layouts/AppLayout.vue';
-import {
-    useUserSettings,
-    type UserSettings,
-} from '../Composables/useUserSettings';
-
-const props = defineProps<{
-    settings: UserSettings;
-}>();
+import { useUserSettings } from '../Composables/useUserSettings';
 
 const { t } = useI18n();
 
 const {
     settings,
-    savingState,
     validationErrors,
     toggleNotification,
-} = useUserSettings(props.settings);
+} = useUserSettings();
 
 const localeLanguageOptions = computed(() => [
     {
@@ -112,53 +104,15 @@ const privacyOptions = computed(() => [
 ]);
 
 const profilePrivacyHint = computed(() => {
-    const value = settings.privacy_profile;
-
-    return t(`identity.settings.privacy.profile_descriptions.${value}`);
+    return t(`identity.settings.privacy.profile_descriptions.${settings.privacy_profile}`);
 });
 
 const profileDataPrivacyHint = computed(() => {
-    const value = settings.privacy_profile_data;
-
-    return t(`identity.settings.privacy.profile_data_descriptions.${value}`);
+    return t(`identity.settings.privacy.profile_data_descriptions.${settings.privacy_profile_data}`);
 });
 
 const calendarPrivacyHint = computed(() => {
-    const value = settings.default_privacy_calendar;
-
-    return t(`identity.settings.privacy.calendar_descriptions.${value}`);
-});
-
-const savingStatus = computed(() => {
-    switch (savingState.value) {
-        case 'saving':
-            return {
-                icon: 'mdi-sync',
-                text: t('identity.settings.status.saving'),
-                class: 'is-saving',
-            };
-
-        case 'saved':
-            return {
-                icon: 'mdi-check-circle-outline',
-                text: t('identity.settings.status.saved'),
-                class: 'is-saved',
-            };
-
-        case 'error':
-            return {
-                icon: 'mdi-alert-circle-outline',
-                text: t('identity.settings.status.error'),
-                class: 'has-error',
-            };
-
-        default:
-            return {
-                icon: 'mdi-check-circle-outline',
-                text: t('identity.settings.status.up_to_date'),
-                class: 'is-idle',
-            };
-    }
+    return t(`identity.settings.privacy.calendar_descriptions.${settings.default_privacy_calendar}`);
 });
 </script>
 
@@ -172,40 +126,22 @@ const savingStatus = computed(() => {
                         {{ t('identity.settings.description') }}
                     </p>
                 </div>
-
-                <div
-                    class="settings-save-status"
-                    :class="savingStatus.class"
-                    role="status"
-                    aria-live="polite"
-                >
-                    <v-icon
-                        :icon="savingStatus.icon"
-                        size="small"
-                    />
-
-                    <span>{{ savingStatus.text }}</span>
-                </div>
             </div>
 
             <div class="settings-grid">
-                <!-- Sprache & Region -->
+                <!-- Language and region -->
                 <section class="sm-panel settings-card">
                     <div class="sm-panel__heading">
                         <div>
                             <h2>
                                 {{ t('identity.settings.language.title') }}
                             </h2>
-
                             <p>
                                 {{ t('identity.settings.language.description') }}
                             </p>
                         </div>
 
-                        <v-icon
-                            icon="mdi-translate"
-                            size="large"
-                        />
+                        <v-icon icon="mdi-translate" size="large" />
                     </div>
 
                     <div class="settings-card__content">
@@ -247,23 +183,19 @@ const savingStatus = computed(() => {
                     </div>
                 </section>
 
-                <!-- Erscheinungsbild -->
+                <!-- Appearance -->
                 <section class="sm-panel settings-card">
                     <div class="sm-panel__heading">
                         <div>
                             <h2>
                                 {{ t('identity.settings.appearance.title') }}
                             </h2>
-
                             <p>
                                 {{ t('identity.settings.appearance.description') }}
                             </p>
                         </div>
 
-                        <v-icon
-                            icon="mdi-palette-outline"
-                            size="large"
-                        />
+                        <v-icon icon="mdi-palette-outline" size="large" />
                     </div>
 
                     <div class="settings-card__content">
@@ -297,23 +229,19 @@ const savingStatus = computed(() => {
                     </div>
                 </section>
 
-                <!-- Benachrichtigungen -->
+                <!-- Notifications -->
                 <section class="sm-panel settings-card">
                     <div class="sm-panel__heading">
                         <div>
                             <h2>
                                 {{ t('identity.settings.notifications.title') }}
                             </h2>
-
                             <p>
                                 {{ t('identity.settings.notifications.description') }}
                             </p>
                         </div>
 
-                        <v-icon
-                            icon="mdi-bell-outline"
-                            size="large"
-                        />
+                        <v-icon icon="mdi-bell-outline" size="large" />
                     </div>
 
                     <div class="settings-card__content settings-toggle-list">
@@ -336,13 +264,8 @@ const savingStatus = computed(() => {
                             />
 
                             <div class="settings-toggle-row__content">
-                                <span>
-                                    {{ t('identity.settings.notifications.in_app') }}
-                                </span>
-
-                                <small>
-                                    {{ t('identity.settings.notifications.in_app_description') }}
-                                </small>
+                                <span>{{ t('identity.settings.notifications.in_app') }}</span>
+                                <small>{{ t('identity.settings.notifications.in_app_description') }}</small>
                             </div>
                         </div>
 
@@ -365,13 +288,8 @@ const savingStatus = computed(() => {
                             />
 
                             <div class="settings-toggle-row__content">
-                                <span>
-                                    {{ t('identity.settings.notifications.email') }}
-                                </span>
-
-                                <small>
-                                    {{ t('identity.settings.notifications.email_description') }}
-                                </small>
+                                <span>{{ t('identity.settings.notifications.email') }}</span>
+                                <small>{{ t('identity.settings.notifications.email_description') }}</small>
                             </div>
                         </div>
 
@@ -394,42 +312,37 @@ const savingStatus = computed(() => {
                             />
 
                             <div class="settings-toggle-row__content">
-                                <span>
-                                    {{ t('identity.settings.notifications.push') }}
-                                </span>
-
-                                <small>
-                                    {{ t('identity.settings.notifications.push_description') }}
-                                </small>
+                                <span>{{ t('identity.settings.notifications.push') }}</span>
+                                <small>{{ t('identity.settings.notifications.push_description') }}</small>
                             </div>
                         </div>
                     </div>
 
                     <p
-                        v-if="validationErrors.notification_in_app || validationErrors.notification_email || validationErrors.notification_push"
+                        v-if="
+                            validationErrors.notification_in_app
+                            || validationErrors.notification_email
+                            || validationErrors.notification_push
+                        "
                         class="settings-card__error"
                     >
                         {{ t('identity.settings.status.validation_error') }}
                     </p>
                 </section>
 
-                <!-- Datenschutz -->
+                <!-- Privacy -->
                 <section class="sm-panel settings-card">
                     <div class="sm-panel__heading">
                         <div>
                             <h2>
                                 {{ t('identity.settings.privacy.title') }}
                             </h2>
-
                             <p>
                                 {{ t('identity.settings.privacy.description') }}
                             </p>
                         </div>
 
-                        <v-icon
-                            icon="mdi-shield-lock-outline"
-                            size="large"
-                        />
+                        <v-icon icon="mdi-shield-lock-outline" size="large" />
                     </div>
 
                     <div class="settings-card__content">
@@ -527,32 +440,6 @@ const savingStatus = computed(() => {
     font-size: 0.8rem;
 }
 
-.settings-save-status {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.45rem;
-    flex-shrink: 0;
-    font-size: 0.85rem;
-    transition: color 160ms ease;
-}
-
-.settings-save-status.is-idle {
-    color: rgb(var(--v-theme-on-surface-variant));
-}
-
-.settings-save-status.is-saving {
-    color: rgb(var(--v-theme-primary));
-}
-
-.settings-save-status.is-saved {
-    color: rgb(var(--v-theme-success));
-}
-
-.settings-save-status.has-error {
-    color: rgb(var(--v-theme-error));
-}
-
 .settings-toggle-list {
     gap: 0.5rem;
 }
@@ -612,15 +499,6 @@ const savingStatus = computed(() => {
 @media (max-width: 767px) {
     .settings-grid {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    .sm-page-heading {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .settings-save-status {
-        justify-content: flex-start;
     }
 }
 </style>

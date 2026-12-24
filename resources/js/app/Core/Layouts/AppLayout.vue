@@ -4,6 +4,7 @@ import { Head } from '@inertiajs/vue3';
 
 import AppTopbar from '@Core/Navigation/Components/AppTopbar.vue';
 import AppSidebar from '@Core/Navigation/Components/AppSidebar.vue';
+import AppFeedbackHost from '@Core/Feedback/Components/AppFeedbackHost.vue';
 
 const props = withDefaults(defineProps<{
     title?: string;
@@ -41,5 +42,7 @@ const navigationOpen = ref(false);
                 <AppSidebar />
             </v-navigation-drawer>
         </div>
+
+        <AppFeedbackHost />
     </v-app>
 </template>

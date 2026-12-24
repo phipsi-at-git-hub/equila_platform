@@ -1,5 +1,5 @@
 <?php
-// app/Core/Inertia/Middleware/HandleInertiaRequests.php
+// app/Core/Inertia/Middleware/HandlerInertiaRequests.php
 
 declare(strict_types=1);
 
@@ -10,10 +10,19 @@ use App\Core\Navigation\NavigationContext;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
+/**
+ * HandleInertiaRequests
+ */
 final class HandleInertiaRequests extends Middleware
 {
     protected $rootView = 'app';
 
+    /**
+     * share
+     *
+     * @param Request $request
+     * @return array
+     */
     public function share(Request $request): array
     {
         $localization = app(Localization::class);
@@ -31,6 +40,19 @@ final class HandleInertiaRequests extends Middleware
                     ? [
                         'id' => $request->user()->id,
                         'username' => $request->user()->username,
+                        'settings' => $request->user()->settings?->only([
+                            'locale_language',
+                            'locale_date_format',
+                            'locale_number_format',
+                            'preferred_theme',
+                            'preferred_theme_mode',
+                            'notification_in_app',
+                            'notification_email',
+                            'notification_push',
+                            'privacy_profile',
+                            'privacy_profile_data',
+                            'default_privacy_calendar',
+                        ]),
                     ]
                     : null,
             ],
