@@ -291,9 +291,6 @@ return new class extends Migration
             $table->string('password');
             $table->rememberToken();
 
-            // Account settings
-            $table->string('preferred_locale', 10)->default('en-US');
-
             // Account status
             $table->string('status')->default('active');
 
@@ -325,6 +322,105 @@ return new class extends Migration
                 ->nullOnDelete();
 
             $table->foreign('updated_by', 'users_updated_by_foreign')
+                ->references('id')
+                ->on('users')
+                ->nullOnDelete();
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | User Settings
+        |--------------------------------------------------------------------------
+        */
+
+        Schema::create('user_settings', function (Blueprint $table) {
+            $table->foreignUuid('user_id')
+                ->primary()
+                ->constrained('users')
+                ->cascadeOnDelete();
+
+            // Locale
+            $table->string('locale_language', 10)->default('de-DE');
+            $table->string('locale_date_format', 10)->default('de-DE');
+            $table->string('locale_number_format', 10)->default('de-DE');
+
+            // Theme
+            $table->string('preferred_theme', 20)->nullable();
+            $table->string('preferred_theme_mode', 10)->default('system');
+
+            // Notifications
+            $table->boolean('notification_in_app')->default(true);
+            $table->boolean('notification_email')->default(false);
+            $table->boolean('notification_push')->default(true);
+
+            // Privacy
+            $table->string('privacy_profile', 20)->default('protected');
+            $table->string('privacy_profile_data', 20)->default('private');
+            $table->string('default_privacy_calendar', 20)->default('private');
+
+            // Audit fields
+            $table->timestampTz('created_at')->useCurrent();
+            $table->uuid('created_by')->nullable();
+
+            $table->timestampTz('updated_at')->useCurrent();
+            $table->uuid('updated_by')->nullable();
+        });
+
+        DB::statement("
+            ALTER TABLE user_settings
+            ADD CONSTRAINT user_settings_locale_language_check
+            CHECK (locale_language IN ('de-DE', 'en-US'))
+        ");
+
+        DB::statement("
+            ALTER TABLE user_settings
+            ADD CONSTRAINT user_settings_locale_date_format_check
+            CHECK (locale_date_format IN ('de-DE', 'en-US'))
+        ");
+
+        DB::statement("
+            ALTER TABLE user_settings
+            ADD CONSTRAINT user_settings_locale_number_format_check
+            CHECK (locale_number_format IN ('de-DE', 'en-US'))
+        ");
+
+        DB::statement("
+            ALTER TABLE user_settings
+            ADD CONSTRAINT user_settings_preferred_theme_check
+            CHECK (preferred_theme IS NULL OR preferred_theme IN ('theme-1', 'theme-2', 'theme-3', 'vice'))
+        ");
+
+        DB::statement("
+            ALTER TABLE user_settings
+            ADD CONSTRAINT user_settings_preferred_theme_mode_check
+            CHECK (preferred_theme_mode IN ('system', 'light', 'dark'))
+        ");
+
+        DB::statement("
+            ALTER TABLE user_settings
+            ADD CONSTRAINT user_settings_privacy_profile_check
+            CHECK (privacy_profile IN ('public', 'protected', 'private'))
+        ");
+
+        DB::statement("
+            ALTER TABLE user_settings
+            ADD CONSTRAINT user_settings_privacy_profile_data_check
+            CHECK (privacy_profile_data IN ('public', 'protected', 'private'))
+        ");
+
+        DB::statement("
+            ALTER TABLE user_settings
+            ADD CONSTRAINT user_settings_default_privacy_calendar_check
+            CHECK (default_privacy_calendar IN ('public', 'protected', 'private'))
+        ");
+
+        Schema::table('user_settings', function (Blueprint $table) {
+            $table->foreign('created_by', 'user_settings_created_by_foreign')
+                ->references('id')
+                ->on('users')
+                ->nullOnDelete();
+
+            $table->foreign('updated_by', 'user_settings_updated_by_foreign')
                 ->references('id')
                 ->on('users')
                 ->nullOnDelete();
@@ -971,6 +1067,43 @@ return new class extends Migration
 
         /*
         |--------------------------------------------------------------------------
+        | Automatic User Settings
+        |--------------------------------------------------------------------------
+        */
+
+        DB::unprepared("
+            CREATE OR REPLACE FUNCTION identity_create_user_settings()
+            RETURNS TRIGGER AS $$
+            BEGIN
+                INSERT INTO user_settings (
+                    user_id,
+                    created_at,
+                    created_by,
+                    updated_at,
+                    updated_by
+                )
+                VALUES (
+                    NEW.id,
+                    NEW.created_at,
+                    NEW.created_by,
+                    NEW.updated_at,
+                    NEW.updated_by
+                );
+
+                RETURN NEW;
+            END;
+            $$ LANGUAGE plpgsql;
+        ");
+
+        DB::unprepared("
+            CREATE TRIGGER users_create_settings
+            AFTER INSERT ON users
+            FOR EACH ROW
+            EXECUTE FUNCTION identity_create_user_settings();
+        ");
+
+        /*
+        |--------------------------------------------------------------------------
         | Automatic User Statistics
         |--------------------------------------------------------------------------
         */
@@ -1019,6 +1152,14 @@ return new class extends Migration
 
         DB::statement("
             DROP FUNCTION IF EXISTS identity_create_user_statistics()
+        ");
+
+        DB::statement("
+            DROP TRIGGER IF EXISTS users_create_settings ON users
+        ");
+
+        DB::statement("
+            DROP FUNCTION IF EXISTS identity_create_user_settings()
         ");
 
         DB::statement("
@@ -1083,6 +1224,7 @@ return new class extends Migration
         */
 
         Schema::dropIfExists('user_statistics');
+        Schema::dropIfExists('user_settings');
         Schema::dropIfExists('users');
 
         DB::statement('DROP TYPE IF EXISTS user_status');
