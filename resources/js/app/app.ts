@@ -2,6 +2,7 @@ import { createApp, h, type DefineComponent } from 'vue';
 import { createInertiaApp, router } from '@inertiajs/vue3';
 
 import { createEquilaVuetify } from './Core/UI/Vuetify';
+import type { AppThemeName } from './Core/UI/Vuetify';
 
 import {
     createAppI18n,
@@ -22,8 +23,32 @@ const pages = import.meta.glob<{ default: DefineComponent }>(
     './Modules/**/*.vue',
 );
 
+const DEFAULT_THEME: AppThemeName = 'meadow-light';
+const THEME_STORAGE_KEY = 'app-theme';
+
+function getThemeName(
+    settings: AuthUserSettings['settings'],
+): AppThemeName {
+    const family = settings?.preferred_theme ?? 'meadow';
+    const mode = settings?.preferred_theme_mode ?? 'system';
+
+    const prefersDark = window.matchMedia(
+        '(prefers-color-scheme: dark)',
+    ).matches;
+
+    const dark = mode === 'dark' || (mode === 'system' && prefersDark);
+
+    const normalizedFamily = (
+        ['meadow', 'pulse', 'vice'].includes(family)
+            ? family
+            : 'meadow'
+    );
+
+    return `${normalizedFamily}-${dark ? 'dark' : 'light'}` as AppThemeName;
+}
+
 createInertiaApp({
-    resolve: async name => {
+    resolve: async (name) => {
         const path = `./Modules/${name}.vue`;
         const importPage = pages[path];
 
@@ -37,28 +62,62 @@ createInertiaApp({
     },
 
     setup({ el, App, props, plugin }) {
-        const initialProps = props.initialPage.props;
-
-        const localization = initialProps
+        const localization = props.initialPage.props
             .localization as LocalizationPayload;
 
         const i18n = createAppI18n(localization);
         const vuetify = createEquilaVuetify(localization);
 
-        function syncUserSettings(pageProps: Record<string, unknown>): void {
+        const defaultLocale = localization.locale;
+
+        function resetGuestPreferences(): void {
+            i18n.global.locale.value = defaultLocale;
+            vuetify.theme.global.name.value = DEFAULT_THEME;
+
+            window.localStorage.removeItem(THEME_STORAGE_KEY);
+        }
+
+        function applyUserPreferences(
+            user: AuthUserSettings,
+        ): void {
+            const settings = user.settings;
+
+            if (!settings) {
+                resetGuestPreferences();
+                return;
+            }
+
+            i18n.global.locale.value = settings.locale_language;
+
+            const theme = getThemeName(settings);
+
+            vuetify.theme.global.name.value = theme;
+            window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+        }
+
+        function syncUserSettings(
+            pageProps: Record<string, unknown>,
+        ): void {
             const auth = pageProps.auth as {
                 user?: AuthUserSettings | null;
             } | undefined;
 
-            initializeUserSettings(
-                auth?.user ?? null,
-                key => String(i18n.global.t(key)),
-            );
+            const user = auth?.user ?? null;
+
+            initializeUserSettings(user);
+
+            if (user) {
+                applyUserPreferences(user);
+            } else {
+                resetGuestPreferences();
+            }
         }
 
-        syncUserSettings(initialProps);
+        syncUserSettings(
+            props.initialPage.props as Record<string, unknown>,
+        );
 
-        router.on('navigate', event => {
+        router.on('navigate', (event) => {
             syncUserSettings(
                 event.detail.page.props as Record<string, unknown>,
             );
