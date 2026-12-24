@@ -104,7 +104,10 @@ createInertiaApp({
 
             const user = auth?.user ?? null;
 
-            initializeUserSettings(user);
+            initializeUserSettings(
+                user,
+                (key) => String(i18n.global.t(key)),
+            );
 
             if (user) {
                 applyUserPreferences(user);
