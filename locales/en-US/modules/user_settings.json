@@ -1,0 +1,82 @@
+{
+  "identity": {
+    "settings": {
+      "title": "Personal Settings",
+      "description": "Manage your language, appearance, notifications and privacy settings.",
+      "status": {
+        "up_to_date": "All changes saved",
+        "saving": "Saving changes …",
+        "saved": "Changes saved",
+        "error": "Changes could not be saved",
+        "validation_error": "Please check your entries."
+      },
+      "language": {
+        "title": "Language & Region",
+        "description": "Set your preferred language and formatting.",
+        "display_language": "Display Language",
+        "date_format": "Date Format",
+        "number_format": "Number Format",
+        "languages": {
+          "german": "German",
+          "english_us": "English (US)"
+        },
+        "formats": {
+          "german": "German",
+          "english_us": "English (US)"
+        }
+      },
+      "appearance": {
+        "title": "Appearance",
+        "description": "Customize the appearance of Equila.",
+        "theme": "Color Theme",
+        "mode": "Appearance Mode",
+        "mode_hint": "When using the system default, the appearance follows your operating system settings.",
+        "themes": {
+          "default": "Equila Default"
+        },
+        "modes": {
+          "system": "System Default",
+          "light": "Light",
+          "dark": "Dark"
+        }
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Choose how you would like to receive notifications.",
+        "in_app": "In-App Notifications",
+        "in_app_description": "Receive notifications within Equila.",
+        "email": "Email Notifications",
+        "email_description": "Receive notifications at your registered email address.",
+        "push": "Push Notifications",
+        "push_description": "Receive push notifications on your mobile devices."
+      },
+      "privacy": {
+        "title": "Privacy",
+        "description": "Choose who can see your personal information.",
+        "profile": "Profile",
+        "profile_data": "Profile Data",
+        "default_calendar": "Default for New Calendars",
+        "levels": {
+          "public": "Public",
+          "protected": "Protected",
+          "private": "Private"
+        },
+        "profile_descriptions": {
+          "public": "Your profile is publicly visible.",
+          "protected": "Your profile is visible within the communities you are connected to.",
+          "private": "Your profile is only visible to you."
+        },
+        "profile_data_descriptions": {
+          "public": "Your profile data is publicly visible.",
+          "protected": "Your profile data is visible within your connected communities.",
+          "private": "Your profile data is only visible to you."
+        },
+        "calendar_descriptions": {
+          "public": "New calendars are public by default.",
+          "protected": "New calendars are shared with your connected communities by default.",
+          "private": "New calendars are private by default."
+        }
+      }
+    }
+  }
+}

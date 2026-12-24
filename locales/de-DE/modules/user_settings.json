@@ -1,0 +1,82 @@
+{
+  "identity": {
+    "settings": {
+      "title": "Persönliche Einstellungen",
+      "description": "Verwalte deine Sprache, Darstellung, Benachrichtigungen und Datenschutzeinstellungen.",
+      "status": {
+        "up_to_date": "Alle Änderungen gespeichert",
+        "saving": "Änderungen werden gespeichert …",
+        "saved": "Änderungen gespeichert",
+        "error": "Änderungen konnten nicht gespeichert werden",
+        "validation_error": "Bitte überprüfe deine Eingaben."
+      },
+      "language": {
+        "title": "Sprache & Region",
+        "description": "Lege deine bevorzugte Sprache und Formatierung fest.",
+        "display_language": "Anzeigesprache",
+        "date_format": "Datumsformat",
+        "number_format": "Zahlenformat",
+        "languages": {
+          "german": "Deutsch",
+          "english_us": "Englisch (USA)"
+        },
+        "formats": {
+          "german": "Deutsch",
+          "english_us": "Englisch (USA)"
+        }
+      },
+      "appearance": {
+        "title": "Erscheinungsbild",
+        "description": "Passe das Erscheinungsbild von Equila an.",
+        "theme": "Farbschema",
+        "mode": "Darstellung",
+        "mode_hint": "Bei Systemstandard richtet sich die Darstellung nach den Einstellungen deines Betriebssystems.",
+        "themes": {
+          "default": "Equila Standard"
+        },
+        "modes": {
+          "system": "Systemstandard",
+          "light": "Hell",
+          "dark": "Dunkel"
+        }
+      },
+      "notifications": {
+        "title": "Benachrichtigungen",
+        "description": "Bestimme, auf welchen Wegen du informiert werden möchtest.",
+        "in_app": "In der App",
+        "in_app_description": "Benachrichtigungen innerhalb von Equila erhalten.",
+        "email": "Per E-Mail",
+        "email_description": "Benachrichtigungen an deine hinterlegte E-Mail-Adresse erhalten.",
+        "push": "Push-Mitteilungen",
+        "push_description": "Push-Mitteilungen auf deinen mobilen Geräten erhalten."
+      },
+      "privacy": {
+        "title": "Datenschutz",
+        "description": "Bestimme, wer deine persönlichen Informationen sehen darf.",
+        "profile": "Profil",
+        "profile_data": "Profildaten",
+        "default_calendar": "Standard für neue Kalender",
+        "levels": {
+          "public": "Öffentlich",
+          "protected": "Geschützt",
+          "private": "Privat"
+        },
+        "profile_descriptions": {
+          "public": "Dein Profil ist öffentlich sichtbar.",
+          "protected": "Dein Profil ist innerhalb deiner Communities sichtbar, mit denen du verbunden bist.",
+          "private": "Dein Profil ist ausschließlich für dich sichtbar."
+        },
+        "profile_data_descriptions": {
+          "public": "Deine Profildaten sind öffentlich sichtbar.",
+          "protected": "Deine Profildaten sind innerhalb deiner verbundenen Communities sichtbar.",
+          "private": "Deine Profildaten sind ausschließlich für dich sichtbar."
+        },
+        "calendar_descriptions": {
+          "public": "Neue Kalender werden standardmäßig öffentlich erstellt.",
+          "protected": "Neue Kalender werden standardmäßig für deine verbundenen Communities freigegeben.",
+          "private": "Neue Kalender sind standardmäßig nur für dich sichtbar."
+        }
+      }
+    }
+  }
+}
