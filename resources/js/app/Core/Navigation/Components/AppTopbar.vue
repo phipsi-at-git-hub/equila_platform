@@ -152,7 +152,7 @@ function logout(): void {
                     <v-list-item
                         :title="t('navigation.general.label.settings')"
                         prepend-icon="mdi-cog-outline"
-                        @click="router.visit('/settings')"
+                        @click="router.visit('/personal/settings')"
                     />
 
                     <v-divider class="my-1" />

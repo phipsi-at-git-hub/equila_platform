@@ -3,6 +3,8 @@ import AppLayout from '@Core/Layouts/AppLayout.vue';
 
 import { ref } from 'vue';
 
+// ToDo: Is this still needed? 
+
 const language = ref('de');
 const dateFormat = ref('locale');
 const emailNotifications = ref(true);

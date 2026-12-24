@@ -1,14 +1,24 @@
 <?php
-// app/Http/Controllers/ProfileController.php
+// app/Http/Controllers/Identity/ProfileController.php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Identity;
 
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * ProfileController
+ */
 final class ProfileController extends Controller
 {
+    /**
+     * __invoke
+     *
+     * @param Request $request
+     * @return Response
+     */
     public function __invoke(Request $request): Response
     {
         $user = $request->user();
@@ -22,19 +32,21 @@ final class ProfileController extends Controller
 
         $person = $user->person;
 
-        return Inertia::render('Profile/Pages/ProfileIndex', [
+        return Inertia::render('Identity/Profile/Pages/ProfileIndex', [
             'user' => [
-                'id' => $user->id, 
-                'username' => $user->username, 
-                'login_email' => $user->loginEmail 
+                'id' => $user->id,
+                'username' => $user->username,
+                'login_email' => $user->loginEmail
                     ? [
-                        'id' => $user->loginEmail->id, 
-                        'email' => $user->loginEmail->email, 
+                        'id' => $user->loginEmail->id,
+                        'email' => $user->loginEmail->email,
                     ]
                     : null,
             ],
+
             'person' => $person
                 ? [
+                    'id' => $person->id,
                     'first_name' => $person->first_name,
                     'last_name' => $person->last_name,
                     'title' => $person->title,

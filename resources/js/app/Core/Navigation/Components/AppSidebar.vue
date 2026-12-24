@@ -266,7 +266,7 @@ function isActive(path: string): boolean {
 
             <v-list nav density="compact">
                 <Link
-                    href="/settings"
+                    href="/personal/settings"
                     class="navigation-item navigation-item--full-width"
                     :class="{ 'navigation-item--active': isActive('/settings') }" >
                     <v-list-item

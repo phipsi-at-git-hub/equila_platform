@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Link } from '@inertiajs/vue3';
+import NavigationCard from '@Core/Navigation/Components/NavigationCard.vue';
 
 import {
     useProfile,
@@ -353,72 +354,37 @@ const {
             </section>
 
             <!-- Einstellungen -->
+            <!-- Persönliche Verwaltung -->
             <section class="sm-dashboard-section">
                 <div class="sm-section-heading">
                     <div>
-                        <h2>Persönliche Einstellungen</h2>
-                        <p>Gestalte deine Equila-Nutzung nach deinen Bedürfnissen.</p>
+                        <h2>Persönliche Verwaltung</h2>
+                        <p>
+                            Verwalte deine persönlichen Einstellungen und
+                            behalte deine Aktivitäten bei Equila im Blick.
+                        </p>
                     </div>
                 </div>
 
                 <div class="sm-navigation-grid">
-                    <!-- Sprache -->
-                    <div class="sm-panel">
-                        <div class="sm-panel__heading">
-                            <div>
-                                <h2>Sprache</h2>
-                                <p>Die Sprache deiner Equila-Oberfläche.</p>
-                            </div>
+                    <NavigationCard
+                        href="/personal/settings"
+                        icon="mdi-cog-outline"
+                        title="Einstellungen"
+                        description="Sprache, Erscheinungsbild, Benachrichtigungen und Datenschutz."
+                        eyebrow="KONFIGURATION"
+                    />
 
-                            <v-icon icon="mdi-translate" size="24" />
-                        </div>
-
-                        <div class="pa-4">
-                            <p class="text-medium-emphasis">
-                                Verwalte deine bevorzugte Anwendungssprache.
-                            </p>
-
-                            <Link href="/personal/settings">
-                                <v-btn
-                                    class="mt-3"
-                                    variant="text"
-                                    append-icon="mdi-arrow-right"
-                                >
-                                    Einstellungen öffnen
-                                </v-btn>
-                            </Link>
-                        </div>
-                    </div>
-
-                    <!-- Benachrichtigungen -->
-                    <div class="sm-panel">
-                        <div class="sm-panel__heading">
-                            <div>
-                                <h2>Benachrichtigungen</h2>
-                                <p>Lege fest, worüber Equila dich informiert.</p>
-                            </div>
-
-                            <v-icon icon="mdi-bell-outline" size="24" />
-                        </div>
-
-                        <div class="pa-4">
-                            <p class="text-medium-emphasis">
-                                Verwalte deine persönlichen Benachrichtigungseinstellungen.
-                            </p>
-
-                            <Link href="/personal/settings/notifications">
-                                <v-btn
-                                    class="mt-3"
-                                    variant="text"
-                                    append-icon="mdi-arrow-right"
-                                >
-                                    Benachrichtigungen verwalten
-                                </v-btn>
-                            </Link>
-                        </div>
-                    </div>
+                    <NavigationCard
+                        href="/personal/statistics"
+                        icon="mdi-chart-box-outline"
+                        title="Meine Statistiken"
+                        description="Deine Account-Aktivität und persönliche Nutzungsstatistiken."
+                        eyebrow="AKTIVITÄT"
+                    />
                 </div>
             </section>
+
         </div>
     </AppLayout>
 </template>

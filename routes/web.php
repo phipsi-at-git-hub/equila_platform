@@ -11,12 +11,14 @@ use App\Http\Controllers\Horse\PersonalHorsesController;
 use App\Http\Controllers\Horse\StableHorsesController;
 use App\Http\Controllers\Localization\LocaleController;
 use App\Http\Controllers\Personal\DashboardController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Stable\StableDashboardController;
 use App\Http\Controllers\Stable\StablePersonAssignmentsController;
 use App\Http\Controllers\Stable\StableSelectorController;
 use Illuminate\Support\Facades\Route; 
 use Inertia\Inertia; 
+use App\Http\Controllers\Identity\ProfileController;
+use App\Http\Controllers\Identity\UserSettingsController;
+use App\Http\Controllers\Identity\UserStatisticsController;
 
 /**
  * Routes for guests
@@ -93,6 +95,13 @@ Route::middleware('auth')->group(function () {
             Route::get('/tasks', function() {
                  return Inertia::render('Task/Pages/PersonalTasks');
             })->name('tasks');
+
+            // Settings
+            Route::get('/settings', UserSettingsController::class)->name('settings');
+            Route::put('settings', [UserSettingsController::class, 'update'])->name('settings.update'); 
+
+            // Statistics
+            Route::get('statistics', UserStatisticsController::class)->name('statistics'); 
         }); 
 
     // Community
