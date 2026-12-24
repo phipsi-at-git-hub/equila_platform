@@ -15,6 +15,7 @@ use App\Models\Community\CommunityGroupMember;
 use App\Models\Community\CommunityMember;
 use App\Models\Community\CommunityPost;
 use App\Models\Community\CommunityPostComment;
+use App\Models\Identity\UserSetting;
 use App\Models\People\Person;
 use App\Models\People\PersonAddress;
 use App\Models\People\PersonEmail;
@@ -41,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $modelsWithCreatedBy = [
             User::class, 
+            UserSetting::class, 
 
             Person::class, 
             PersonAddress::class, 

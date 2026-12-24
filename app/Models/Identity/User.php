@@ -33,7 +33,6 @@ class User extends Authenticatable
         'username',
         'login_email_id',
         'password',
-        'preferred_locale',
     ];
 
     protected $hidden = [
@@ -77,6 +76,18 @@ class User extends Authenticatable
     public function loginEmail(): BelongsTo
     {
         return $this->belongsTo(Email::class, 'login_email_id'); 
+    }
+
+    /**
+     * settings
+     * 
+     * Settings associated with the user. 
+     *
+     * @return HasOne
+     */
+    public function settings(): HasOne 
+    {
+        return $this->hasOne(UserSetting::class); 
     }
 
     /**
