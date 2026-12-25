@@ -1,7 +1,7 @@
 {
   "identity": {
     "settings": {
-      "title": "Persönliche Einstellungen",
+      "title": "Meine Einstellungen",
       "description": "Verwalte deine Sprache, Darstellung, Benachrichtigungen und Datenschutzeinstellungen.",
       "status": {
         "up_to_date": "Alle Änderungen gespeichert",

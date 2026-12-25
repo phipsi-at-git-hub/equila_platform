@@ -117,14 +117,17 @@ const calendarPrivacyHint = computed(() => {
 </script>
 
 <template>
-    <AppLayout>
+    <AppLayout :title="t('identity.settings.title')">
         <div class="sm-page">
             <div class="sm-page-heading">
                 <div>
+                    <div class="sm-page-heading__eyebrow">
+                        {{ t('profile.label.eyebrow').toUpperCase() }}
+                    </div>
+
                     <h1>{{ t('identity.settings.title') }}</h1>
-                    <p>
-                        {{ t('identity.settings.description') }}
-                    </p>
+
+                    <p>{{ t('identity.settings.description') }}</p>
                 </div>
             </div>
 

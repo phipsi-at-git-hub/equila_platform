@@ -106,7 +106,10 @@ createInertiaApp({
 
             initializeUserSettings(
                 user,
-                (key) => String(i18n.global.t(key)),
+                key => String(i18n.global.t(key)),
+                locale => {
+                    i18n.global.locale.value = locale;
+                },
             );
 
             if (user) {

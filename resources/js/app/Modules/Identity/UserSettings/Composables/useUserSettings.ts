@@ -51,6 +51,7 @@ export type SavingState =
 
 type ValidationErrors = Record<string, string>;
 type Translate = (key: string) => string;
+type LocaleChangeHandler = (locale: LocaleValue) => void;
 
 const SAVE_DEBOUNCE_MS = 500;
 const SETTINGS_URL = '/personal/settings';
@@ -92,6 +93,7 @@ let requestGeneration = 0;
 let suppressWatch = false;
 let initialized = false;
 let translate: Translate = key => key;
+let onLocaleChange: LocaleChangeHandler = () => {};
 
 function createSettingsSnapshot(source: UserSettings): UserSettings {
     return { ...source };
@@ -282,13 +284,30 @@ function initializeWatcher(): void {
             flush: 'sync',
         },
     );
+
+    watch(
+        () => settings.locale_language,
+        locale => {
+            if (suppressWatch || !active.value) {
+                return;
+            }
+
+            onLocaleChange(locale);
+        },
+        {
+            flush: 'sync',
+        },
+    );
 }
 
 export function initializeUserSettings(
     user: AuthUserSettings | null,
     translator: Translate,
+    localeChangeHandler: LocaleChangeHandler,
 ): void {
     translate = translator;
+    onLocaleChange = localeChangeHandler;
+
     initializeWatcher();
 
     if (!user) {
@@ -314,6 +333,8 @@ export function initializeUserSettings(
 
     savedSnapshot = serializeSettings(settings);
     active.value = true;
+
+    onLocaleChange(settings.locale_language);
 }
 
 export function useUserSettings() {

@@ -1,7 +1,7 @@
 {
   "identity": {
     "settings": {
-      "title": "Personal Settings",
+      "title": "My Settings",
       "description": "Manage your language, appearance, notifications and privacy settings.",
       "status": {
         "up_to_date": "All changes saved",
