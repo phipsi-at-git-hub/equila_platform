@@ -3,16 +3,16 @@ import { router } from '@inertiajs/vue3';
 
 import { useAppFeedback } from '@Core/Feedback/Composables/useAppFeedback';
 
+import type {
+    AppThemeFamily,
+    AppThemeMode,
+} from '@Core/Theme/themes';
+
 export type LocaleValue = 'de-DE' | 'en-US';
 
-export type ThemeValue =
-    | 'theme-1'
-    | 'theme-2'
-    | 'theme-3'
-    | 'vice'
-    | null;
+export type ThemeValue = AppThemeFamily;
 
-export type ThemeModeValue = 'system' | 'light' | 'dark';
+export type ThemeModeValue = AppThemeMode;
 
 export type PrivacyValue = 'public' | 'protected' | 'private';
 
@@ -52,6 +52,10 @@ export type SavingState =
 type ValidationErrors = Record<string, string>;
 type Translate = (key: string) => string;
 type LocaleChangeHandler = (locale: LocaleValue) => void;
+type ThemeChangeHandler = (
+    family: ThemeValue,
+    mode: ThemeModeValue,
+) => void;
 
 const SAVE_DEBOUNCE_MS = 500;
 const SETTINGS_URL = '/personal/settings';
@@ -61,7 +65,7 @@ const EMPTY_SETTINGS: UserSettings = {
     locale_date_format: 'de-DE',
     locale_number_format: 'de-DE',
 
-    preferred_theme: null,
+    preferred_theme: 'meadow',
     preferred_theme_mode: 'system',
 
     notification_in_app: true,
@@ -95,6 +99,7 @@ let suppressWatch = false;
 let initialized = false;
 let translate: Translate = key => key;
 let onLocaleChange: LocaleChangeHandler = () => {};
+let onThemeChange: ThemeChangeHandler = () => {};
 
 function createSettingsSnapshot(source: UserSettings): UserSettings {
     return { ...source };
@@ -309,15 +314,34 @@ function initializeWatcher(): void {
             flush: 'sync',
         },
     );
+
+    watch(
+        () => [
+            settings.preferred_theme,
+            settings.preferred_theme_mode,
+        ] as const,
+        ([family, mode]) => {
+            if (suppressWatch || !active.value) {
+                return;
+            }
+
+            onThemeChange(family, mode);
+        },
+        {
+            flush: 'sync',
+        },
+    );
 }
 
 export function initializeUserSettings(
     user: AuthUserSettings | null,
     translator: Translate,
     localeChangeHandler: LocaleChangeHandler,
+    themeChangeHandler: ThemeChangeHandler,
 ): void {
     translate = translator;
     onLocaleChange = localeChangeHandler;
+    onThemeChange = themeChangeHandler;
 
     initializeWatcher();
 
@@ -347,6 +371,10 @@ export function initializeUserSettings(
     active.value = true;
 
     onLocaleChange(settings.locale_language);
+    onThemeChange(
+        settings.preferred_theme,
+        settings.preferred_theme_mode,
+    );
 }
 
 export function changeAppLocale(locale: LocaleValue): boolean {
@@ -357,6 +385,18 @@ export function changeAppLocale(locale: LocaleValue): boolean {
     }
 
     onLocaleChange(locale);
+
+    return false;
+}
+
+export function changeAppTheme(family: ThemeValue): boolean {
+    if (active.value && activeUserId !== null) {
+        settings.preferred_theme = family;
+
+        return true;
+    }
+
+    onThemeChange(family, 'system');
 
     return false;
 }

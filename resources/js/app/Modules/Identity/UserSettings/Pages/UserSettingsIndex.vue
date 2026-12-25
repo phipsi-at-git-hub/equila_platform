@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import AppLayout from '@Core/Layouts/AppLayout.vue';
+import { APP_THEME_OPTIONS } from '@Core/Theme/themes';
 import { useUserSettings } from '../Composables/useUserSettings';
 
 const { t } = useI18n();
@@ -50,28 +51,19 @@ const numberFormatOptions = computed(() => [
     },
 ]);
 
+/*
 const themeOptions = computed(() => [
     {
         title: t('identity.settings.appearance.themes.default'),
         value: null,
     },
-    {
-        title: 'Theme 1',
-        value: 'theme-1',
-    },
-    {
-        title: 'Theme 2',
-        value: 'theme-2',
-    },
-    {
-        title: 'Theme 3',
-        value: 'theme-3',
-    },
-    {
-        title: 'Vice',
-        value: 'vice',
-    },
+    ...APP_THEME_OPTIONS.map(theme => ({
+        title: theme.label,
+        value: theme.value,
+    })),
 ]);
+*/
+const themeOptions = computed(() => APP_THEME_OPTIONS); 
 
 const themeModeOptions = computed(() => [
     {

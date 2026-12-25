@@ -1,6 +1,13 @@
-import { computed, watch } from 'vue';
+import { computed } from 'vue';
 import { useTheme } from 'vuetify';
-import { APP_THEMES, type AppThemeName } from '@Core/UI/Vuetify';
+
+import {
+    APP_THEME_FAMILIES,
+    type AppThemeFamily,
+    type AppThemeName,
+} from '@Core/Theme/themes';
+
+import { changeAppTheme } from '@Modules/Identity/UserSettings/Composables/useUserSettings';
 
 export function useAppTheme() {
     const vuetifyTheme = useTheme();
@@ -9,28 +16,22 @@ export function useAppTheme() {
         () => vuetifyTheme.global.name.value as AppThemeName,
     );
 
-    function applyTheme(name: AppThemeName) {
-        vuetifyTheme.global.name.value = name;
+    const currentThemeFamily = computed<AppThemeFamily>(() => {
+        const family = currentTheme.value.replace(/-(light|dark)$/, '');
 
-        if (typeof window !== 'undefined') {
-            window.localStorage.setItem('app-theme', name);
-            document.documentElement.dataset.smTheme = name;
-            document.documentElement.style.colorScheme =
-                APP_THEMES[name].dark ? 'dark' : 'light';
-        }
+        return Object.hasOwn(APP_THEME_FAMILIES, family)
+            ? family as AppThemeFamily
+            : 'meadow';
+    });
+
+    function applyTheme(family: AppThemeFamily): void {
+        changeAppTheme(family);
     }
-
-    watch(currentTheme, (name) => {
-        if (typeof document !== 'undefined') {
-            document.documentElement.dataset.smTheme = name;
-            document.documentElement.style.colorScheme =
-                APP_THEMES[name].dark ? 'dark' : 'light';
-        }
-    }, { immediate: true });
 
     return {
         currentTheme,
-        themes: APP_THEMES,
+        currentThemeFamily,
+        themes: APP_THEME_FAMILIES,
         applyTheme,
     };
 }

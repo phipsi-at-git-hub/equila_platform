@@ -2,16 +2,20 @@
 import { mergeProps } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import { APP_THEME_OPTIONS } from '@Core/Theme/themes';
 import { useAppTheme } from '@Core/Theme/Composables';
 
-const { currentTheme, themes, applyTheme } = useAppTheme();
+const { currentThemeFamily, applyTheme } = useAppTheme();
 const { t } = useI18n();
 </script>
 
 <template>
     <v-menu location="bottom end" :close-on-content-click="true">
         <template #activator="{ props: menuProps }">
-            <v-tooltip :text="t('application.general.tooltip.choose_theme')" location="bottom">
+            <v-tooltip
+                :text="t('application.general.tooltip.choose_theme')"
+                location="bottom"
+            >
                 <template #activator="{ props: tooltipProps }">
                     <v-btn
                         v-bind="mergeProps(menuProps, tooltipProps)"
@@ -25,20 +29,21 @@ const { t } = useI18n();
         </template>
 
         <v-list density="compact" min-width="220">
-            <v-list-subheader>{{ t('application.general.settings.choose_theme') }}</v-list-subheader>
+            <v-list-subheader>
+                {{ t('application.general.settings.choose_theme') }}
+            </v-list-subheader>
 
             <v-list-item
-                v-for="(details, name) in themes"
-                :key="name"
-                :active="currentTheme === name"
-                :title="details.label"
-                :subtitle="details.family"
+                v-for="theme in APP_THEME_OPTIONS"
+                :key="theme.value"
+                :active="currentThemeFamily === theme.value"
+                :title="theme.title"
                 :prepend-icon="
-                    currentTheme === name
+                    currentThemeFamily === theme.value
                         ? 'mdi-check-circle'
                         : 'mdi-circle-outline'
                 "
-                @click="applyTheme(name)"
+                @click="applyTheme(theme.value)"
             />
         </v-list>
     </v-menu>

@@ -1,28 +1,22 @@
-
 import { createVuetify } from 'vuetify';
 
 import { getVuetifyLocale } from '@Core/Localization';
 import type { LocalizationPayload } from '@Core/Localization';
 
-export type AppThemeName =
-    | 'meadow-light'
-    | 'meadow-dark'
-    | 'pulse-light'
-    | 'pulse-dark'
-    | 'vice-light'
-    | 'vice-dark';
+import {
+    APP_THEMES,
+} from '@Core/Theme/themes';
 
-export const APP_THEMES: Record<AppThemeName, {
-    label: string;
-    family: string;
-    dark: boolean;
-}> = {
-    'meadow-light': { label: 'Meadow · Light', family: 'Meadow', dark: false },
-    'meadow-dark': { label: 'Meadow · Dark', family: 'Meadow', dark: true },
-    'pulse-light': { label: 'Pulse · Light', family: 'Pulse', dark: false },
-    'pulse-dark': { label: 'Pulse · Dark', family: 'Pulse', dark: true },
-    'vice-light': { label: 'Vice · Light', family: 'Vice', dark: false },
-    'vice-dark': { label: 'Vice · Dark', family: 'Vice', dark: true },
+import type {
+    AppThemeName,
+} from '@Core/Theme/themes';
+
+export {
+    APP_THEMES,
+};
+
+export type {
+    AppThemeName,
 };
 
 const THEME_COLOR_TOKENS = {

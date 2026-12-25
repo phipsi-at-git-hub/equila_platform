@@ -2,12 +2,20 @@ import { createApp, h, type DefineComponent } from 'vue';
 import { createInertiaApp, router } from '@inertiajs/vue3';
 
 import { createEquilaVuetify } from './Core/UI/Vuetify';
-import type { AppThemeName } from './Core/UI/Vuetify';
 
 import {
     createAppI18n,
     type LocalizationPayload,
 } from './Core/Localization';
+
+import {
+    APP_THEME_FAMILIES,
+    APP_THEMES,
+    DEFAULT_APP_THEME,
+    resolveAppTheme,
+    type AppThemeFamily,
+    type AppThemeMode,
+} from './Core/Theme/themes';
 
 import {
     initializeUserSettings,
@@ -23,29 +31,7 @@ const pages = import.meta.glob<{ default: DefineComponent }>(
     './Modules/**/*.vue',
 );
 
-const DEFAULT_THEME: AppThemeName = 'meadow-light';
 const THEME_STORAGE_KEY = 'app-theme';
-
-function getThemeName(
-    settings: AuthUserSettings['settings'],
-): AppThemeName {
-    const family = settings?.preferred_theme ?? 'meadow';
-    const mode = settings?.preferred_theme_mode ?? 'system';
-
-    const prefersDark = window.matchMedia(
-        '(prefers-color-scheme: dark)',
-    ).matches;
-
-    const dark = mode === 'dark' || (mode === 'system' && prefersDark);
-
-    const normalizedFamily = (
-        ['meadow', 'pulse', 'vice'].includes(family)
-            ? family
-            : 'meadow'
-    );
-
-    return `${normalizedFamily}-${dark ? 'dark' : 'light'}` as AppThemeName;
-}
 
 createInertiaApp({
     resolve: async (name) => {
@@ -70,12 +56,65 @@ createInertiaApp({
 
         const defaultLocale = localization.locale;
 
+        let activeThemeFamily: AppThemeFamily = DEFAULT_APP_THEME;
+        let activeThemeMode: AppThemeMode = 'system';
+
+        const colorSchemeQuery = window.matchMedia(
+            '(prefers-color-scheme: dark)',
+        );
+
+        function applyThemePreferences(
+            family: AppThemeFamily,
+            mode: AppThemeMode,
+        ): void {
+            activeThemeFamily = family;
+            activeThemeMode = mode;
+
+            const theme = resolveAppTheme(
+                family,
+                mode,
+                colorSchemeQuery.matches,
+            );
+
+            vuetify.theme.global.name.value = theme;
+
+            window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+
+            document.documentElement.dataset.smTheme = theme;
+            document.documentElement.style.colorScheme =
+                theme.endsWith('-dark') ? 'dark' : 'light';
+        }
+
+        colorSchemeQuery.addEventListener('change', () => {
+            if (activeThemeMode === 'system') {
+                applyThemePreferences(
+                    activeThemeFamily,
+                    activeThemeMode,
+                );
+            }
+        });
+
         function resetGuestPreferences(): void {
             i18n.global.locale.value = defaultLocale;
             vuetify.locale.current.value = defaultLocale;
-            vuetify.theme.global.name.value = DEFAULT_THEME;
 
-            window.localStorage.removeItem(THEME_STORAGE_KEY);
+            const storedTheme = window.localStorage.getItem(
+                THEME_STORAGE_KEY,
+            );
+
+            const storedFamily = storedTheme
+                && Object.hasOwn(APP_THEMES, storedTheme)
+                ? storedTheme.replace(/-(light|dark)$/, '')
+                : DEFAULT_APP_THEME;
+
+            const family = Object.hasOwn(
+                APP_THEME_FAMILIES,
+                storedFamily,
+            )
+                ? storedFamily as AppThemeFamily
+                : DEFAULT_APP_THEME;
+
+            applyThemePreferences(family, 'system');
         }
 
         function applyUserPreferences(
@@ -90,11 +129,6 @@ createInertiaApp({
 
             i18n.global.locale.value = settings.locale_language;
             vuetify.locale.current.value = settings.locale_language;
-
-            const theme = getThemeName(settings);
-
-            vuetify.theme.global.name.value = theme;
-            window.localStorage.setItem(THEME_STORAGE_KEY, theme);
         }
 
         function syncUserSettings(
@@ -113,6 +147,7 @@ createInertiaApp({
                     i18n.global.locale.value = locale;
                     vuetify.locale.current.value = locale;
                 },
+                applyThemePreferences,
             );
 
             if (user) {
