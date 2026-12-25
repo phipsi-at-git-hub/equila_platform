@@ -2,17 +2,17 @@
 import { computed, mergeProps } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import { useLocale } from 'vuetify';
 
 import type { AppLocale } from '@Core/Localization/Composables';
+import {
+    changeAppLocale,
+} from '@Modules/Identity/UserSettings/Composables/useUserSettings';
 
 const { locale: i18nLocale } = useI18n({
     useScope: 'global',
 });
 
 const { t } = useI18n();
-
-const { current: vuetifyLocale } = useLocale();
 
 const locales: Array<{
     value: AppLocale;
@@ -40,8 +40,11 @@ function applyLocale(locale: AppLocale): void {
         return;
     }
 
-    i18nLocale.value = locale;
-    vuetifyLocale.value = locale;
+    const isUserLocale = changeAppLocale(locale);
+
+    if (isUserLocale) {
+        return;
+    }
 
     router.post('/locale', {
         locale,

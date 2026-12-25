@@ -85,6 +85,7 @@ const { show, update, dismiss } = useAppFeedback();
 
 let activeUserId: string | null = null;
 let savedSnapshot = '';
+let savedLocale: LocaleValue = EMPTY_SETTINGS.locale_language;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let isSaving = false;
 let changedDuringRequest = false;
@@ -136,6 +137,7 @@ function resetState(): void {
     suppressWatch = false;
 
     savedSnapshot = serializeSettings(settings);
+    savedLocale = settings.locale_language;
 }
 
 function hasUnsavedChanges(): boolean {
@@ -212,6 +214,7 @@ function save(): void {
             }
 
             savedSnapshot = serializeSettings(requestSnapshot);
+            savedLocale = requestSnapshot.locale_language;
 
             savingState.value = 'saved';
             validationErrors.value = {};
@@ -232,6 +235,14 @@ function save(): void {
 
             validationErrors.value = errors as ValidationErrors;
             savingState.value = 'error';
+
+            if (settings.locale_language === requestSnapshot.locale_language) {
+                suppressWatch = true;
+                settings.locale_language = savedLocale;
+                suppressWatch = false;
+
+                onLocaleChange(savedLocale);
+            }
 
             if (currentFeedbackId !== null) {
                 updateFeedback(
@@ -332,9 +343,22 @@ export function initializeUserSettings(
     suppressWatch = false;
 
     savedSnapshot = serializeSettings(settings);
+    savedLocale = settings.locale_language;
     active.value = true;
 
     onLocaleChange(settings.locale_language);
+}
+
+export function changeAppLocale(locale: LocaleValue): boolean {
+    if (active.value && activeUserId !== null) {
+        settings.locale_language = locale;
+
+        return true;
+    }
+
+    onLocaleChange(locale);
+
+    return false;
 }
 
 export function useUserSettings() {

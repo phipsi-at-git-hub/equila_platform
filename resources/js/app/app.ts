@@ -72,6 +72,7 @@ createInertiaApp({
 
         function resetGuestPreferences(): void {
             i18n.global.locale.value = defaultLocale;
+            vuetify.locale.current.value = defaultLocale;
             vuetify.theme.global.name.value = DEFAULT_THEME;
 
             window.localStorage.removeItem(THEME_STORAGE_KEY);
@@ -88,6 +89,7 @@ createInertiaApp({
             }
 
             i18n.global.locale.value = settings.locale_language;
+            vuetify.locale.current.value = settings.locale_language;
 
             const theme = getThemeName(settings);
 
@@ -109,6 +111,7 @@ createInertiaApp({
                 key => String(i18n.global.t(key)),
                 locale => {
                     i18n.global.locale.value = locale;
+                    vuetify.locale.current.value = locale;
                 },
             );
 
