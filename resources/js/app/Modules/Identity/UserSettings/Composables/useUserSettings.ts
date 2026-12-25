@@ -81,13 +81,13 @@ const settings = reactive<UserSettings>({
     ...EMPTY_SETTINGS,
 });
 
-const active = ref(false);
 const savingState = ref<SavingState>('idle');
 const validationErrors = ref<ValidationErrors>({});
 
 const { show, update, dismiss } = useAppFeedback();
 
 let activeUserId: string | null = null;
+let active = false;
 let savedSnapshot = '';
 let savedLocale: LocaleValue = EMPTY_SETTINGS.locale_language;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -97,6 +97,7 @@ let feedbackId: number | null = null;
 let requestGeneration = 0;
 let suppressWatch = false;
 let initialized = false;
+
 let translate: Translate = key => key;
 let onLocaleChange: LocaleChangeHandler = () => {};
 let onThemeChange: ThemeChangeHandler = () => {};
@@ -106,7 +107,7 @@ function createSettingsSnapshot(source: UserSettings): UserSettings {
 }
 
 function serializeSettings(source: UserSettings): string {
-    return JSON.stringify(createSettingsSnapshot(source));
+    return JSON.stringify(source);
 }
 
 function clearSaveTimer(): void {
@@ -129,7 +130,7 @@ function resetState(): void {
     clearSaveTimer();
     clearFeedback();
 
-    active.value = false;
+    active = false;
     activeUserId = null;
     savingState.value = 'idle';
     validationErrors.value = {};
@@ -152,7 +153,7 @@ function hasUnsavedChanges(): boolean {
 function scheduleSave(): void {
     clearSaveTimer();
 
-    if (!active.value || !hasUnsavedChanges()) {
+    if (!active || !hasUnsavedChanges()) {
         return;
     }
 
@@ -187,7 +188,7 @@ function updateFeedback(
 
 function save(): void {
     if (
-        !active.value
+        !active
         || activeUserId === null
         || isSaving
         || !hasUnsavedChanges()
@@ -283,7 +284,7 @@ function initializeWatcher(): void {
     watch(
         settings,
         () => {
-            if (suppressWatch || !active.value) {
+            if (suppressWatch || !active) {
                 return;
             }
 
@@ -304,7 +305,7 @@ function initializeWatcher(): void {
     watch(
         () => settings.locale_language,
         locale => {
-            if (suppressWatch || !active.value) {
+            if (suppressWatch || !active) {
                 return;
             }
 
@@ -321,7 +322,7 @@ function initializeWatcher(): void {
             settings.preferred_theme_mode,
         ] as const,
         ([family, mode]) => {
-            if (suppressWatch || !active.value) {
+            if (suppressWatch || !active) {
                 return;
             }
 
@@ -350,7 +351,7 @@ export function initializeUserSettings(
         return;
     }
 
-    if (activeUserId === user.id && active.value) {
+    if (activeUserId === user.id && active) {
         return;
     }
 
@@ -368,7 +369,7 @@ export function initializeUserSettings(
 
     savedSnapshot = serializeSettings(settings);
     savedLocale = settings.locale_language;
-    active.value = true;
+    active = true;
 
     onLocaleChange(settings.locale_language);
     onThemeChange(
@@ -378,7 +379,7 @@ export function initializeUserSettings(
 }
 
 export function changeAppLocale(locale: LocaleValue): boolean {
-    if (active.value && activeUserId !== null) {
+    if (active && activeUserId !== null) {
         settings.locale_language = locale;
 
         return true;
@@ -390,7 +391,7 @@ export function changeAppLocale(locale: LocaleValue): boolean {
 }
 
 export function changeAppTheme(family: ThemeValue): boolean {
-    if (active.value && activeUserId !== null) {
+    if (active && activeUserId !== null) {
         settings.preferred_theme = family;
 
         return true;
@@ -402,7 +403,7 @@ export function changeAppTheme(family: ThemeValue): boolean {
 }
 
 export function useUserSettings() {
-    if (!active.value || activeUserId === null) {
+    if (!active || activeUserId === null) {
         throw new Error(
             'User settings are not available for the current user.',
         );

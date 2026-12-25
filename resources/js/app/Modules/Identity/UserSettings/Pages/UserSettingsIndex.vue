@@ -51,19 +51,7 @@ const numberFormatOptions = computed(() => [
     },
 ]);
 
-/*
-const themeOptions = computed(() => [
-    {
-        title: t('identity.settings.appearance.themes.default'),
-        value: null,
-    },
-    ...APP_THEME_OPTIONS.map(theme => ({
-        title: theme.label,
-        value: theme.value,
-    })),
-]);
-*/
-const themeOptions = computed(() => APP_THEME_OPTIONS); 
+const themeOptions = APP_THEME_OPTIONS;
 
 const themeModeOptions = computed(() => [
     {

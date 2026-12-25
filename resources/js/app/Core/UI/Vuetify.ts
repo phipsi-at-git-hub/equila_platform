@@ -64,26 +64,18 @@ function getThemeColors(themeName: AppThemeName): VuetifyThemeColors {
     const styles = window.getComputedStyle(themeElement);
 
     const colors = Object.fromEntries(
-        Object.entries(THEME_COLOR_TOKENS)
-            .filter((entry): entry is [string, string] => entry[1] !== null)
-            .map(([colorName, token]) => {
-                const value = styles.getPropertyValue(token).trim();
+        Object.entries(THEME_COLOR_TOKENS).map(([colorName, token]) => {
+            const value = styles.getPropertyValue(token).trim();
 
-                if (!value) {
-                    throw new Error(
-                        `Missing theme token "${token}" for theme "${themeName}".`,
-                    );
-                }
+            if (!value) {
+                throw new Error(
+                    `Missing theme token "${token}" for theme "${themeName}".`,
+                );
+            }
 
-                return [colorName, `rgb(${value})`];
-            }),
+            return [colorName, `rgb(${value})`];
+        }),
     );
-
-    const onError = styles.getPropertyValue('--sm-theme-text-rgb').trim();
-    const onInfo = styles.getPropertyValue('--sm-theme-text-rgb').trim();
-
-    colors['on-error'] = `rgb(${onError})`;
-    colors['on-info'] = `rgb(${onInfo})`;
 
     document.body.removeChild(themeElement);
 

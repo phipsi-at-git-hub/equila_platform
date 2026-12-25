@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { mergeProps } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { APP_THEME_OPTIONS } from '@Core/Theme/themes';
@@ -11,21 +10,22 @@ const { t } = useI18n();
 
 <template>
     <v-menu location="bottom end" :close-on-content-click="true">
-        <template #activator="{ props: menuProps }">
-            <v-tooltip
-                :text="t('application.general.tooltip.choose_theme')"
-                location="bottom"
-            >
-                <template #activator="{ props: tooltipProps }">
-                    <v-btn
-                        v-bind="mergeProps(menuProps, tooltipProps)"
-                        class="icon-button"
-                        icon="mdi-palette-outline"
-                        variant="text"
-                        :aria-label="t('application.general.tooltip.choose_theme')"
-                    />
-                </template>
-            </v-tooltip>
+        <template #activator="{ props }">
+            <div>
+                <v-btn
+                    v-bind="props"
+                    class="icon-button"
+                    icon="mdi-palette-outline"
+                    variant="text"
+                    :aria-label="t('application.general.tooltip.choose_theme')"
+                />
+
+                <v-tooltip
+                    activator="parent"
+                    :text="t('application.general.tooltip.choose_theme')"
+                    location="bottom"
+                />
+            </div>
         </template>
 
         <v-list density="compact" min-width="220">

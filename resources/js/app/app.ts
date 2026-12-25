@@ -107,19 +107,14 @@ createInertiaApp({
                 ? storedTheme.replace(/-(light|dark)$/, '')
                 : DEFAULT_APP_THEME;
 
-            const family = Object.hasOwn(
-                APP_THEME_FAMILIES,
-                storedFamily,
-            )
+            const family = Object.hasOwn(APP_THEME_FAMILIES, storedFamily)
                 ? storedFamily as AppThemeFamily
                 : DEFAULT_APP_THEME;
 
             applyThemePreferences(family, 'system');
         }
 
-        function applyUserPreferences(
-            user: AuthUserSettings,
-        ): void {
+        function applyUserPreferences(user: AuthUserSettings): void {
             const settings = user.settings;
 
             if (!settings) {
@@ -161,7 +156,7 @@ createInertiaApp({
             props.initialPage.props as Record<string, unknown>,
         );
 
-        router.on('navigate', (event) => {
+        router.on('navigate', event => {
             syncUserSettings(
                 event.detail.page.props as Record<string, unknown>,
             );
