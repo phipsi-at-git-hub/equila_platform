@@ -76,7 +76,7 @@ createInertiaApp({
                 colorSchemeQuery.matches,
             );
 
-            vuetify.theme.global.name.value = theme;
+            vuetify.theme.change(theme);
 
             window.localStorage.setItem(THEME_STORAGE_KEY, theme);
 
