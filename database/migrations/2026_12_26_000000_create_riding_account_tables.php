@@ -14,11 +14,11 @@ return new class extends Migration
     {
         /*
         |--------------------------------------------------------------------------
-        | System Credit Types
+        | Riding Account Credit Types
         |--------------------------------------------------------------------------
         */
 
-        Schema::create('system_credit_types', function (Blueprint $table): void {
+        Schema::create('riding_account_credit_types', function (Blueprint $table): void {
             $table->uuid('id')->primary();
 
             $table->string('code', 50)->unique();
@@ -46,7 +46,7 @@ return new class extends Migration
 
         $now = now();
 
-        DB::table('system_credit_types')->insert([
+        DB::table('riding_account_credit_types')->insert([
             [
                 'id' => (string) Str::uuid(),
                 'code' => 'EUR',
@@ -111,7 +111,7 @@ return new class extends Migration
                 ->restrictOnDelete();
 
             $table->foreignUuid('credit_type_id')
-                ->constrained('system_credit_types')
+                ->constrained('riding_account_credit_types')
                 ->restrictOnDelete();
 
             $table->decimal('balance', 18, 4)->default(0);
@@ -470,8 +470,8 @@ return new class extends Migration
         ");
 
         DB::statement("
-            ALTER TABLE system_credit_types
-            ADD CONSTRAINT system_credit_types_decimal_places_check
+            ALTER TABLE riding_account_credit_types
+            ADD CONSTRAINT riding_account_credit_types_decimal_places_check
             CHECK (decimal_places <= 4)
         ");
 
@@ -548,6 +548,6 @@ return new class extends Migration
         Schema::dropIfExists('riding_account_participants');
         Schema::dropIfExists('riding_account_organizers');
         Schema::dropIfExists('riding_accounts');
-        Schema::dropIfExists('system_credit_types');
+        Schema::dropIfExists('riding_account_credit_types');
     }
 };
