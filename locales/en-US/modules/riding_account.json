@@ -1,0 +1,36 @@
+{
+    "personal": {
+        "riding_accounts": {
+            "label": {
+                "eyebrow": "Personal",
+                "title": "My Riding Accounts",
+                "subtitle": "An overview of your riding allowances",
+                "description": "Find your available units, balances and expiration dates here.",
+                "no_expiration": "No expiration",
+                "no_organizer": "No organizer specified",
+                "available_balance": "Available balance",
+                "valid_until": "Valid until",
+                "used": "used",
+                "credited": "credited"
+            },
+            "section": {
+                "accounts": "Your riding accounts",
+                "accounts_description": "Balances, usage and current account status.",
+                "notes": "Information",
+                "notes_description": "Information about using your riding accounts."
+            },
+            "status": {
+                "active": "Active",
+                "paused": "Paused",
+                "completed": "Completed"
+            },
+            "empty": {
+                "title": "No riding accounts yet",
+                "description": "Once a riding account has been created for you, it will appear here with its current balance."
+            },
+            "notes": {
+                "description": "Your displayed balance includes all credits and debits. Individual credits may have their own expiration dates. The riding account detail view contains the complete transaction history."
+            }
+        }
+    }
+}

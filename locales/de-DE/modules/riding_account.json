@@ -1,0 +1,36 @@
+{
+    "personal": {
+        "riding_accounts": {
+            "label": {
+                "eyebrow": "Persönlich",
+                "title": "Meine Reitkonten",
+                "subtitle": "Deine Reitkontingente im Überblick",
+                "description": "Hier findest du deine verfügbaren Einheiten, Guthaben und Gültigkeiten.",
+                "no_expiration": "Keine Befristung",
+                "no_organizer": "Kein Organisator angegeben",
+                "available_balance": "Verfügbares Guthaben",
+                "valid_until": "Gültig bis",
+                "used": "genutzt",
+                "credited": "aufgeladen"
+            },
+            "section": {
+                "accounts": "Deine Reitkonten",
+                "accounts_description": "Guthaben, Nutzung und aktuelle Kontostände.",
+                "notes": "Hinweise",
+                "notes_description": "Informationen zur Nutzung deiner Reitkonten."
+            },
+            "status": {
+                "active": "Aktiv",
+                "paused": "Pausiert",
+                "completed": "Abgeschlossen"
+            },
+            "empty": {
+                "title": "Noch keine Reitkonten vorhanden",
+                "description": "Sobald ein Reitkonto für dich eingerichtet wurde, erscheint es hier mit seinem aktuellen Guthaben."
+            },
+            "notes": {
+                "description": "Dein angezeigtes Guthaben berücksichtigt alle Aufladungen und Abbuchungen. Einzelne Aufladungen können eigene Ablaufdaten haben. Die Detailansicht eines Reitkontos enthält die vollständige Buchungshistorie."
+            }
+        }
+    }
+}

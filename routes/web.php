@@ -19,6 +19,7 @@ use Inertia\Inertia;
 use App\Http\Controllers\Identity\ProfileController;
 use App\Http\Controllers\Identity\UserSettingsController;
 use App\Http\Controllers\Identity\UserStatisticsController;
+use App\Http\Controllers\RidingAccount\PersonalRidingAccountController;
 
 /**
  * Routes for guests
@@ -67,6 +68,10 @@ Route::middleware('auth')->group(function () {
             })->name('appointments'); 
             */
             Route::get('/appointments', PersonalAppointmentController::class)->name('appointments');
+
+            // Riding Accounts
+//            Route::get('/riding-account', PersonalRidingAccountController::class)->name('riding-account');
+            Route::get('/lesson_passes', PersonalRidingAccountController::class)->name('lesson_passes');
             
             // Clubs
             Route::get('/clubs', function() {
@@ -82,9 +87,11 @@ Route::middleware('auth')->group(function () {
             })->name('journals');
 
             // Lesson Passes
+            /*
             Route::get('/lesson_passes', function() {
                 return Inertia::render('LessonPass/Pages/PersonalLessonPasses'); 
             })->name('lesson_passes'); 
+            */
             
             // Stables
             Route::get('/stables', function() {

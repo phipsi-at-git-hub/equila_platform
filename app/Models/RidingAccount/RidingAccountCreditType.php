@@ -19,7 +19,7 @@ class RidingAccountCreditType extends Model
     use HasUuids;
     use HasAuditUsers;
 
-    protected $table = 'riding_accounts_credit_types';
+    protected $table = 'riding_account_credit_types';
 
     protected $fillable = [
         'code',
