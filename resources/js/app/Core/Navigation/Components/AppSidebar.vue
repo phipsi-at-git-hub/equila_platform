@@ -42,9 +42,9 @@ const personalItems = computed<NavigationItem[]>(() => [
         href: '/personal/journal',
     },
     {
-        title: t('navigation.section.personal.category.lesson_pass.title'),
+        title: t('navigation.section.personal.category.riding_accounts.title'),
         icon: 'mdi-ticket-confirmation-outline',
-        href: '/personal/lesson_passes',
+        href: '/personal/riding-accounts',
     },
     {
         title: t('navigation.section.personal.category.horses.title'),
