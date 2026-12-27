@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import AppLayout from '@Core/Layouts/AppLayout.vue';
-import { APP_THEME_OPTIONS } from '@Core/Theme/themes';
+import { APP_THEME_OPTIONS, DEFAULT_APP_THEME_MODE } from '@Core/Theme/themes';
 import { useUserSettings } from '../Composables/useUserSettings';
 
 const { t } = useI18n();
@@ -55,15 +55,15 @@ const themeOptions = APP_THEME_OPTIONS;
 
 const themeModeOptions = computed(() => [
     {
-        title: t('identity.settings.appearance.modes.system'),
+        title: `${t('identity.settings.appearance.modes.system')}${DEFAULT_APP_THEME_MODE === 'system' ? ' (Default)' : ''}`,
         value: 'system',
     },
     {
-        title: t('identity.settings.appearance.modes.light'),
+        title: `${t('identity.settings.appearance.modes.light')}${DEFAULT_APP_THEME_MODE === 'light' ? ' (Default)' : ''}`,
         value: 'light',
     },
     {
-        title: t('identity.settings.appearance.modes.dark'),
+        title: `${t('identity.settings.appearance.modes.dark')}${DEFAULT_APP_THEME_MODE === 'dark' ? ' (Default)' : ''}`,
         value: 'dark',
     },
 ]);
