@@ -236,6 +236,91 @@
 
 /*
 |--------------------------------------------------------------------------
+| Dune
+|--------------------------------------------------------------------------
+*/
+
+[data-sm-theme="dune-light"],
+.v-theme--dune-light {
+    color-scheme: light;
+
+    --sm-theme-background-rgb: 250, 241, 216;
+    --sm-theme-surface-rgb: 255, 249, 232;
+    --sm-theme-surface-raised-rgb: 255, 252, 242;
+    --sm-theme-surface-soft-rgb: 245, 228, 185;
+
+    --sm-theme-text-rgb: 89, 51, 37;
+    --sm-theme-text-muted-rgb: 137, 94, 65;
+    --sm-theme-border-rgb: 230, 207, 160;
+
+    --sm-theme-primary-rgb: 217, 115, 49;
+    --sm-theme-secondary-rgb: 166, 93, 51;
+    --sm-theme-accent-rgb: 236, 183, 105;
+
+    --sm-theme-success-rgb: 101, 133, 76;
+    --sm-theme-warning-rgb: 207, 135, 45;
+    --sm-theme-error-rgb: 190, 75, 43;
+    --sm-theme-info-rgb: 91, 131, 146;
+
+    --sm-theme-on-primary-rgb: 255, 255, 255;
+    --sm-theme-on-secondary-rgb: 255, 255, 255;
+    --sm-theme-on-accent-rgb: 89, 51, 37;
+    --sm-theme-on-error-rgb: 255, 255, 255;
+    --sm-theme-on-info-rgb: 255, 255, 255;
+
+    --sm-theme-shadow:
+        0 8px 24px rgba(137, 82, 43, 0.10),
+        0 3px 10px rgba(217, 136, 65, 0.07);
+
+    --sm-theme-shadow-hover:
+        0 14px 34px rgba(137, 82, 43, 0.18),
+        0 5px 16px rgba(217, 115, 49, 0.13);
+
+    --sm-theme-overlay-multiplier: 1;
+}
+
+[data-sm-theme="dune-dark"],
+.v-theme--dune-dark {
+    color-scheme: dark;
+
+    --sm-theme-background-rgb: 35, 25, 21;
+    --sm-theme-surface-rgb: 53, 35, 28;
+    --sm-theme-surface-raised-rgb: 67, 43, 32;
+    --sm-theme-surface-soft-rgb: 83, 49, 35;
+
+    --sm-theme-text-rgb: 250, 235, 202;
+    --sm-theme-text-muted-rgb: 208, 174, 133;
+    --sm-theme-border-rgb: 105, 69, 49;
+
+    --sm-theme-primary-rgb: 232, 127, 53;
+    --sm-theme-secondary-rgb: 217, 136, 65;
+    --sm-theme-accent-rgb: 242, 212, 121;
+
+    --sm-theme-success-rgb: 151, 185, 112;
+    --sm-theme-warning-rgb: 242, 183, 85;
+    --sm-theme-error-rgb: 232, 105, 70;
+    --sm-theme-info-rgb: 135, 181, 193;
+
+    --sm-theme-on-primary-rgb: 43, 27, 19;
+    --sm-theme-on-secondary-rgb: 43, 27, 19;
+    --sm-theme-on-accent-rgb: 69, 43, 25;
+    --sm-theme-on-error-rgb: 255, 255, 255;
+    --sm-theme-on-info-rgb: 29, 38, 40;
+
+    --sm-theme-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.30),
+        0 3px 10px rgba(0, 0, 0, 0.20);
+
+    --sm-theme-shadow-hover:
+        0 14px 34px rgba(0, 0, 0, 0.46),
+        0 5px 16px rgba(0, 0, 0, 0.28);
+
+    --sm-theme-overlay-multiplier: 2;
+}
+
+
+/*
+|--------------------------------------------------------------------------
 | CSS color aliases
 |--------------------------------------------------------------------------
 |
@@ -251,7 +336,9 @@
 .v-theme--pulse-light,
 .v-theme--pulse-dark,
 .v-theme--vice-light,
-.v-theme--vice-dark {
+.v-theme--vice-dark, 
+.v-theme--dune-light, 
+.v-theme--dune-dark {
     --sm-theme-background: rgb(var(--sm-theme-background-rgb));
     --sm-theme-surface: rgb(var(--sm-theme-surface-rgb));
     --sm-theme-surface-raised: rgb(var(--sm-theme-surface-raised-rgb));

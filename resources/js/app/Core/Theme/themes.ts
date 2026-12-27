@@ -13,7 +13,11 @@ export const APP_THEME_FAMILIES = {
     vice: {
         label: 'Vice',
         description: 'The Vice theme.',
-    },
+    }, 
+    dune: {
+        label: 'Dune', 
+        description: 'The Dune theme', 
+    }
 } as const;
 
 export type AppThemeFamily = keyof typeof APP_THEME_FAMILIES;

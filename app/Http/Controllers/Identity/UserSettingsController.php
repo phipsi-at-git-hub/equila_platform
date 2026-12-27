@@ -71,7 +71,7 @@ final class UserSettingsController extends Controller
 
             'preferred_theme' => [
                 'nullable',
-                Rule::in(['meadow', 'pulse', 'vice']),
+                Rule::in(['meadow', 'pulse', 'vice', 'dune']),
             ],
             'preferred_theme_mode' => [
                 'required',

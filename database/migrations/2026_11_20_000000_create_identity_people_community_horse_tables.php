@@ -359,6 +359,11 @@ return new class extends Migration
                 'name' => 'vice',
                 'description' => 'GTA 6 inspired Theme',
             ],
+            [
+                'id' => (string) Str::uuid(),
+                'name' => 'dune',
+                'description' => 'Dune inspired Theme',
+            ],
         ]);
 
         /*
