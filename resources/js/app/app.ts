@@ -3,6 +3,8 @@ import { createInertiaApp, router } from '@inertiajs/vue3';
 
 import { createEquilaVuetify } from './Core/UI/Vuetify';
 
+import { initializeAppThemes } from './Core/Theme/themes';
+
 import {
     createAppI18n,
     type LocalizationPayload,
@@ -48,6 +50,8 @@ createInertiaApp({
     },
 
     setup({ el, App, props, plugin }) {
+        initializeAppThemes(props.initialPage.props.systemThemes); 
+
         const localization = props.initialPage.props
             .localization as LocalizationPayload;
 

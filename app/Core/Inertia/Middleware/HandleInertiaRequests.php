@@ -7,6 +7,7 @@ namespace App\Core\Inertia\Middleware;
 
 use App\Core\Localization\Localization;
 use App\Core\Navigation\NavigationContext;
+use App\Models\System\SystemTheme;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -34,7 +35,8 @@ final class HandleInertiaRequests extends Middleware
                 'availableLocales' => $localization->availableLocales(),
                 'messages' => $localization->allLocales(),
             ],
-
+            'systemThemes' => fn () => SystemTheme::query()
+                ->get(['name', 'description']),
             'auth' => [
                 'user' => fn () => $request->user()
                     ? [
