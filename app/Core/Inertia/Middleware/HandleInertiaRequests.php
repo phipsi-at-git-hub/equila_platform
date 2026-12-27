@@ -8,6 +8,8 @@ namespace App\Core\Inertia\Middleware;
 use App\Core\Localization\Localization;
 use App\Core\Navigation\NavigationContext;
 use App\Models\System\SystemTheme;
+use App\Services\System\SystemSettingService;
+use App\Services\System\SystemThemeService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -35,8 +37,8 @@ final class HandleInertiaRequests extends Middleware
                 'availableLocales' => $localization->availableLocales(),
                 'messages' => $localization->allLocales(),
             ],
-            'systemThemes' => fn () => SystemTheme::query()
-                ->get(['name', 'description']),
+            'systemThemes' => fn () => app(SystemThemeService::class)->getForFrontend(), 
+            'systemSettings' => fn () => app(SystemSettingService::class)->getThemeSettings(), 
             'auth' => [
                 'user' => fn () => $request->user()
                     ? [

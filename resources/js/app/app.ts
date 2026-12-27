@@ -50,7 +50,10 @@ createInertiaApp({
     },
 
     setup({ el, App, props, plugin }) {
-        initializeAppThemes(props.initialPage.props.systemThemes); 
+        initializeAppThemes(
+            props.initialPage.props.systemThemes, 
+            props.initialPage.props.systemSettings, 
+        ); 
 
         const localization = props.initialPage.props
             .localization as LocalizationPayload;

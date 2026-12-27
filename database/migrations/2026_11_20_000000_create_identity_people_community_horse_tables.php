@@ -339,6 +339,8 @@ return new class extends Migration
             $table->string('name', 50)->unique();
             $table->string('description', 255);
 
+            $table->boolean('is_active')->default(true); 
+
             $table->timestampTz('created_at')->useCurrent();
             $table->timestampTz('updated_at')->useCurrent();
         });
@@ -348,21 +350,25 @@ return new class extends Migration
                 'id' => (string) Str::uuid(),
                 'name' => 'meadow',
                 'description' => 'Classic Equila Theme',
+                'is_active' => true, 
             ],
             [
                 'id' => (string) Str::uuid(),
                 'name' => 'pulse',
                 'description' => 'Modern Theme',
+                'is_active' => true, 
             ],
             [
                 'id' => (string) Str::uuid(),
                 'name' => 'vice',
                 'description' => 'GTA 6 inspired Theme',
+                'is_active' => true, 
             ],
             [
                 'id' => (string) Str::uuid(),
                 'name' => 'dune',
                 'description' => 'Dune inspired Theme',
+                'is_active' => true, 
             ],
         ]);
 

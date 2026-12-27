@@ -26,7 +26,7 @@ use App\Models\RidingAccount\RidingAccountCreditLot;
 use App\Models\RidingAccount\RidingAccountCreditType;
 use App\Models\RidingAccount\RidingAccountOrganizer;
 use App\Models\RidingAccount\RidingAccountParticipant;
-use App\Models\Settings\SystemSetting;
+use App\Models\System\SystemSetting;
 use App\Observers\Metadata\CreatedByObserver;
 use App\Observers\Metadata\UpdatedByObserver;
 use Illuminate\Database\Eloquent\Relations\Relation;

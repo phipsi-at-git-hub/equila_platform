@@ -1,7 +1,7 @@
 <?php
-// app/Models/Settings/SystemSettings.php 
+// app/Models/System/SystemSettings.php 
 
-namespace App\Models\Settings;
+namespace App\Models\System;
 
 use App\Models\Identity\User;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
