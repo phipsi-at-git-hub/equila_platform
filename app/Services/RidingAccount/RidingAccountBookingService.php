@@ -431,6 +431,46 @@ class RidingAccountBookingService
     |--------------------------------------------------------------------------
     */
     /**
+     * getAccountTotals
+     *
+     * Returns the total credited and debited amounts for an account.
+     *
+     * @param User $actor
+     * @param string $accountId
+     * @return array
+     */
+    public function getAccountTotals(
+        User $actor,
+        string $accountId,
+    ): array {
+        $account = RidingAccount::query()
+            ->findOrFail($accountId);
+
+        $this->authorize($actor, $account, 'viewBalance');
+
+        $totals = $account->entries()
+            ->reorder()
+            ->selectRaw("
+                COALESCE(
+                    SUM(CASE WHEN direction = 'credit' THEN amount ELSE 0 END),
+                    0
+                ) AS total_credited
+            ")
+            ->selectRaw("
+                COALESCE(
+                    SUM(CASE WHEN direction = 'debit' THEN amount ELSE 0 END),
+                    0
+                ) AS total_debited
+            ")
+            ->first();
+
+        return [
+            'total_credited' => $totals->total_credited,
+            'total_debited' => $totals->total_debited,
+        ];
+    }
+
+    /**
      * getAccountForBalance
      *
      * @param User $actor

@@ -68,6 +68,11 @@ class PersonalRidingAccountDetailController extends Controller
             $accountId,
         );
 
+        $accountTotals = $this->bookingService->getAccountTotals(
+            $user, 
+            $accountId,
+        );
+
         $permissions = $this->permissionService->getPermissions(
             $user,
             $account,
@@ -117,7 +122,7 @@ class PersonalRidingAccountDetailController extends Controller
         return Inertia::render(
             'RidingAccount/Pages/PersonalRidingAccountDetail',
             [
-                'account' => $this->mapAccount($account),
+                'account' => $this->mapAccount($account, $accountTotals),
 
                 'transactions' => $transactions,
 
@@ -631,7 +636,10 @@ class PersonalRidingAccountDetailController extends Controller
      * @param RidingAccount $account
      * @return array
      */
-    private function mapAccount(RidingAccount $account): array
+    private function mapAccount(
+        RidingAccount $account, 
+        array $accountTotals,
+    ): array
     {
         return [
             'id' => $account->id,
@@ -653,6 +661,9 @@ class PersonalRidingAccountDetailController extends Controller
                 'decimal_places' => $account->creditType->decimal_places,
                 'multiplier_allowed' => $account->creditType->multiplier_allowed,
             ],
+
+            'total_credited' => $accountTotals['total_credited'],
+            'total_debited' => $accountTotals['total_debited'], 
 
             'owner' => [
                 'id' => $account->owner?->getKey(),
