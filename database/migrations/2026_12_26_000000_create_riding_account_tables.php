@@ -119,6 +119,16 @@ return new class extends Migration
             $table->date('expires_at')->nullable();
 
             $table->string('status', 20)->default('active');
+
+            $table->timestampTz('archived_at')->nullable();
+
+            $table->foreignUuid('archived_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
+
+            $table->text('archive_reason')->nullable();
+
             $table->string('visibility', 20)->default('balance');
 
             $table->foreignUuid('created_by')
@@ -256,7 +266,6 @@ return new class extends Migration
                 ->constrained('events')
                 ->nullOnDelete();
 
-            // Self-referencing foreign key is added after table creation.
             $table->uuid('reversal_of_entry_id')->nullable();
 
             $table->foreignUuid('created_by')
@@ -376,6 +385,40 @@ return new class extends Migration
 
         /*
         |--------------------------------------------------------------------------
+        | Riding Account Lifecycle Events
+        |--------------------------------------------------------------------------
+        |
+        | Immutable history of account archival and restoration.
+        |
+        */
+
+        Schema::create('riding_account_lifecycle_events', function (Blueprint $table): void {
+            $table->uuid('id')->primary();
+
+            $table->foreignUuid('riding_account_id')
+                ->constrained('riding_accounts')
+                ->restrictOnDelete();
+
+            $table->string('action', 20);
+            $table->text('reason')->nullable();
+
+            $table->foreignUuid('created_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
+
+            $table->timestampTz('created_at')->useCurrent();
+
+            $table->index(
+                ['riding_account_id', 'created_at'],
+                'riding_account_lifecycle_account_created_idx'
+            );
+
+            $table->index('action');
+        });
+
+        /*
+        |--------------------------------------------------------------------------
         | Database Constraints
         |--------------------------------------------------------------------------
         */
@@ -475,6 +518,12 @@ return new class extends Migration
             CHECK (decimal_places <= 4)
         ");
 
+        DB::statement(<<<'SQL'
+            ALTER TABLE riding_account_lifecycle_events
+            ADD CONSTRAINT riding_account_lifecycle_action_check
+            CHECK (action IN ('archived', 'restored'))
+        SQL);
+
         /*
         |--------------------------------------------------------------------------
         | Immutable Credit Type
@@ -523,11 +572,48 @@ return new class extends Migration
             FOR EACH ROW
             EXECUTE FUNCTION prevent_riding_account_ledger_mutation();
         SQL);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Prevent Physical Deletion of Riding Accounts
+        |--------------------------------------------------------------------------
+        |
+        | The history and ledger must remain permanently available.
+        | Accounts can only be archived or restored.
+        |
+        */
+
+        DB::unprepared(<<<'SQL'
+            CREATE OR REPLACE FUNCTION prevent_riding_account_delete()
+            RETURNS trigger AS $$
+            BEGIN
+                RAISE EXCEPTION 'Riding Accounts cannot be deleted.';
+            END;
+            $$ LANGUAGE plpgsql;
+        SQL);
+
+        DB::unprepared(<<<'SQL'
+            CREATE TRIGGER riding_accounts_prevent_delete
+            BEFORE DELETE ON riding_accounts
+            FOR EACH ROW
+            EXECUTE FUNCTION prevent_riding_account_delete();
+        SQL);
     }
 
     public function down(): void
     {
+        /*
+        |--------------------------------------------------------------------------
+        | Remove Triggers and Functions
+        |--------------------------------------------------------------------------
+        */
+
         DB::unprepared(<<<'SQL'
+            DROP TRIGGER IF EXISTS riding_accounts_prevent_delete
+                ON riding_accounts;
+
+            DROP FUNCTION IF EXISTS prevent_riding_account_delete();
+
             DROP TRIGGER IF EXISTS riding_account_lot_consumptions_immutable
                 ON riding_account_lot_consumptions;
 
@@ -542,6 +628,13 @@ return new class extends Migration
             DROP FUNCTION IF EXISTS prevent_riding_account_credit_type_change();
         SQL);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Drop Tables
+        |--------------------------------------------------------------------------
+        */
+
+        Schema::dropIfExists('riding_account_lifecycle_events');
         Schema::dropIfExists('riding_account_lot_consumptions');
         Schema::dropIfExists('riding_account_credit_lots');
         Schema::dropIfExists('riding_account_entries');
