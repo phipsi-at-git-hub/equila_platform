@@ -567,6 +567,18 @@ function restoreAccount(): void {
         },
     );
 }
+
+function paginationLabel(label: string): string|null {
+    if (label.includes('previous')) {
+        return t('navigation.general.pagination.previous');
+    }
+
+    if (label.includes('next')) {
+        return t('navigation.general.pagination.next');
+    }
+
+    return Number.isInteger(Number(label)) ? label : null;
+}
 </script>
 
 <template>
@@ -846,7 +858,7 @@ function restoreAccount(): void {
                                 </h3>
 
                                 <p class="text-body-2 text-medium-emphasis">
-                                    {{ t('personal.riding_accounts.pagination.showing', {
+                                    {{ t('navigation.general.pagination.showing', {
                                         from: transactions.from ?? 0,
                                         to: transactions.to ?? 0,
                                         total: transactions.total,
@@ -964,7 +976,7 @@ function restoreAccount(): void {
                             class="d-flex flex-wrap align-center justify-space-between ga-3 mt-4"
                         >
                             <span class="text-caption text-medium-emphasis">
-                                {{ t('personal.riding_accounts.pagination.page', {
+                                {{ t('navigation.general.pagination.page', {
                                     current: transactions.current_page,
                                     last: transactions.last_page,
                                 }) }}
@@ -980,7 +992,7 @@ function restoreAccount(): void {
                                     :disabled="!link.url"
                                     @click="goToPage(link.url)"
                                 >
-                                    <span v-html="link.label" />
+                                    <span>{{ paginationLabel(link.label) }}</span>
                                 </v-btn>
                             </div>
                         </div>

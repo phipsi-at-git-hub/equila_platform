@@ -1,6 +1,12 @@
 {
     "navigation": {
         "general": {
+            "pagination": {
+                "showing": "Showing", 
+                "page": "Page",
+                "previous": "Previous", 
+                "next": "Next"
+            }, 
             "label": {
                 "start": "Start", 
                 "work_context": "Workings context", 
