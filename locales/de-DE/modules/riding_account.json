@@ -1,36 +1,144 @@
 {
-    "personal": {
-        "riding_accounts": {
-            "label": {
-                "eyebrow": "Persönlich",
-                "title": "Meine Reitkonten",
-                "subtitle": "Deine Reitkontingente im Überblick",
-                "description": "Hier findest du deine verfügbaren Einheiten, Guthaben und Gültigkeiten.",
-                "no_expiration": "Keine Befristung",
-                "no_organizer": "Kein Organisator angegeben",
-                "available_balance": "Verfügbares Guthaben",
-                "valid_until": "Gültig bis",
-                "used": "genutzt",
-                "credited": "aufgeladen"
-            },
-            "section": {
-                "accounts": "Deine Reitkonten",
-                "accounts_description": "Guthaben, Nutzung und aktuelle Kontostände.",
-                "notes": "Hinweise",
-                "notes_description": "Informationen zur Nutzung deiner Reitkonten."
-            },
-            "status": {
-                "active": "Aktiv",
-                "paused": "Pausiert",
-                "completed": "Abgeschlossen"
-            },
-            "empty": {
-                "title": "Noch keine Reitkonten vorhanden",
-                "description": "Sobald ein Reitkonto für dich eingerichtet wurde, erscheint es hier mit seinem aktuellen Guthaben."
-            },
-            "notes": {
-                "description": "Dein angezeigtes Guthaben berücksichtigt alle Aufladungen und Abbuchungen. Einzelne Aufladungen können eigene Ablaufdaten haben. Die Detailansicht eines Reitkontos enthält die vollständige Buchungshistorie."
-            }
-        }
+  "personal": {
+    "riding_accounts": {
+      "label": {
+        "eyebrow": "Persönlich",
+        "title": "Meine Reitkonten",
+        "subtitle": "Deine Reitkontingente im Überblick",
+        "description": "Hier findest du deine verfügbaren Einheiten, Guthaben und Gültigkeiten.",
+        "no_expiration": "Keine Befristung",
+        "no_organizer": "Kein Organisator angegeben",
+        "available_balance": "Verfügbares Guthaben",
+        "valid_until": "Gültig bis",
+        "used": "genutzt",
+        "credited": "aufgeladen",
+        "owner": "Owner",
+        "beneficiary": "Begünstigter",
+        "organizers": "Organisator", 
+        "visibility": "Sichtbarkeit",
+        "total_credited": "Insgesamt gutgeschrieben",
+        "total_debited": "Insgesamt abgebucht",
+        "no_participants": "Noch keine Teilnehmer hinzugefügt"
+      },
+      "action": {
+        "back": "Zurück zur Übersicht",
+        "credit": "Guthaben hinzufügen",
+        "debit": "Guthaben abbuchen",
+        "save": "Speichern",
+        "cancel": "Abbrechen",
+        "edit": "Bearbeiten",
+        "add": "Hinzufügen",
+        "archive": "Archivieren",
+        "restore": "Wiederherstellen"
+      },
+      "tab": {
+        "overview": "Übersicht",
+        "transactions": "Transaktionen",
+        "manage": "Verwalten"
+      },
+      "section": {
+        "accounts": "Deine Reitkonten",
+        "accounts_description": "Guthaben, Nutzung und aktuelle Kontostände.",
+        "notes": "Hinweise",
+        "notes_description": "Informationen zur Nutzung deiner Reitkonten.",
+        "account_details": "Kontodetails",
+        "organizers": "Organisatoren",
+        "participants": "Teilnehmer",
+        "transactions": "Buchungshistorie"
+      },
+      "status": {
+        "active": "Aktiv",
+        "paused": "Pausiert",
+        "completed": "Abgeschlossen"
+      },
+      "entity_type": {
+        "user": "Benutzer",
+        "community": "Community"
+      },
+      "visibility": {
+        "balance": "Nur Kontostand",
+        "entries": "Kontostand und Buchungen",
+        "full": "Vollständige Einsicht"
+      },
+      "transaction": {
+        "credit": "Gutschrift",
+        "debit": "Belastung",
+        "date": "Zeitpunkt",
+        "type": "Buchungstyp",
+        "comment": "Beschreibung",
+        "creator": "Gebucht von",
+        "amount": "Betrag",
+        "balance_after": "Kontostand danach",
+        "reversal_of": "Stornierung von Buchung #{number}"
+      },
+      "transaction_types": {
+        "top_up": "Guthabenaufladung",
+        "debit": "Belastung",
+        "credit_reversal": "Stornierung einer Gutschrift",
+        "credit_expiration": "Verfallenes Guthaben"
+      },
+      "pagination": {
+        "showing": "{from}–{to} von {total} Buchungen",
+        "page": "Seite {current} von {last}"
+      },
+      "empty": {
+        "title": "Noch keine Reitkonten vorhanden",
+        "description": "Sobald ein Reitkonto für dich eingerichtet wurde, erscheint es hier mit seinem aktuellen Guthaben.",
+        "transactions": "Für dieses Konto liegen noch keine Buchungen vor."
+      },
+      "notes": {
+        "description": "Dein angezeigtes Guthaben berücksichtigt alle Aufladungen und Abbuchungen. Einzelne Aufladungen können eigene Ablaufdaten haben. Die Detailansicht eines Reitkontos enthält die vollständige Buchungshistorie."
+      },
+      "form": {
+        "name": "Kontoname",
+        "description": "Beschreibung",
+        "amount": "Betrag",
+        "multiplier": "Multiplikator",
+        "expires_at": "Gültig bis",
+        "comment": "Kommentar",
+        "owner_type": "Owner-Typ",
+        "owner": "Owner",
+        "beneficiary": "Begünstigter",
+        "participant_type": "Teilnehmertyp",
+        "participant": "Teilnehmer",
+        "visibility": "Sichtbarkeit",
+        "archive_reason": "Grund der Archivierung"
+      },
+      "dialog": {
+        "credit_title": "Guthaben hinzufügen",
+        "debit_title": "Guthaben abbuchen",
+        "debit_hint": "Die Abbuchung kann auch zu einem negativen Kontostand führen.",
+        "owner_title": "Owner ändern",
+        "beneficiary_title": "Begünstigten ändern",
+        "participant_add_title": "Teilnehmer hinzufügen",
+        "participant_edit_title": "Teilnehmer bearbeiten",
+        "archive_title": "Konto archivieren",
+        "archive_hint": "Das Konto bleibt mit seiner gesamten Buchungshistorie erhalten. Es kann nach der Archivierung nicht mehr bebucht werden."
+      },
+      "manage": {
+        "general": "Stammdaten",
+        "owner": "Owner verwalten",
+        "beneficiary": "Begünstigten verwalten",
+        "beneficiary_hint": "Der Begünstigte erhält automatisch Leserechte, sofern ein Equila-Benutzerkonto verknüpft ist.",
+        "participants": "Teilnehmer verwalten",
+        "permissions": "Berechtigungen",
+        "archive": "Konto archivieren",
+        "archive_hint": "Ein archiviertes Konto bleibt einsehbar, kann aber nicht mehr verändert oder bebucht werden."
+      },
+      "permission": {
+        "manage": "Konto vollständig verwalten",
+        "credit": "Guthaben hinzufügen",
+        "debit": "Guthaben abbuchen",
+        "manage_entries": "Buchungen verwalten",
+        "manage_participants": "Teilnehmer verwalten"
+      },
+      "archive": {
+        "archived": "Archiviertes Konto",
+        "no_reason": "Es wurde kein Grund angegeben."
+      },
+      "confirm": {
+        "remove_participant": "Soll dieser Teilnehmer wirklich entfernt werden?"
+      }
     }
+  }
 }

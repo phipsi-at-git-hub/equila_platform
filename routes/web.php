@@ -9,17 +9,18 @@ use App\Http\Controllers\Club\ClubPersonAssignmentsController;
 use App\Http\Controllers\Club\ClubSelectorController;
 use App\Http\Controllers\Horse\PersonalHorsesController;
 use App\Http\Controllers\Horse\StableHorsesController;
+use App\Http\Controllers\Identity\ProfileController;
+use App\Http\Controllers\Identity\UserSettingsController;
+use App\Http\Controllers\Identity\UserStatisticsController;
 use App\Http\Controllers\Localization\LocaleController;
 use App\Http\Controllers\Personal\DashboardController;
+use App\Http\Controllers\RidingAccount\PersonalRidingAccountController;
+use App\Http\Controllers\RidingAccount\PersonalRidingAccountDetailController;
 use App\Http\Controllers\Stable\StableDashboardController;
 use App\Http\Controllers\Stable\StablePersonAssignmentsController;
 use App\Http\Controllers\Stable\StableSelectorController;
 use Illuminate\Support\Facades\Route; 
 use Inertia\Inertia; 
-use App\Http\Controllers\Identity\ProfileController;
-use App\Http\Controllers\Identity\UserSettingsController;
-use App\Http\Controllers\Identity\UserStatisticsController;
-use App\Http\Controllers\RidingAccount\PersonalRidingAccountController;
 
 /**
  * Routes for guests
@@ -65,7 +66,78 @@ Route::middleware('auth')->group(function () {
             Route::get('/appointments', PersonalAppointmentController::class)->name('appointments');
 
             // Riding Accounts
+            /*
             Route::get('/riding-accounts', PersonalRidingAccountController::class)->name('riding-accounts');
+            */
+            // Riding Accounts
+            Route::prefix('/riding-accounts')
+                ->name('riding-accounts.')
+                ->group(function () {
+                    // Overview
+                    Route::get('/', PersonalRidingAccountController::class)
+                        ->name('index');
+
+                    // Detail and management
+                    Route::get('/{account}', [
+                        PersonalRidingAccountDetailController::class,
+                        'show',
+                    ])->name('show');
+
+                    Route::put('/{account}', [
+                        PersonalRidingAccountDetailController::class,
+                        'update',
+                    ])->name('update');
+
+                    // Owner and beneficiary
+                    Route::put('/{account}/owner', [
+                        PersonalRidingAccountDetailController::class,
+                        'updateOwner',
+                    ])->name('owner.update');
+
+                    Route::put('/{account}/beneficiary', [
+                        PersonalRidingAccountDetailController::class,
+                        'updateBeneficiary',
+                    ])->name('beneficiary.update');
+
+                    // Credits and debits
+                    Route::post('/{account}/credits', [
+                        PersonalRidingAccountDetailController::class,
+                        'credit',
+                    ])->name('credits.store');
+
+                    Route::post('/{account}/debits', [
+                        PersonalRidingAccountDetailController::class,
+                        'debit',
+                    ])->name('debits.store');
+
+                    // Participants
+                    Route::post('/{account}/participants', [
+                        PersonalRidingAccountDetailController::class,
+                        'storeParticipant',
+                    ])->name('participants.store');
+
+                    Route::put('/{account}/participants/{participant}', [
+                        PersonalRidingAccountDetailController::class,
+                        'updateParticipant',
+                    ])->name('participants.update');
+
+                    Route::delete('/{account}/participants/{participant}', [
+                        PersonalRidingAccountDetailController::class,
+                        'destroyParticipant',
+                    ])->name('participants.destroy');
+
+                    // Archive and restore
+                    Route::post('/{account}/archive', [
+                        PersonalRidingAccountDetailController::class,
+                        'archive',
+                    ])->name('archive');
+
+                    Route::post('/{account}/restore', [
+                        PersonalRidingAccountDetailController::class,
+                        'restore',
+                    ])->name('restore');
+            });
+
             
             // Clubs
             Route::get('/clubs', function() {

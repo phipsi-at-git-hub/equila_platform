@@ -10,7 +10,7 @@ use App\Models\Identity\User;
 use App\Models\RidingAccount\RidingAccount;
 use App\Models\RidingAccount\RidingAccountOrganizer;
 use App\Models\RidingAccount\RidingAccountParticipant;
-use App\Policies\RidingAccountPolicy;
+use App\Policies\RidingAccount\RidingAccountPolicy;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -31,12 +31,86 @@ class RidingAccountPermissionService
     ) {
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Permission resolution
+    |--------------------------------------------------------------------------
+    */
+    /**
+     * getPermissions
+     * Resolves all permissions for the given user and account.
+     *
+     * @param User $user
+     * @param RidingAccount $account
+     * @return array
+     */
+    public function getPermissions(
+        User $user,
+        RidingAccount $account,
+    ): array {
+        return [
+            'view_balance' => $this->policy->viewBalance($user, $account),
+            'view_entries' => $this->policy->viewEntries($user, $account),
+            'manage' => $this->policy->manage($user, $account),
+            'credit' => $this->policy->credit($user, $account),
+            'debit' => $this->policy->debit($user, $account),
+            'manage_participants' => $this->policy->manageParticipants(
+                $user,
+                $account
+            ),
+            'archive' => $this->policy->archive($user, $account),
+            'restore' => $this->policy->restore($user, $account),
+            'is_archived' => $account->archived_at !== null,
+        ];
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Selection options
+    |--------------------------------------------------------------------------
+    */
+    /**
+     * getParticipantOptions
+     *
+     * Returns all users and communities that can be assigned as participants.
+     *
+     * @return array
+     */
+    public function getParticipantOptions(): array
+    {
+        $users = User::query()
+            ->orderBy('username')
+            ->get()
+            ->map(fn (User $user) => [
+                'id' => $user->id,
+                'type' => 'user',
+                'name' => $user->username ?: '–',
+                'label' => $user->username ?: '–',
+            ]);
+
+        $communities = Community::query()
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Community $community) => [
+                'id' => $community->id,
+                'type' => 'community',
+                'name' => $community->name ?: '–',
+                'label' => $community->name ?: '–',
+            ]);
+
+        return $users
+            ->concat($communities)
+            ->values()
+            ->all();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Initial assignments
+    |--------------------------------------------------------------------------
+    */
     /**
      * createInitialAssignments
-     * 
-     * Sets up the initial organizers and participants. 
-     * 
-     * Used exclusively during the account creation process. 
      *
      * @param RidingAccount $account
      * @param array $organizers
@@ -70,6 +144,11 @@ class RidingAccountPermissionService
         }
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Organizers
+    |--------------------------------------------------------------------------
+    */
     /**
      * addOrganizer
      *
@@ -132,6 +211,11 @@ class RidingAccountPermissionService
         });
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Participants
+    |--------------------------------------------------------------------------
+    */
     /**
      * addParticipant
      *
@@ -243,6 +327,11 @@ class RidingAccountPermissionService
         });
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Internal helpers
+    |--------------------------------------------------------------------------
+    */
     /**
      * createParticipant
      *

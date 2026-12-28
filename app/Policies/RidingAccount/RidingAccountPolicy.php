@@ -1,9 +1,9 @@
 <?php
-// app/Policy/RidingAccount/RidingAccountPolicy.php
+// app/Policies/RidingAccount/RidingAccountPolicy.php
 
 declare(strict_types=1);
 
-namespace App\Policies;
+namespace App\Policies\RidingAccount;
 
 use App\Models\Community\Community;
 use App\Models\Identity\User;

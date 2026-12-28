@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -23,6 +22,10 @@ interface RidingAccount {
 
     total_credited: string | number;
     total_debited: string | number;
+
+    beneficiary: {
+        name: string;
+    };
 
     organizers: {
         name: string;
@@ -68,6 +71,14 @@ function formatAmount(
     }).format(Number(amount));
 }
 
+function formatCreditType(
+    creditType: RidingAccount['credit_type'],
+): string {
+    return creditType.symbol
+        ? `${creditType.name} (${creditType.symbol})`
+        : creditType.name;
+}
+
 function formatDate(date: string | null): string {
     if (!date) {
         return t('personal.riding_accounts.label.no_expiration');
@@ -107,6 +118,18 @@ function statusColor(status: RidingAccount['status']): string {
             return 'secondary';
     }
 }
+
+function formatOrganizers(organizers: RidingAccount['organizers']): string {
+    if (!organizers.length) {
+        return t('personal.riding_accounts.label.no_organizer');
+    }
+
+    const names = organizers
+        .slice(0, 2)
+        .map(organizer => organizer.name);
+
+    return names.join(', ') + (organizers.length > 2 ? ', …' : '');
+}
 </script>
 
 <template>
@@ -140,7 +163,7 @@ function statusColor(status: RidingAccount['status']): string {
                     <Link
                         v-for="account in accounts"
                         :key="account.id"
-                        :href="`/personal/riding_accounts/${account.id}`"
+                        :href="`/personal/riding-accounts/${account.id}`"
                         class="sm-navigation-card account-card"
                     >
                         <span class="sm-navigation-card__icon">
@@ -152,15 +175,8 @@ function statusColor(status: RidingAccount['status']): string {
 
                         <span class="sm-navigation-card__body account-card__body">
                             <span class="account-card__heading">
-                                <span>
-                                    <span class="account-card__title">
-                                        {{ account.name }}
-                                    </span>
-
-                                    <span class="account-card__organizers">
-                                        {{ account.organizers.map(organizer => organizer.name).join(', ')
-                                            || t('personal.riding_accounts.label.no_organizer') }}
-                                    </span>
+                                <span class="account-card__title">
+                                    {{ account.name }}
                                 </span>
 
                                 <v-chip
@@ -170,6 +186,42 @@ function statusColor(status: RidingAccount['status']): string {
                                 >
                                     {{ statusLabel(account.status) }}
                                 </v-chip>
+                            </span>
+
+                            <span class="account-card__persons">
+                                <span class="account-card__person">
+                                    <v-icon
+                                        icon="mdi-account-heart-outline"
+                                        size="20"
+                                    />
+
+                                    <span class="account-card__person-content">
+                                        <span class="account-card__person-label">
+                                            {{ t('personal.riding_accounts.label.beneficiary') }}
+                                        </span>
+
+                                        <span class="account-card__person-name">
+                                            {{ account.beneficiary.name }}
+                                        </span>
+                                    </span>
+                                </span>
+
+                                <span class="account-card__person account-card__person--organizers">
+                                    <v-icon
+                                        icon="mdi-account-group-outline"
+                                        size="20"
+                                    />
+
+                                    <span class="account-card__person-content">
+                                        <span class="account-card__person-label">
+                                            {{ t('personal.riding_accounts.label.organizers') }}
+                                        </span>
+
+                                        <span class="account-card__person-name">
+                                            {{ formatOrganizers(account.organizers) }}
+                                        </span>
+                                    </span>
+                                </span>
                             </span>
 
                             <span class="account-card__content">
@@ -186,7 +238,7 @@ function statusColor(status: RidingAccount['status']): string {
                                             ) }}
 
                                             <span class="account-card__unit">
-                                                {{ account.credit_type.symbol || account.credit_type.name }}
+                                                {{ formatCreditType(account.credit_type) }}
                                             </span>
                                         </span>
                                     </span>
@@ -303,8 +355,8 @@ function statusColor(status: RidingAccount['status']): string {
 }
 
 .account-card__body {
-    min-width: 0;
     width: 100%;
+    min-width: 0;
 }
 
 .account-card__heading {
@@ -316,17 +368,58 @@ function statusColor(status: RidingAccount['status']): string {
 }
 
 .account-card__title {
-    display: block;
     font-size: 1.125rem;
     font-weight: 600;
     line-height: 1.4;
 }
 
-.account-card__organizers {
-    display: block;
-    margin-top: 0.25rem;
+.account-card__persons {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1rem;
+    width: 100%;
+    margin-top: 0.75rem;
+}
+
+.account-card__person {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    min-width: 0;
+}
+
+.account-card__person--organizers {
+    justify-content: flex-end;
+    text-align: right;
+}
+
+.account-card__person--organizers .account-card__person-content {
+    align-items: flex-end;
+    text-align: right;
+}
+
+.account-card__person > .v-icon {
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+    color: rgb(var(--v-theme-primary));
+}
+
+.account-card__person-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 0.15rem;
+}
+
+.account-card__person-label {
     color: rgb(var(--v-theme-on-surface-variant));
+    font-size: 0.75rem;
+}
+
+.account-card__person-name {
     font-size: 0.875rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
 }
 
 .account-card__content {

@@ -7,6 +7,7 @@ namespace App\Http\Controllers\RidingAccount;
 
 use App\Http\Controllers\Controller;
 use App\Models\RidingAccount\RidingAccount;
+use App\Services\RidingAccount\RidingAccountService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -17,6 +18,18 @@ use Inertia\Response;
 class PersonalRidingAccountController extends Controller
 {
     /**
+     * __construct
+     *
+     * @param RidingAccountService $ridingAccountService
+     * @return void
+     */
+    public function __construct(
+        private readonly RidingAccountService $ridingAccountService,
+    )
+    {
+    }
+
+    /**
      * __invoke
      *
      * @param Request $request
@@ -26,26 +39,7 @@ class PersonalRidingAccountController extends Controller
     {
         $user = $request->user();
 
-        $accounts = RidingAccount::query()
-            ->where('beneficiary_person_id', $user->person_id)
-            ->with([
-                'creditType',
-                'organizers.organizer',
-            ])
-            ->withSum([
-                'entries as total_credited' => fn ($query) =>
-                    $query->where('direction', 'credit'),
-            ], 'amount')
-            ->withSum([
-                'entries as total_debited' => fn ($query) =>
-                    $query->where('direction', 'debit'),
-            ], 'amount')
-            /*->with([
-                'entries' => fn ($query) =>
-                    $query->orderByDesc('sequence_number')->limit(5),
-            ])*/
-            ->orderBy('name')
-            ->get();
+        $accounts = $this->ridingAccountService->getPersonalAccounts($user); 
 
         return Inertia::render(
             'RidingAccount/Pages/PersonalRidingAccounts',
@@ -65,6 +59,12 @@ class PersonalRidingAccountController extends Controller
                         'symbol' => $account->creditType->symbol,
                         'decimal_places' => $account->creditType->decimal_places,
                     ],
+
+                    'beneficiary' => [
+                        'name' => $account->beneficiary
+                            ? trim($account->beneficiary->first_name . ' ' . $account->beneficiary->last_name) 
+                            : '-', 
+                    ], 
 
                     'total_credited' => $account->total_credited ?? 0,
                     'total_debited' => $account->total_debited ?? 0,

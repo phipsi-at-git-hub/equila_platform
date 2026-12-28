@@ -1,36 +1,144 @@
 {
-    "personal": {
-        "riding_accounts": {
-            "label": {
-                "eyebrow": "Personal",
-                "title": "My Riding Accounts",
-                "subtitle": "An overview of your riding allowances",
-                "description": "Find your available units, balances and expiration dates here.",
-                "no_expiration": "No expiration",
-                "no_organizer": "No organizer specified",
-                "available_balance": "Available balance",
-                "valid_until": "Valid until",
-                "used": "used",
-                "credited": "credited"
-            },
-            "section": {
-                "accounts": "Your riding accounts",
-                "accounts_description": "Balances, usage and current account status.",
-                "notes": "Information",
-                "notes_description": "Information about using your riding accounts."
-            },
-            "status": {
-                "active": "Active",
-                "paused": "Paused",
-                "completed": "Completed"
-            },
-            "empty": {
-                "title": "No riding accounts yet",
-                "description": "Once a riding account has been created for you, it will appear here with its current balance."
-            },
-            "notes": {
-                "description": "Your displayed balance includes all credits and debits. Individual credits may have their own expiration dates. The riding account detail view contains the complete transaction history."
-            }
-        }
+  "personal": {
+    "riding_accounts": {
+      "label": {
+        "eyebrow": "Personal",
+        "title": "My Riding Accounts",
+        "subtitle": "An overview of your riding allowances",
+        "description": "View your available units, balances and validity periods.",
+        "no_expiration": "No expiration",
+        "no_organizer": "No organizer specified",
+        "available_balance": "Available balance",
+        "valid_until": "Valid until",
+        "used": "used",
+        "credited": "credited",
+        "owner": "Owner",
+        "beneficiary": "Beneficiary",
+        "organizers": "Organizers", 
+        "visibility": "Visibility",
+        "total_credited": "Total credited",
+        "total_debited": "Total debited",
+        "no_participants": "No participants have been added yet"
+      },
+      "action": {
+        "back": "Back to overview",
+        "credit": "Add credit",
+        "debit": "Debit balance",
+        "save": "Save",
+        "cancel": "Cancel",
+        "edit": "Edit",
+        "add": "Add",
+        "archive": "Archive",
+        "restore": "Restore"
+      },
+      "tab": {
+        "overview": "Overview",
+        "transactions": "Transactions",
+        "manage": "Manage"
+      },
+      "section": {
+        "accounts": "Your riding accounts",
+        "accounts_description": "Balances, usage and current account totals.",
+        "notes": "Notes",
+        "notes_description": "Information about using your riding accounts.",
+        "account_details": "Account details",
+        "organizers": "Organizers",
+        "participants": "Participants",
+        "transactions": "Transaction history"
+      },
+      "status": {
+        "active": "Active",
+        "paused": "Paused",
+        "completed": "Completed"
+      },
+      "entity_type": {
+        "user": "User",
+        "community": "Community"
+      },
+      "visibility": {
+        "balance": "Balance only",
+        "entries": "Balance and transactions",
+        "full": "Full access"
+      },
+      "transaction": {
+        "credit": "Credit",
+        "debit": "Debit",
+        "date": "Date and time",
+        "type": "Transaction type",
+        "comment": "Description",
+        "creator": "Recorded by",
+        "amount": "Amount",
+        "balance_after": "Balance after transaction",
+        "reversal_of": "Reversal of transaction #{number}"
+      },
+      "transaction_types": {
+        "top_up": "Balance top-up",
+        "debit": "Debit",
+        "credit_reversal": "Credit reversal",
+        "credit_expiration": "Expired credit"
+      },
+      "pagination": {
+        "showing": "{from}–{to} of {total} transactions",
+        "page": "Page {current} of {last}"
+      },
+      "empty": {
+        "title": "No riding accounts yet",
+        "description": "Once a riding account has been created for you, it will appear here with its current balance.",
+        "transactions": "There are no transactions for this account yet."
+      },
+      "notes": {
+        "description": "Your displayed balance includes all credits and debits. Individual credit lots may have their own expiration dates. The detail view of a riding account contains the complete transaction history."
+      },
+      "form": {
+        "name": "Account name",
+        "description": "Description",
+        "amount": "Amount",
+        "multiplier": "Multiplier",
+        "expires_at": "Valid until",
+        "comment": "Comment",
+        "owner_type": "Owner type",
+        "owner": "Owner",
+        "beneficiary": "Beneficiary",
+        "participant_type": "Participant type",
+        "participant": "Participant",
+        "visibility": "Visibility",
+        "archive_reason": "Reason for archiving"
+      },
+      "dialog": {
+        "credit_title": "Add credit",
+        "debit_title": "Debit balance",
+        "debit_hint": "A debit may result in a negative account balance.",
+        "owner_title": "Change owner",
+        "beneficiary_title": "Change beneficiary",
+        "participant_add_title": "Add participant",
+        "participant_edit_title": "Edit participant",
+        "archive_title": "Archive account",
+        "archive_hint": "The account and its complete transaction history will be retained. No further transactions can be recorded after archiving."
+      },
+      "manage": {
+        "general": "Account details",
+        "owner": "Manage owner",
+        "beneficiary": "Manage beneficiary",
+        "beneficiary_hint": "The beneficiary automatically receives read access if an Equila user account is linked to their person record.",
+        "participants": "Manage participants",
+        "permissions": "Permissions",
+        "archive": "Archive account",
+        "archive_hint": "An archived account remains accessible but can no longer be changed or used for transactions."
+      },
+      "permission": {
+        "manage": "Manage account",
+        "credit": "Add credit",
+        "debit": "Debit balance",
+        "manage_entries": "Manage transactions",
+        "manage_participants": "Manage participants"
+      },
+      "archive": {
+        "archived": "Archived account",
+        "no_reason": "No reason was provided."
+      },
+      "confirm": {
+        "remove_participant": "Are you sure you want to remove this participant?"
+      }
     }
+  }
 }

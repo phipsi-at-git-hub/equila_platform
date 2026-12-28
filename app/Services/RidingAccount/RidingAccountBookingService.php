@@ -1,5 +1,5 @@
 <?php
-// app/Services/RidingAccountBookingService.php
+// app/Services/RidingAccount/RidingAccountBookingService.php
 
 declare(strict_types=1);
 
@@ -10,7 +10,7 @@ use App\Models\RidingAccount\RidingAccount;
 use App\Models\RidingAccount\RidingAccountCreditLot;
 use App\Models\RidingAccount\RidingAccountEntry;
 use App\Models\RidingAccount\RidingAccountLotConsumption;
-use App\Policies\RidingAccountPolicy;
+use App\Policies\RidingAccount\RidingAccountPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -63,18 +63,10 @@ class RidingAccountBookingService
         ?string $eventId = null,
         string|int|float|null $multiplier = null,
     ): RidingAccountEntry {
-        $amountUnits = $this->toUnits($amount);
-
-        if ($amountUnits <= 0) {
-            throw ValidationException::withMessages([
-                'amount' => 'The credit amount must be greater than zero.',
-            ]);
-        }
-
         return DB::transaction(function () use (
             $actor,
             $accountId,
-            $amountUnits,
+            $amount,
             $comment,
             $expiresAt,
             $type,
@@ -87,6 +79,11 @@ class RidingAccountBookingService
             $this->assertAccountCanBook($account);
 
             $creditType = $account->creditType()->firstOrFail();
+
+            $amountUnits = $this->toBookingUnits(
+                $amount,
+                (int) $creditType->decimal_places,
+            );
 
             $multiplierValue = null;
 
@@ -160,18 +157,10 @@ class RidingAccountBookingService
         ?string $type = 'debit',
         ?string $eventId = null,
     ): RidingAccountEntry {
-        $amountUnits = $this->toUnits($amount);
-
-        if ($amountUnits <= 0) {
-            throw ValidationException::withMessages([
-                'amount' => 'The debit amount must be greater than zero.',
-            ]);
-        }
-
         return DB::transaction(function () use (
             $actor,
             $accountId,
-            $amountUnits,
+            $amount,
             $comment,
             $type,
             $eventId
@@ -181,10 +170,13 @@ class RidingAccountBookingService
             $this->authorize($actor, $account, 'debit');
             $this->assertAccountCanBook($account);
 
-            /**
-             * First, write off expired lots. 
-             * These must no longer be used for charging/debiting. 
-             */
+            $creditType = $account->creditType()->firstOrFail();
+
+            $amountUnits = $this->toBookingUnits(
+                $amount,
+                (int) $creditType->decimal_places,
+            );
+
             $this->expireLotsForLockedAccount($actor, $account);
 
             $lots = $account->creditLots()
@@ -222,9 +214,7 @@ class RidingAccountBookingService
                     break;
                 }
 
-                $lotRemainingUnits = $this->toUnits(
-                    $lot->remaining_amount
-                );
+                $lotRemainingUnits = $this->toUnits($lot->remaining_amount);
 
                 $consumedUnits = min(
                     $lotRemainingUnits,
@@ -251,10 +241,6 @@ class RidingAccountBookingService
                 $remainingToConsume -= $consumedUnits;
             }
 
-            /**
-             * Changes not covered by credit lots remain
-             * as negative account balance. 
-             */
             $account->balance = $this->fromUnits($newBalanceUnits);
             $account->save();
 
@@ -397,12 +383,6 @@ class RidingAccountBookingService
 
     /**
      * expireAllDueCreditLots
-     * 
-     * For a planned command. 
-     * 
-     * The provided user serves as the audit actor for the 
-     * automatically generated entries. 
-     * Archived accounts are no longer modified. 
      *
      * @param User $actor
      * @return int
@@ -486,8 +466,7 @@ class RidingAccountBookingService
         string $accountId,
         int $perPage = 50,
     ): LengthAwarePaginator {
-        $account = RidingAccount::query()
-            ->findOrFail($accountId);
+        $account = RidingAccount::query()->findOrFail($accountId);
 
         $this->authorize($actor, $account, 'viewEntries');
 
@@ -535,7 +514,6 @@ class RidingAccountBookingService
         ?string $reversalOfEntryId = null,
     ): RidingAccountEntry {
         $lastSequence = (int) $account->entries()
-            ->lockForUpdate()
             ->max('sequence_number');
 
         return RidingAccountEntry::query()->create([
@@ -693,10 +671,59 @@ class RidingAccountBookingService
     |--------------------------------------------------------------------------
     | Exact decimal arithmetic
     |--------------------------------------------------------------------------
-    |
-    | Account amounts are represented internally as integer units with
-    | four decimal places. This avoids floating-point arithmetic for balances.
     */
+    /**
+     * toBookingUnits
+     *
+     * Converts a booking amount according to the configured precision
+     * of the account's credit type. A maximum of two decimal places
+     * is permitted regardless of the configured database value.
+     *
+     * @param string|int|float $value
+     * @param int $decimalPlaces
+     * @return int
+     */
+    private function toBookingUnits(
+        string|int|float $value,
+        int $decimalPlaces,
+    ): int {
+        if ($decimalPlaces < 0 || $decimalPlaces > 4) {
+            throw new InvalidArgumentException(
+                'The configured credit type precision must be between zero and four decimal places.'
+            );
+        }
+
+        $value = trim((string) $value);
+
+        if (!preg_match('/^\d+(?:\.(\d+))?$/', $value, $matches)) {
+            throw ValidationException::withMessages([
+                'amount' => 'The amount must be a positive decimal number.',
+            ]);
+        }
+
+        $fraction = $matches[1] ?? '';
+        $maximumDecimalPlaces = min($decimalPlaces, 2);
+
+        if (strlen($fraction) > $maximumDecimalPlaces) {
+            throw ValidationException::withMessages([
+                'amount' => sprintf(
+                    'This account allows a maximum of %d decimal places.',
+                    $maximumDecimalPlaces,
+                ),
+            ]);
+        }
+
+        $amountUnits = $this->toUnits($value);
+
+        if ($amountUnits <= 0) {
+            throw ValidationException::withMessages([
+                'amount' => 'The booking amount must be greater than zero.',
+            ]);
+        }
+
+        return $amountUnits;
+    }
+
     /**
      * toUnits
      *

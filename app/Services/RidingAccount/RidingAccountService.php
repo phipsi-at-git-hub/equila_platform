@@ -10,8 +10,9 @@ use App\Models\Identity\User;
 use App\Models\People\Person;
 use App\Models\RidingAccount\RidingAccount;
 use App\Models\RidingAccount\RidingAccountCreditType;
-use App\Policies\RidingAccountPolicy;
+use App\Policies\RidingAccount\RidingAccountPolicy;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -34,6 +35,156 @@ class RidingAccountService
     ) {
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Selection options
+    |--------------------------------------------------------------------------
+    */
+    /**
+     * getOwnerOptions
+     *
+     * Returns all users and communities that can be assigned as owners.
+     *
+     * @return array
+     */
+    public function getOwnerOptions(): array
+    {
+        $users = User::query()
+            ->orderBy('username')
+            ->get()
+            ->map(fn (User $user) => [
+                'id' => $user->id,
+                'type' => 'user',
+                'name' => $user->username ?: '–',
+                'label' => $user->username ?: '–',
+            ]);
+
+        $communities = Community::query()
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Community $community) => [
+                'id' => $community->id,
+                'type' => 'community',
+                'name' => $community->name ?: '–',
+                'label' => $community->name ?: '–',
+            ]);
+
+        return $users
+            ->concat($communities)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * getBeneficiaryOptions
+     *
+     * Returns all persons that can be assigned as beneficiaries.
+     *
+     * @return array
+     */
+    public function getBeneficiaryOptions(): array
+    {
+        return Person::query()
+            ->with('user')
+            ->orderBy('last_name')
+            ->orderBy('first_name')
+            ->get()
+            ->map(fn (Person $person) => [
+                'id' => $person->id,
+                'name' => $this->getPersonName($person),
+                'label' => $this->getPersonName($person),
+                'user_id' => $person->user?->id,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * getPersonalAccounts
+     * 
+     * Get all riding accounts accessible in the personal overview.
+     *
+     * @param User $user
+     * @return Collection
+     */
+    public function getPersonalAccounts(User $user): Collection
+    {
+        $communityIds = Community::query()
+            ->get(['id', 'type'])
+            ->filter(function (Community $community) use ($user): bool {
+                return match ($community->type) {
+                    'club' => $user->isAdminForClub($community->id),
+                    'stable' => $user->isAdminForStable($community->id),
+                    default => false,
+                };
+            })
+            ->pluck('id')
+            ->all();
+
+        return RidingAccount::query()
+            ->where(function ($query) use ($user, $communityIds): void {
+                // Beneficiary
+                $query->where('beneficiary_person_id', $user->person_id);
+
+                // Direct owner
+                $query->orWhere(function ($query) use ($user): void {
+                    $query->where('owner_type', 'user')
+                        ->where('owner_id', $user->id);
+                });
+
+                // Direct organizer
+                $query->orWhereHas('organizers', function ($query) use ($user): void {
+                    $query->where('organizer_type', 'user')
+                        ->where('organizer_id', $user->id);
+                });
+
+                // Direct participant
+                $query->orWhereHas('participants', function ($query) use ($user): void {
+                    $query->where('participant_type', 'user')
+                        ->where('participant_id', $user->id);
+                });
+
+                if ($communityIds !== []) {
+                    // Community owner
+                    $query->orWhere(function ($query) use ($communityIds): void {
+                        $query->where('owner_type', 'community')
+                            ->whereIn('owner_id', $communityIds);
+                    });
+
+                    // Community organizer
+                    $query->orWhereHas('organizers', function ($query) use ($communityIds): void {
+                        $query->where('organizer_type', 'community')
+                            ->whereIn('organizer_id', $communityIds);
+                    });
+
+                    // Community participant
+                    $query->orWhereHas('participants', function ($query) use ($communityIds): void {
+                        $query->where('participant_type', 'community')
+                            ->whereIn('participant_id', $communityIds);
+                    });
+                }
+            })
+            ->with([
+                'creditType',
+                'organizers.organizer',
+            ])
+            ->withSum([
+                'entries as total_credited' => fn ($query) =>
+                    $query->where('direction', 'credit'),
+            ], 'amount')
+            ->withSum([
+                'entries as total_debited' => fn ($query) =>
+                    $query->where('direction', 'debit'),
+            ], 'amount')
+            ->orderBy('name')
+            ->get();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Account creation
+    |--------------------------------------------------------------------------
+    */
     /**
      * createAccount
      *
@@ -83,8 +234,6 @@ class RidingAccountService
             $visibility = $data['visibility'] ?? 'balance';
             $this->validateVisibility($visibility);
 
-            $expiresAt = $data['expires_at'] ?? null;
-
             $account = RidingAccount::query()->create([
                 'name' => $data['name'],
                 'description' => $data['description'] ?? null,
@@ -93,7 +242,7 @@ class RidingAccountService
                 'beneficiary_person_id' => $beneficiary->getKey(),
                 'credit_type_id' => $creditType->getKey(),
                 'balance' => '0.0000',
-                'expires_at' => $expiresAt,
+                'expires_at' => $data['expires_at'] ?? null,
                 'status' => 'active',
                 'visibility' => $visibility,
             ]);
@@ -105,6 +254,7 @@ class RidingAccountService
             );
 
             return $account->fresh([
+                'owner',
                 'creditType',
                 'beneficiary.user',
                 'organizers.organizer',
@@ -113,12 +263,13 @@ class RidingAccountService
         });
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Account master data
+    |--------------------------------------------------------------------------
+    */
     /**
      * updateAccount
-     * 
-     * Updates only those master data field that are modifiable. 
-     * 
-     * Owner, beneficiary, and credit type remain immutable. 
      *
      * @param User $actor
      * @param string $accountId
@@ -158,8 +309,103 @@ class RidingAccountService
             $account->save();
 
             return $account->fresh([
+                'owner',
                 'creditType',
                 'beneficiary.user',
+                'organizers.organizer',
+                'participants.participant',
+            ]);
+        });
+    }
+
+    /**
+     * updateOwner
+     *
+     * Updates the account owner.
+     *
+     * @param User $actor
+     * @param string $accountId
+     * @param string $type
+     * @param string $id
+     * @return RidingAccount
+     */
+    public function updateOwner(
+        User $actor,
+        string $accountId,
+        string $type,
+        string $id
+    ): RidingAccount {
+        return DB::transaction(function () use (
+            $actor,
+            $accountId,
+            $type,
+            $id
+        ): RidingAccount {
+            $account = $this->lockAccount($accountId);
+
+            $this->authorize($actor, $account, 'manage');
+
+            $this->validateMorphTarget($type, $id, 'owner');
+
+            if (!$this->canActForOwner($actor, $type, $id)) {
+                throw new AuthorizationException(
+                    'You are not allowed to assign this owner.'
+                );
+            }
+
+            $account->owner_type = $type;
+            $account->owner_id = $id;
+            $account->save();
+
+            return $account->fresh([
+                'owner',
+                'beneficiary.user',
+                'creditType',
+                'organizers.organizer',
+                'participants.participant',
+            ]);
+        });
+    }
+
+    /**
+     * updateBeneficiary
+     *
+     * Updates the account beneficiary.
+     *
+     * @param User $actor
+     * @param string $accountId
+     * @param string $personId
+     * @return RidingAccount
+     */
+    public function updateBeneficiary(
+        User $actor,
+        string $accountId,
+        string $personId
+    ): RidingAccount {
+        return DB::transaction(function () use (
+            $actor,
+            $accountId,
+            $personId
+        ): RidingAccount {
+            $account = $this->lockAccount($accountId);
+
+            $this->authorize($actor, $account, 'manage');
+
+            $beneficiary = Person::query()->find($personId);
+
+            if ($beneficiary === null) {
+                throw ValidationException::withMessages([
+                    'beneficiary_person_id' => 'The selected beneficiary does not exist.',
+                ]);
+            }
+
+            $account->beneficiary_person_id = $beneficiary->getKey();
+            $account->save();
+
+            return $account->fresh([
+                'owner',
+                'beneficiary.user',
+                'creditType',
                 'organizers.organizer',
                 'participants.participant',
             ]);
@@ -214,10 +460,13 @@ class RidingAccountService
         ]);
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Archive and restore
+    |--------------------------------------------------------------------------
+    */
     /**
      * archiveAccount
-     * 
-     * Archives an account without deleting its entries or master data. 
      *
      * @param User $actor
      * @param string $accountId
@@ -253,6 +502,7 @@ class RidingAccountService
             ]);
 
             return $account->fresh([
+                'owner',
                 'creditType',
                 'beneficiary.user',
             ]);
@@ -261,12 +511,6 @@ class RidingAccountService
 
     /**
      * restoreAccount
-     * 
-     * Restores an archived account. 
-     * 
-     * The functional status remains unchanged Therefore, an account 
-     * that was previously paused or closed will not automatically 
-     * become active. 
      *
      * @param User $actor
      * @param string $accountId
@@ -302,12 +546,18 @@ class RidingAccountService
             ]);
 
             return $account->fresh([
+                'owner',
                 'creditType',
                 'beneficiary.user',
             ]);
         });
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Reading
+    |--------------------------------------------------------------------------
+    */
     /**
      * getAccount
      *
@@ -321,6 +571,7 @@ class RidingAccountService
     ): RidingAccount {
         $account = RidingAccount::query()
             ->with([
+                'owner',
                 'creditType',
                 'beneficiary.user',
                 'organizers.organizer',
@@ -355,6 +606,11 @@ class RidingAccountService
             ->all();
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Internal helpers
+    |--------------------------------------------------------------------------
+    */
     /**
      * canActForOwner
      *
@@ -466,6 +722,19 @@ class RidingAccountService
                 'visibility' => 'The selected visibility is invalid.',
             ]);
         }
+    }
+
+    /**
+     * getPersonName
+     *
+     * @param Person $person
+     * @return string
+     */
+    private function getPersonName(Person $person): string
+    {
+        return trim(
+            $person->first_name . ' ' . $person->last_name
+        ) ?: '–';
     }
 
     /**
