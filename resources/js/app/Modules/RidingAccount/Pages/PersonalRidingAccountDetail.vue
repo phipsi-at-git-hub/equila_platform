@@ -363,11 +363,24 @@ const debitForm = useForm({
     comment: '',
 });
 
+const debitExceedsBalance = computed(() => {
+    const amount = Number(debitForm.amount);
+    const balance = Number(props.account.balance);
+
+    return debitForm.amount !== ''
+        && Number.isFinite(amount)
+        && amount > balance;
+});
+
 function submitDebit(): void {
     const precisionValidation = validateAmountPrecision(debitForm.amount);
 
     if (precisionValidation !== true) {
         debitForm.setError('amount', precisionValidation);
+        return;
+    }
+
+    if (debitExceedsBalance.value) {
         return;
     }
 
@@ -1279,7 +1292,8 @@ function paginationLabel(label: string): string|null {
                         />
 
                         <v-alert
-                            type="info"
+                            v-if="debitExceedsBalance"
+                            type="warning"
                             variant="tonal"
                             density="compact"
                             class="mb-4"
@@ -1310,10 +1324,12 @@ function paginationLabel(label: string): string|null {
                     <v-btn
                         color="error"
                         :loading="debitForm.processing"
+                        :disabled="debitExceedsBalance"
                         @click="submitDebit"
                     >
                         {{ t('personal.riding_accounts.action.debit') }}
                     </v-btn>
+
                 </v-card-actions>
             </v-card>
         </v-dialog>

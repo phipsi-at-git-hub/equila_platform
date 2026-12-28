@@ -115,6 +115,7 @@ return new class extends Migration
                 ->restrictOnDelete();
 
             $table->decimal('balance', 18, 4)->default(0);
+            $table->boolean('allow_negative_balance')->default(false); 
 
             $table->date('expires_at')->nullable();
 
