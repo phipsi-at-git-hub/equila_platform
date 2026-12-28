@@ -171,6 +171,10 @@ class PersonalRidingAccountDetailController extends Controller
                 'nullable',
                 'string',
             ],
+            'allow_negative_balance' => [
+                'sometimes', 
+                'boolean', 
+            ], 
             'expires_at' => [
                 'nullable',
                 'date',
@@ -646,6 +650,7 @@ class PersonalRidingAccountDetailController extends Controller
             'name' => $account->name,
             'description' => $account->description,
             'balance' => $account->balance,
+            'allow_negative_balance' => $account->allow_negative_balance, 
             'status' => $account->status,
             'visibility' => $account->visibility,
             'expires_at' => $account->expires_at?->toDateString(),

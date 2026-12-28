@@ -242,6 +242,7 @@ class RidingAccountService
                 'beneficiary_person_id' => $beneficiary->getKey(),
                 'credit_type_id' => $creditType->getKey(),
                 'balance' => '0.0000',
+                'allow_negative_balance' => $data['allow_negative_balance'] ?? false, 
                 'expires_at' => $data['expires_at'] ?? null,
                 'status' => 'active',
                 'visibility' => $visibility,
@@ -293,6 +294,7 @@ class RidingAccountService
             $allowed = [
                 'name',
                 'description',
+                'allow_negative_balance', 
                 'expires_at',
                 'status',
                 'visibility',

@@ -102,7 +102,8 @@
         "participant_type": "Participant type",
         "participant": "Participant",
         "visibility": "Visibility",
-        "archive_reason": "Reason for archiving"
+        "archive_reason": "Reason for archiving", 
+        "allow_negative_balance": "Allow negative balance"
       },
       "dialog": {
         "credit_title": "Add credit",

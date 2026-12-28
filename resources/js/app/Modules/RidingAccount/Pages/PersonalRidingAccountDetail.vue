@@ -58,6 +58,7 @@ interface RidingAccount {
     balance: string | number;
     status: AccountStatus;
     visibility: Visibility;
+    allow_negative_balance: boolean; 
     expires_at: string | null;
     archived_at: string | null;
     archive_reason: string | null;
@@ -297,13 +298,14 @@ function goToPage(url: string | null): void {
 
 /*
 |--------------------------------------------------------------------------
-| Stammdaten
+| Master Data
 |--------------------------------------------------------------------------
 */
 
 const detailsForm = useForm({
     name: props.account.name,
     description: props.account.description ?? '',
+    allow_negative_balance: props.account.allow_negative_balance, 
 });
 
 function saveDetails(): void {
@@ -364,6 +366,10 @@ const debitForm = useForm({
 });
 
 const debitExceedsBalance = computed(() => {
+    if (props.account.allow_negative_balance) {
+        return false;
+    }
+
     const amount = Number(debitForm.amount);
     const balance = Number(props.account.balance);
 
@@ -371,6 +377,17 @@ const debitExceedsBalance = computed(() => {
         && Number.isFinite(amount)
         && amount > balance;
 });
+
+/*
+const debitExceedsBalance = computed(() => {
+    const amount = Number(debitForm.amount);
+    const balance = Number(props.account.balance);
+
+    return debitForm.amount !== ''
+        && Number.isFinite(amount)
+        && amount > balance;
+});
+*/
 
 function submitDebit(): void {
     const precisionValidation = validateAmountPrecision(debitForm.amount);
@@ -1044,6 +1061,13 @@ function paginationLabel(label: string): string|null {
                                     auto-grow
                                 />
 
+                                <v-switch
+                                    v-model="detailsForm.allow_negative_balance"
+                                    :label="t('personal.riding_accounts.form.allow_negative_balance')"
+                                    color="primary"
+                                    hide-details
+                                />
+
                                 <div class="d-flex justify-end">
                                     <v-btn
                                         type="submit"
@@ -1054,6 +1078,7 @@ function paginationLabel(label: string): string|null {
                                     </v-btn>
                                 </div>
                             </v-form>
+
                         </section>
 
                         <section

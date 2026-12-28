@@ -31,6 +31,7 @@ class RidingAccount extends Model
         'owner_id',
         'beneficiary_person_id',
         'balance',
+        'allow_negative_balance', 
         'credit_type_id', 
         'expires_at',
         'status',
@@ -49,6 +50,7 @@ class RidingAccount extends Model
     {
         return [
             'balance' => 'decimal:4',
+            'allow_negative_balance' => 'boolean', 
             'expires_at' => 'date',
             'archived_at' => 'immutable_datetime', 
         ];
