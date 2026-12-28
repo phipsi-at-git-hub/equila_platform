@@ -14,6 +14,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
+/**
+ * RidingAccount
+ */
 class RidingAccount extends Model
 {
     use HasUuids;
@@ -32,13 +35,22 @@ class RidingAccount extends Model
         'expires_at',
         'status',
         'visibility',
+        'archived_at', 
+        'archived_by', 
+        'archive_reason', 
     ];
 
+    /**
+     * casts
+     *
+     * @return array
+     */
     protected function casts(): array
     {
         return [
             'balance' => 'decimal:4',
             'expires_at' => 'date',
+            'archived_at' => 'immutable_datetime', 
         ];
     }
 
@@ -47,39 +59,84 @@ class RidingAccount extends Model
         return $this->morphTo();
     }
 
+    /**
+     * beneficiary
+     *
+     * @return BelongsTo
+     */
     public function beneficiary(): BelongsTo
     {
         return $this->belongsTo(Person::class, 'beneficiary_person_id');
     }
 
+    /**
+     * creditType
+     *
+     * @return BelongsTo
+     */
     public function creditType(): BelongsTo
     {
         return $this->belongsTo(RidingAccountCreditType::class, 'credit_type_id');
     }
 
+    /**
+     * organizers
+     *
+     * @return HasMany
+     */
     public function organizers(): HasMany
     {
         return $this->hasMany(RidingAccountOrganizer::class, 'riding_account_id');
     }
 
+    /**
+     * participants
+     *
+     * @return HasMany
+     */
     public function participants(): HasMany
     {
         return $this->hasMany(RidingAccountParticipant::class, 'riding_account_id');
     }
 
+    /**
+     * entries
+     *
+     * @return HasMany
+     */
     public function entries(): HasMany
     {
         return $this->hasMany(RidingAccountEntry::class, 'riding_account_id')
             ->orderByDesc('sequence_number');
     }
 
+    /**
+     * creditLots
+     *
+     * @return HasMany
+     */
     public function creditLots(): HasMany
     {
         return $this->hasMany(RidingAccountCreditLot::class, 'riding_account_id');
     }
 
+    /**
+     * isActive
+     *
+     * @return bool
+     */
     public function isActive(): bool
     {
         return $this->status === 'active';
+    }
+
+    /**
+     * isArchived
+     *
+     * @return bool
+     */
+    public function isArchived(): bool 
+    {
+        return $this->archived_at !== null; 
     }
 }
