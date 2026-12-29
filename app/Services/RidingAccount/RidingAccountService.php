@@ -180,6 +180,31 @@ class RidingAccountService
             ->get();
     }
 
+    /**
+     * getCreditTypeOptions
+     *
+     * Returns all active credit types that can be assigned to new accounts.
+     *
+     * @return array
+     */
+    public function getCreditTypeOptions(): array
+    {
+        return RidingAccountCreditType::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get()
+            ->map(fn (RidingAccountCreditType $creditType) => [
+                'id' => $creditType->id,
+                'code' => $creditType->code,
+                'name' => $creditType->name,
+                'symbol' => $creditType->symbol,
+                'decimal_places' => $creditType->decimal_places,
+                'multiplier_allowed' => $creditType->multiplier_allowed,
+            ])
+            ->values()
+            ->all();
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Account creation

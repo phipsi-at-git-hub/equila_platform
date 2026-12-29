@@ -143,5 +143,31 @@
         "remove_participant": "Soll dieser Teilnehmer wirklich entfernt werden?"
       }
     }
+  }, 
+  "general": {
+    "riding_accounts": {
+      "dialog": {
+        "create_title": "Reitkonto erstellen"
+      }, 
+      "section": {
+        "general": "Allgemeine Angaben", 
+        "settings": "Kontoeinstellungen", 
+        "responsibilities": "Verantwortlichkeiten", 
+        "organizers": "Organisatoren", 
+        "access": "Zugriffsrechte", 
+        "participants": "Teilnehmer"
+      }, 
+      "action": {
+        "create": "Reitkonto erstellen", 
+        "add_organizer": "Organisator hinzufügen", 
+        "remove_organizer": "Organisator entfernen", 
+        "add_participant": "Teilnehmer hinzufügen", 
+        "remove_participant": "Teilnehmer entfernen"
+      }, 
+      "form": {
+        "credit_type": "Einheit",
+        "organizers": "Organisatoren"
+      }
+    }
   }
 }

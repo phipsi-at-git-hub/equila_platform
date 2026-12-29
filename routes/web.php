@@ -77,6 +77,12 @@ Route::middleware('auth')->group(function () {
                     Route::get('/', PersonalRidingAccountController::class)
                         ->name('index');
 
+                    // Store
+                    Route::post('/', [
+                        PersonalRidingAccountController::class, 
+                        'store'
+                    ])->name('store');
+
                     // Detail and management
                     Route::get('/{account}', [
                         PersonalRidingAccountDetailController::class,

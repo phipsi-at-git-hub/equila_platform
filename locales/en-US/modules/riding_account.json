@@ -143,5 +143,31 @@
         "remove_participant": "Are you sure you want to remove this participant?"
       }
     }
+  },
+  "general": {
+    "riding_accounts": {
+      "dialog": {
+        "create_title": "Create riding account"
+      },
+      "section": {
+        "general": "General information",
+        "settings": "Account settings",
+        "responsibilities": "Responsibilities",
+        "organizers": "Organizers",
+        "access": "Access permissions",
+        "participants": "Participants"
+      },
+      "action": {
+        "create": "Create riding account",
+        "add_organizer": "Add organizer",
+        "remove_organizer": "Remove organizer",
+        "add_participant": "Add participant",
+        "remove_participant": "Remove participant"
+      },
+      "form": {
+        "credit_type": "Unit",
+        "organizers": "Organizers"
+      }
+    }
   }
 }
