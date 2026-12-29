@@ -114,7 +114,9 @@
         "participant_add_title": "Add participant",
         "participant_edit_title": "Edit participant",
         "archive_title": "Archive account",
-        "archive_hint": "The account and its complete transaction history will be retained. No further transactions can be recorded after archiving."
+        "archive_hint": "The account and its complete transaction history will be retained. No further transactions can be recorded after archiving.", 
+        "debit_not_allowed": "This amount is not allowed. It exceeds the available balance.",
+        "debit_negative_balance": "This debit will result in a negative account balance."
       },
       "manage": {
         "general": "Account details",

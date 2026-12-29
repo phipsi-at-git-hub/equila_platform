@@ -124,7 +124,9 @@
         "participants": "Teilnehmer verwalten",
         "permissions": "Berechtigungen",
         "archive": "Konto archivieren",
-        "archive_hint": "Ein archiviertes Konto bleibt einsehbar, kann aber nicht mehr verändert oder bebucht werden."
+        "archive_hint": "Ein archiviertes Konto bleibt einsehbar, kann aber nicht mehr verändert oder bebucht werden.", 
+        "debit_not_allowed": "Dieser Betrag ist nicht erlaubt. Er übersteigt das verfügbare Guthaben.",
+        "debit_negative_balance": "Diese Belastung führt zu einem negativen Kontostand."
       },
       "permission": {
         "manage": "Konto vollständig verwalten",

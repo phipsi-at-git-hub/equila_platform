@@ -365,29 +365,34 @@ const debitForm = useForm({
     comment: '',
 });
 
-const debitExceedsBalance = computed(() => {
+const debitMaximum = computed(() => {
     if (props.account.allow_negative_balance) {
-        return false;
+        return undefined;
     }
 
-    const amount = Number(debitForm.amount);
-    const balance = Number(props.account.balance);
-
-    return debitForm.amount !== ''
-        && Number.isFinite(amount)
-        && amount > balance;
+    return Math.max(Number(props.account.balance), 0);
 });
 
-/*
 const debitExceedsBalance = computed(() => {
     const amount = Number(debitForm.amount);
     const balance = Number(props.account.balance);
 
-    return debitForm.amount !== ''
+    return !props.account.allow_negative_balance
+        && debitForm.amount !== ''
         && Number.isFinite(amount)
         && amount > balance;
 });
-*/
+
+const debitWillBeNegative = computed(() => {
+    const amount = Number(debitForm.amount);
+    const balance = Number(props.account.balance);
+
+    return props.account.allow_negative_balance
+        && debitForm.amount !== ''
+        && Number.isFinite(amount)
+        && amount > balance;
+});
+
 
 function submitDebit(): void {
     const precisionValidation = validateAmountPrecision(debitForm.amount);
@@ -1308,9 +1313,10 @@ function paginationLabel(label: string): string|null {
                             :suffix="creditTypeLabel"
                             :error-messages="debitForm.errors.amount"
                             :rules="[validateAmountPrecision]"
+                            :max="debitMaximum"
+                            step="1"
                             type="number"
                             min="0"
-                            step=1
                             inputmode="decimal"
                             variant="outlined"
                             required
@@ -1318,12 +1324,22 @@ function paginationLabel(label: string): string|null {
 
                         <v-alert
                             v-if="debitExceedsBalance"
+                            type="error"
+                            variant="tonal"
+                            density="compact"
+                            class="mb-4"
+                        >
+                            {{ t('personal.riding_accounts.dialog.debit_not_allowed') }}
+                        </v-alert>
+
+                        <v-alert
+                            v-else-if="debitWillBeNegative"
                             type="warning"
                             variant="tonal"
                             density="compact"
                             class="mb-4"
                         >
-                            {{ t('personal.riding_accounts.dialog.debit_hint') }}
+                            {{ t('personal.riding_accounts.dialog.debit_negative_balance') }}
                         </v-alert>
 
                         <v-textarea
