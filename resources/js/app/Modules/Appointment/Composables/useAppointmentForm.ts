@@ -19,6 +19,7 @@ interface AppointmentFormOptions {
 
 export function useAppointmentForm(options: AppointmentFormOptions) {
     const {
+        appointments,
         calendars,
         selectedDate,
         displayedDate,
@@ -132,13 +133,6 @@ export function useAppointmentForm(options: AppointmentFormOptions) {
         selectedAppointment.value = null;
     }
 
-    function reloadAppointments(): void {
-        router.visit(window.location.href, {
-            preserveState: false,
-            preserveScroll: true,
-        });
-    }
-
     function updateCalendarAndDate(): void {
         const date = parseDate(appointmentDate.value);
 
@@ -154,7 +148,113 @@ export function useAppointmentForm(options: AppointmentFormOptions) {
         }
     }
 
-    function saveAppointment(): void {
+    function getCsrfToken(): string {
+        const cookie = document.cookie
+            .split('; ')
+            .find(value => value.startsWith('XSRF-TOKEN='));
+
+        return cookie
+            ? decodeURIComponent(cookie.substring('XSRF-TOKEN='.length))
+            : '';
+    }
+
+    async function sendEventRequest<T>(
+        url: string,
+        method: 'POST' | 'PUT' | 'DELETE',
+        data?: Record<string, unknown>,
+    ): Promise<T> {
+        const response = await fetch(url, {
+            method,
+            credentials: 'same-origin',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-XSRF-TOKEN': getCsrfToken(),
+            },
+            body: data ? JSON.stringify(data) : undefined,
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.message ?? 'Die Anfrage konnte nicht ausgeführt werden.',
+            );
+        }
+
+        return result as T;
+    }
+
+    interface ServerAppointment {
+        id: string;
+        title: string;
+        description: string | null;
+        startAt: string;
+        endAt: string | null;
+        location: string | null;
+        visibility: string;
+        sourceCalendar: {
+            id: string;
+        };
+        personParticipants: Array<{
+            person: {
+                first_name: string;
+                last_name: string;
+            } | null;
+        }>;
+        horseParticipants: Array<{
+            horse: {
+                name: string;
+            } | null;
+        }>;
+        permissions?: {
+            canWrite: boolean;
+            canComment: boolean;
+        };
+    }
+
+    function mapServerAppointment(event: ServerAppointment): Appointment {
+        const start = new Date(event.startAt);
+        const end = event.endAt ? new Date(event.endAt) : null;
+
+        const localDate = [
+            start.getFullYear(),
+            String(start.getMonth() + 1).padStart(2, '0'),
+            String(start.getDate()).padStart(2, '0'),
+        ].join('-');
+
+        const formatTime = (date: Date): string =>
+            `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+
+        const participants = [
+            ...event.personParticipants
+                .map(participant => participant.person)
+                .filter((person): person is NonNullable<typeof person> => person !== null)
+                .map(person => `${person.first_name} ${person.last_name}`.trim()),
+            ...event.horseParticipants
+                .map(participant => participant.horse)
+                .filter((horse): horse is NonNullable<typeof horse> => horse !== null)
+                .map(horse => horse.name),
+        ];
+
+        return {
+            id: event.id,
+            title: event.title,
+            description: event.description ?? '',
+            date: localDate,
+            time: formatTime(start),
+            endTime: end ? formatTime(end) : formatTime(start),
+            calendarId: event.sourceCalendar.id,
+            location: event.location ?? '',
+            participants,
+            visibility: event.visibility as Appointment['visibility'],
+            canEdit: event.permissions?.canWrite ?? false,
+            canComment: event.permissions?.canComment ?? false,
+        };
+    }
+
+    async function saveAppointment(): Promise<void> {
         if (
             !appointmentTitle.value.trim()
             || !appointmentCalendarId.value
@@ -188,39 +288,49 @@ export function useAppointmentForm(options: AppointmentFormOptions) {
             calendarId: appointmentCalendarId.value,
         };
 
-        const onSuccess = (): void => {
-            updateCalendarAndDate();
-            closeAppointmentDialogs();
-            reloadAppointments();
-        };
+        const isEditing = editingAppointmentId.value !== null;
 
-        if (editingAppointmentId.value !== null) {
-            router.put(
-                `/appointments/events/${editingAppointmentId.value}`,
-                appointmentData,
-                {
-                    preserveScroll: true,
-                    onSuccess,
-                },
-            );
+        const response = await sendEventRequest<{
+            appointment: ServerAppointment;
+        }>(
+            isEditing
+                ? `/appointments/events/${editingAppointmentId.value}`
+                : '/appointments/events',
+            isEditing ? 'PUT' : 'POST',
+            appointmentData,
+        );
 
-            return;
+        const appointment = mapServerAppointment(response.appointment);
+
+        const existingIndex = appointments.value.findIndex(
+            item => item.id === appointment.id,
+        );
+
+        if (existingIndex !== -1) {
+            appointments.value.splice(existingIndex, 1, appointment);
+        } else {
+            appointments.value.push(appointment);
         }
 
-        router.post('/appointments/events', appointmentData, {
-            preserveScroll: true,
-            onSuccess,
-        });
+        updateCalendarAndDate();
+        closeAppointmentDialogs();
     }
 
-    function deleteAppointment(id: string): void {
-        router.delete(`/appointments/events/${id}`, {
-            preserveScroll: true,
-            onSuccess: () => {
-                closeAppointmentDialogs();
-                reloadAppointments();
-            },
-        });
+    async function deleteAppointment(id: string): Promise<void> {
+        await sendEventRequest<{ id: string }>(
+            `/appointments/events/${id}`,
+            'DELETE',
+        );
+
+        const index = appointments.value.findIndex(
+            appointment => appointment.id === id,
+        );
+
+        if (index !== -1) {
+            appointments.value.splice(index, 1);
+        }
+
+        closeAppointmentDialogs();
     }
 
     return {
