@@ -1,4 +1,5 @@
 import { ref, type Ref } from 'vue';
+import { router } from '@inertiajs/vue3';
 import type { Appointment, Calendar, CalendarView } from '../Types/appointment';
 import {
     addMinutesToTime,
@@ -18,7 +19,6 @@ interface AppointmentFormOptions {
 
 export function useAppointmentForm(options: AppointmentFormOptions) {
     const {
-        appointments,
         calendars,
         selectedDate,
         displayedDate,
@@ -76,7 +76,9 @@ export function useAppointmentForm(options: AppointmentFormOptions) {
         if (!value) return;
 
         appointmentEndTime.value = value;
-        const duration = timeToMinutes(value) - timeToMinutes(appointmentTime.value);
+
+        const duration = timeToMinutes(value)
+            - timeToMinutes(appointmentTime.value);
 
         if (duration > 0) {
             appointmentDurationMinutes.value = duration;
@@ -114,63 +116,111 @@ export function useAppointmentForm(options: AppointmentFormOptions) {
         appointmentDialogOpen.value = true;
     }
 
-    function saveAppointment(): void {
-        if (
-            !appointmentTitle.value.trim()
-            || !appointmentCalendarId.value
-            || !appointmentDate.value
-            || timeToMinutes(appointmentEndTime.value) <= timeToMinutes(appointmentTime.value)
-        ) {
-            return;
+    function createDateTime(date: string, time: string): string | null {
+        const value = new Date(`${date}T${time}:00`);
+
+        if (Number.isNaN(value.getTime())) {
+            return null;
         }
 
-        const appointmentData = {
-            title: appointmentTitle.value.trim(),
-            date: appointmentDate.value,
-            time: appointmentTime.value,
-            endTime: appointmentEndTime.value,
-            calendarId: appointmentCalendarId.value,
-            location: appointmentLocation.value.trim(),
-            description: appointmentDescription.value.trim(),
-        };
+        return value.toISOString();
+    }
 
-        if (editingAppointmentId.value !== null) {
-            const existingAppointment = appointments.value.find(
-                appointment => appointment.id === editingAppointmentId.value,
-            );
+    function closeAppointmentDialogs(): void {
+        appointmentDialogOpen.value = false;
+        detailDialogOpen.value = false;
+        selectedAppointment.value = null;
+    }
 
-            if (existingAppointment) {
-                Object.assign(existingAppointment, appointmentData);
-            }
-        } else {
-            appointments.value.push({
-                id: String(Date.now()),
-                ...appointmentData,
-                participants: [],
-                visibility: 'protected',
-                canEdit: true,
-                canComment: false,
-            });
-        }
+    function reloadAppointments(): void {
+        router.visit(window.location.href, {
+            preserveState: false,
+            preserveScroll: true,
+        });
+    }
 
+    function updateCalendarAndDate(): void {
         const date = parseDate(appointmentDate.value);
+
         selectedDate.value = appointmentDate.value;
         displayedDate.value = calendarView.value === 'month'
             ? new Date(date.getFullYear(), date.getMonth(), 1)
             : new Date(date);
 
         const calendar = calendarFor(appointmentCalendarId.value);
-        if (calendar) calendar.enabled = true;
 
-        appointmentDialogOpen.value = false;
+        if (calendar) {
+            calendar.enabled = true;
+        }
+    }
+
+    function saveAppointment(): void {
+        if (
+            !appointmentTitle.value.trim()
+            || !appointmentCalendarId.value
+            || !appointmentDate.value
+            || timeToMinutes(appointmentEndTime.value)
+                <= timeToMinutes(appointmentTime.value)
+        ) {
+            return;
+        }
+
+        const startAt = createDateTime(
+            appointmentDate.value,
+            appointmentTime.value,
+        );
+
+        const endAt = createDateTime(
+            appointmentDate.value,
+            appointmentEndTime.value,
+        );
+
+        if (!startAt || !endAt) {
+            return;
+        }
+
+        const appointmentData = {
+            title: appointmentTitle.value.trim(),
+            description: appointmentDescription.value.trim() || null,
+            startAt,
+            endAt,
+            location: appointmentLocation.value.trim() || null,
+            calendarId: appointmentCalendarId.value,
+        };
+
+        const onSuccess = (): void => {
+            updateCalendarAndDate();
+            closeAppointmentDialogs();
+            reloadAppointments();
+        };
+
+        if (editingAppointmentId.value !== null) {
+            router.put(
+                `/appointments/events/${editingAppointmentId.value}`,
+                appointmentData,
+                {
+                    preserveScroll: true,
+                    onSuccess,
+                },
+            );
+
+            return;
+        }
+
+        router.post('/appointments/events', appointmentData, {
+            preserveScroll: true,
+            onSuccess,
+        });
     }
 
     function deleteAppointment(id: string): void {
-        appointments.value = appointments.value.filter(
-            appointment => appointment.id !== id,
-        );
-        detailDialogOpen.value = false;
-        selectedAppointment.value = null;
+        router.delete(`/appointments/events/${id}`, {
+            preserveScroll: true,
+            onSuccess: () => {
+                closeAppointmentDialogs();
+                reloadAppointments();
+            },
+        });
     }
 
     return {

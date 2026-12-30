@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Appointment\ClubAppointmentController;
+use App\Http\Controllers\Appointment\EventController;
 use App\Http\Controllers\Appointment\PersonalAppointmentController;
 use App\Http\Controllers\Appointment\StableAppointmentController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -19,23 +20,23 @@ use App\Http\Controllers\RidingAccount\PersonalRidingAccountDetailController;
 use App\Http\Controllers\Stable\StableDashboardController;
 use App\Http\Controllers\Stable\StablePersonAssignmentsController;
 use App\Http\Controllers\Stable\StableSelectorController;
-use Illuminate\Support\Facades\Route; 
-use Inertia\Inertia; 
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 /**
  * Routes for guests
  */
 Route::middleware('guest')->group(function () {
     Route::get('/login', [
-        AuthenticatedSessionController::class, 
-        'create', 
-    ])->name('login'); 
+        AuthenticatedSessionController::class,
+        'create',
+    ])->name('login');
 
     Route::post('/login', [
-        AuthenticatedSessionController::class, 
-        'store', 
-    ])->name('login.store'); 
-}); 
+        AuthenticatedSessionController::class,
+        'store',
+    ])->name('login.store');
+});
 
 /**
  * Routes for logged in users
@@ -45,32 +46,55 @@ Route::middleware('auth')->group(function () {
      * Auth
      */
     Route::post('/logout', [
-        AuthenticatedSessionController::class, 
-        'destroy', 
-    ])->name('logout'); 
+        AuthenticatedSessionController::class,
+        'destroy',
+    ])->name('logout');
 
     /**
      * Clustered modules
      */
     /**
+     * Appointments
+     *
+     * General event routes, independent of the calendar owner or context.
+     */
+    Route::prefix('appointments')
+        ->name('appointments.')
+        ->group(function () {
+            Route::post('/events', [
+                EventController::class,
+                'store',
+            ])->name('events.store');
+
+            Route::put('/events/{event}', [
+                EventController::class,
+                'update',
+            ])->name('events.update');
+
+            Route::delete('/events/{event}', [
+                EventController::class,
+                'destroy',
+            ])->name('events.destroy');
+        });
+
+    /**
      * Personal
      */
-    //Route::get('/personal', DashboardController::class)->name('personal.dashboard');
+    // Route::get('/personal', DashboardController::class)->name('personal.dashboard');
+
     Route::prefix('personal')
         ->name('personal.')
         ->group(function () {
             // Dashboard
-            Route::get('/', DashboardController::class)->name('dashboard'); 
+            Route::get('/', DashboardController::class)
+                ->name('dashboard');
 
             // Appointments
-            Route::get('/appointments', PersonalAppointmentController::class)->name('appointments');
+            Route::get('/appointments', PersonalAppointmentController::class)
+                ->name('appointments');
 
             // Riding Accounts
-            /*
-            Route::get('/riding-accounts', PersonalRidingAccountController::class)->name('riding-accounts');
-            */
-            // Riding Accounts
-            Route::prefix('/riding-accounts')
+            Route::prefix('riding-accounts')
                 ->name('riding-accounts.')
                 ->group(function () {
                     // Overview
@@ -79,8 +103,8 @@ Route::middleware('auth')->group(function () {
 
                     // Store
                     Route::post('/', [
-                        PersonalRidingAccountController::class, 
-                        'store'
+                        PersonalRidingAccountController::class,
+                        'store',
                     ])->name('store');
 
                     // Detail and management
@@ -142,50 +166,61 @@ Route::middleware('auth')->group(function () {
                         PersonalRidingAccountDetailController::class,
                         'restore',
                     ])->name('restore');
-            });
+                });
 
-            
             // Clubs
-            Route::get('/clubs', function() {
-                 return Inertia::render('Club/Pages/PersonalClubs');
+            Route::get('/clubs', function () {
+                return Inertia::render('Club/Pages/PersonalClubs');
             })->name('clubs');
-            
+
             // Horses
-            Route::get('/horses', PersonalHorsesController::class)->name('horses');
+            Route::get('/horses', PersonalHorsesController::class)
+                ->name('horses');
 
             // Journal
-            Route::get('/journal', function() {
+            Route::get('/journal', function () {
                 return Inertia::render('Journal/Pages/PersonalJournals');
             })->name('journals');
-            
+
             // Stables
-            Route::get('/stables', function() {
-                 return Inertia::render('Stable/Pages/PersonalStables');
+            Route::get('/stables', function () {
+                return Inertia::render('Stable/Pages/PersonalStables');
             })->name('stables');
-            
+
             // Tasks
-            Route::get('/tasks', function() {
-                 return Inertia::render('Task/Pages/PersonalTasks');
+            Route::get('/tasks', function () {
+                return Inertia::render('Task/Pages/PersonalTasks');
             })->name('tasks');
 
             // Settings
-            Route::get('/settings', UserSettingsController::class)->name('settings');
-            Route::put('settings', [UserSettingsController::class, 'update'])->name('settings.update'); 
+            Route::get('/settings', UserSettingsController::class)
+                ->name('settings');
+
+            Route::put('/settings', [
+                UserSettingsController::class,
+                'update',
+            ])->name('settings.update');
 
             // Statistics
-            Route::get('statistics', UserStatisticsController::class)->name('statistics'); 
-        }); 
+            Route::get('/statistics', UserStatisticsController::class)
+                ->name('statistics');
+        });
 
-    // Community
+    /**
+     * Community
+     */
     Route::get('/community', function () {
         return Inertia::render('Community/Pages/CommunityDashboard');
     })->name('community.dashboard');
 
-    // Club
+    /**
+     * Club
+     */
     Route::prefix('club')
         ->name('club.')
         ->group(function () {
-            Route::get('/selector', ClubSelectorController::class)->name('selector');
+            Route::get('/selector', ClubSelectorController::class)
+                ->name('selector');
 
             Route::get(
                 '/person/{person}/assignments',
@@ -193,13 +228,17 @@ Route::middleware('auth')->group(function () {
             )->name('person.assignments');
 
             // Dashboard
-            Route::get('/{club}', ClubDashboardController::class)->name('dashboard');
+            Route::get('/{club}', ClubDashboardController::class)
+                ->name('dashboard');
 
             // Appointments
-            Route::get('/{club}/appointments', ClubAppointmentController::class)->name('appointments');
+            Route::get('/{club}/appointments', ClubAppointmentController::class)
+                ->name('appointments');
         });
 
-    // Stable
+    /**
+     * Stable
+     */
     Route::prefix('stable')
         ->name('stable.')
         ->group(function () {
@@ -212,55 +251,62 @@ Route::middleware('auth')->group(function () {
             )->name('person.assignments');
 
             // Dashboard
-            Route::get('/{stable}', StableDashboardController::class)->name('dashboard');
-            
+            Route::get('/{stable}', StableDashboardController::class)
+                ->name('dashboard');
+
             // Horses
-            Route::get('/{stable}/horses', StableHorsesController::class)->name('horses');
+            Route::get('/{stable}/horses', StableHorsesController::class)
+                ->name('horses');
 
             // Appointments
-            Route::get('/{stable}/appointments', StableAppointmentController::class)->name('appointments');
+            Route::get('/{stable}/appointments', StableAppointmentController::class)
+                ->name('appointments');
         });
 
     /**
      * Not clustered modules
      */
+
     // Achievements
-    Route::get('/achievements', function() {
+    Route::get('/achievements', function () {
         return Inertia::render('Achievement/Pages/AchievementsIndex');
     })->name('achievements');
 
     // Profile
-    Route::get('/profile', ProfileController::class)->name('profile'); 
+    Route::get('/profile', ProfileController::class)
+        ->name('profile');
 
     // Settings
-    Route::get('/settings', function() {
+    Route::get('/settings', function () {
         return Inertia::render('Settings/Pages/SettingsIndex');
     })->name('settings');
-}); 
+});
 
 /**
- * Routes outside middleware 
+ * Routes outside middleware
  */
 Route::post('/locale', [
-    LocaleController::class, 
-    'update', 
-])->name('locale.update'); 
+    LocaleController::class,
+    'update',
+])->name('locale.update');
 
 /**
  * Routes for development
  */
-Route::get('/test', function () { return Inertia::render('Dev/Pages/Test'); })->name('test'); 
+Route::get('/test', function () {
+    return Inertia::render('Dev/Pages/Test');
+})->name('test');
 
 /**
  * Fallback routes
  */
 Route::fallback(function () {
-    // All environments -> Redirect too all requests to the login page
+    // All environments -> Redirect all requests to the login page
     if (!auth()->check()) {
         return redirect()->route('login');
     }
 
-    // Dev -> Handle all routes as they requested
+    // Dev -> Handle all routes as requested
     if (app()->environment('local', 'development')) {
         abort(404);
     }
