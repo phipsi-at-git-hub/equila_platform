@@ -16,6 +16,9 @@ return new class extends Migration
             $table->string('name', 150);
             $table->text('description')->nullable();
 
+            $table->string('color_origin', 20)->default('theme'); 
+            $table->string('color_value', 20)->default('slate'); 
+
             $table->string('owner_type', 20);
             $table->uuid('owner_id');
 
@@ -83,6 +86,12 @@ return new class extends Migration
             WHERE is_main = TRUE AND status = 'active'
         ");
 
+        DB::statement("
+            ALTER TABLE calendars 
+            ADD CONSTRAINT calendars_color_origin_check 
+            CHECK (color_origin IN ('theme', 'individual'))
+        ");
+
         Schema::create('calendar_permissions', function (Blueprint $table) {
             $table->uuid('id')->primary();
 
@@ -134,6 +143,9 @@ return new class extends Migration
             $table->string('title', 200);
             $table->text('description')->nullable();
 
+            $table->string('color_origin', 20)->default('theme'); 
+            $table->string('color_value', 20)->default('slate'); 
+
             $table->timestampTz('start_at');
             $table->timestampTz('end_at')->nullable();
 
@@ -170,6 +182,12 @@ return new class extends Migration
             ALTER TABLE events
             ADD CONSTRAINT events_end_after_start_check
             CHECK (end_at IS NULL OR end_at >= start_at)
+        ");
+
+        DB::statement("
+            ALTER TABLE events 
+            ADD CONSTRAINT events_color_origin_check 
+            CHECK (color_origin IN ('theme', 'individual'))
         ");
 
         Schema::create('event_permissions', function (Blueprint $table) {

@@ -103,6 +103,9 @@ return new class extends Migration
             $table->string('name', 150);
             $table->text('description')->nullable();
 
+            $table->string('color_origin', 20)->default('theme'); 
+            $table->string('color_value', 20)->default('slate'); 
+
             $table->string('owner_type', 30);
             $table->uuid('owner_id');
 
@@ -149,6 +152,12 @@ return new class extends Migration
             $table->index('credit_type_id');
             $table->index('status');
         });
+
+        DB::statement("
+            ALTER TABLE riding_accounts 
+            ADD CONSTRAINT riding_accounts_color_origin_check 
+            CHECK (color_origin IN ('theme', 'individual'))
+        ");
 
         /*
         |--------------------------------------------------------------------------
