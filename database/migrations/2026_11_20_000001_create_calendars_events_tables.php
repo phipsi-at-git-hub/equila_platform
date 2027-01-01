@@ -143,8 +143,8 @@ return new class extends Migration
             $table->string('title', 200);
             $table->text('description')->nullable();
 
-            $table->string('color_origin', 20)->default('theme'); 
-            $table->string('color_value', 20)->default('slate'); 
+            $table->string('color_origin', 20)->nullable(); 
+            $table->string('color_value', 20)->nullable(); 
 
             $table->timestampTz('start_at');
             $table->timestampTz('end_at')->nullable();
