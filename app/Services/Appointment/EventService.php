@@ -149,4 +149,31 @@ class EventService
             $event->delete();
         });
     }
+
+    /**
+     * Resolves the effective color definition of an event.
+     *
+     * An event uses its own color definition when available.
+     * Otherwise, the color definition of its calendar is inherited.
+     *
+     * @param Event $event
+     * @return array{color_origin: string, color_value: string}
+     */
+    private function resolveColor(Event $event): array
+    {
+        if (
+            $event->color_origin !== null
+            && $event->color_value !== null
+        ) {
+            return [
+                'color_origin' => $event->color_origin,
+                'color_value' => $event->color_value,
+            ];
+        }
+
+        return [
+            'color_origin' => $event->calendar->color_origin,
+            'color_value' => $event->calendar->color_value,
+        ];
+    }
 }

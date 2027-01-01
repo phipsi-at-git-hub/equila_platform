@@ -48,29 +48,40 @@ final class ColorService
     /**
      * normalize
      * 
-     * Validates and normalizes a color specification.
+     * Validates and normalizes a color definition.
+     * 
+     * When colors are optional, both values may be null.
+     * Otherwise, a valid color origin and value are required.
      *
-     * Return:
-     * [
-     *     'color_origin' => 'theme',
-     *     'color_value'  => 'ocean',
-     * ]
-     *
-     * oder:
-     *
-     * [
-     *     'color_origin' => 'individual',
-     *     'color_value'  => '#397BA8',
-     * ]
-     *
-     * @throws ValidationException
-     *
-     * @param string $colorOrigin
-     * @param string $colorValue
+     * @param ?string $colorOrigin
+     * @param ?string $colorValue
+     * @param bool $required
      * @return array
      */
-    public function normalize(string $colorOrigin, string $colorValue): array
-    {
+    public function normalize(
+        ?string $colorOrigin,
+        ?string $colorValue,
+        bool $required = true,
+    ): array {
+        if ($colorOrigin === null && $colorValue === null) {
+            if ($required) {
+                throw ValidationException::withMessages([
+                    'color_origin' => 'A color definition is required.',
+                ]);
+            }
+
+            return [
+                'color_origin' => null,
+                'color_value' => null,
+            ];
+        }
+
+        if ($colorOrigin === null || $colorValue === null) {
+            throw ValidationException::withMessages([
+                'color_value' => 'Both color fields must be provided.',
+            ]);
+        }
+
         $colorOrigin = strtolower(trim($colorOrigin));
         $colorValue = trim($colorValue);
 
@@ -78,13 +89,11 @@ final class ColorService
 
         if ($colorOrigin === 'theme') {
             $colorValue = strtolower($colorValue);
-
             $this->validateThemeColor($colorValue);
         }
 
         if ($colorOrigin === 'individual') {
             $colorValue = strtoupper($colorValue);
-
             $this->validateIndividualColor($colorValue);
         }
 
